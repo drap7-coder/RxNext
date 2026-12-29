@@ -17,8 +17,14 @@ export const employer: DemoProjectionInputs = {
   specialtySharePercent: (100 * current.channels.Specialty.net) / current.net,
   pressurePoint: "glp1",
 };
+// Recognize the prior seed only. Custom plans with the same name remain scenarios.
+export const previousSummit = {...employer, annualSpend:54328346.68,
+  trendPercent:7.048732575198624,specialtySharePercent:44.841107887346894};
+export function restoreEmployer(p: DemoProjectionInputs) {
+  return JSON.stringify(p) === JSON.stringify(previousSummit) ? employer : p;
+}
 export const historical = (p: DemoProjectionInputs) =>
-  JSON.stringify(p) === JSON.stringify(employer);
+  JSON.stringify(restoreEmployer(p)) === JSON.stringify(employer);
 export const names = {
   glp1: "GLP-1 therapies",
   specialty: "Other specialty",

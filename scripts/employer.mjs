@@ -1,3 +1,7 @@
+import { header } from "../src/lib/claims/synthetic.mjs";
+import { baseline, price as adjudicate, rejectReason, tiers, accumulator, replay } from "../src/lib/claims/contract.ts";
+import assert from "node:assert/strict";
+const tape = [];
 // Reproducible fictional pharmacy experience, no source files or external services.
 import {
   mkdirSync,
@@ -63,8 +67,6 @@ const years = [0, 1].map(() => ({
   glpUsers: 0,
 }));
 const costs = [[], []];
-const header =
-  "id,member,date,status,original,drug,class,group,channel,network,quantity,days,ingredient,fee,memberPaid,plan,earned,received,admin,net,refill,reason,type,pharmacy,rx";
 const members = [
   "member,family,relationship,ageAtEntry,sex,firstMonth,lastMonth",
 ];
@@ -322,7 +324,17 @@ for (let i = 0; i < 50000; i++) {
         i % 10 === 0)
     );
   }
+  // Collect first, then apply calendar-year accumulators in service order.
+  const requests = [], accounts = [accumulator(), accumulator()];
+  let first2024 = true;
   function fill(day, drug, channel, refill) {
+    const variance = 0.94 + 0.12 * random();
+    const exception = chance(drug[2] === "Generic" ? 0.039 : 0.13) ? n(3) : -1;
+    const abandoned = exception >= 0 && chance(0.31);
+    const rebill = !abandoned && chance(0.028);
+    requests.push({day, drug, channel, refill, variance, exception, abandoned, rebill});
+  }
+  function processRequest({day, drug, channel, refill, variance, exception, abandoned, rebill}) {
     const [name, cls, type, base, discount, quantity, days] = drug;
     const price = name === "Mounjaro 5mg" ? 1005 : base;
     const qty =
@@ -338,33 +350,28 @@ for (let i = 0; i < 50000; i++) {
             ? "specialty"
             : "other";
     const multiplier = extendedSupply(channel, days, qty, cls) ? 3 : 1;
-    const ingredient = cents(
-      price *
-        100 *
-        multiplier *
-        (0.94 + 0.12 * random()) *
-        (network === "Preferred" ? 1 : 1.065) *
-        (channel === "Mail" ? 0.945 : 1) *
-        (y
-          ? type === "Generic"
-            ? 0.985
-            : type === "Brand"
-              ? 1.05
-              : 1.032
-          : 1),
-    );
-    const fee = channel === "Mail" ? 50 : type === "Specialty" ? 350 : 135;
-    const memberPaid = Math.min(
-      ingredient + fee,
-      (type === "Generic" ? 900 : type === "Brand" ? 4200 : 12500) *
-        (multiplier === 3 ? 2.5 : 1),
-    );
-    const plan = ingredient + fee - memberPaid;
-    const earned = cents(ingredient * discount);
-    const received =
-      m >= 18 && type === "Brand" ? cents(earned * 0.964) : earned;
-    const admin = 175;
-    const net = plan - received + admin;
+    const tier = type === "Generic" ? 0 : type === "Specialty" ? 3 :
+      /^(Wegovy|Breo|Januvia|Myrbetriq|Symbicort|Vraylar)/.test(name) ? 2 : 1;
+    const supply = days * multiplier;
+    const lane = channel === "Specialty" ? 3 : channel === "Mail" ? 2 : supply >= 84 ? 1 : 0;
+    const flags = tier | (lane << 2) | (network !== "Preferred" ? 16 : 0) |
+      (m >= 18 && type === "Brand" ? 32 : 0);
+    // Synthetic catalog AWP and lesser-of ceiling are independent of the editable discounts.
+    const unit = price * 100 * multiplier * (y ? [0.985,1.05,1.05,1.032][tier] : 1);
+    const awp = cents(unit * [5.8,1.24,1.24,1.2][tier]);
+    const ceiling = cents(unit * variance * (tier === 0 ? 1 : 1.07));
+    const bps = cents(discount * 10000);
+    const requiresPA = tier === 3 || cls === "GLP-1";
+    const limit = lane === 0 ? 30 : 90;
+    const eligible = m >= entry && m < exit;
+    const missing = requiresPA && exception === 2;
+    const submitted = exception === 1 ? limit + 1 : supply;
+    const rejection = rejectReason(eligible, requiresPA, !missing, submitted, limit,
+      exception !== 0 && !(exception === 2 && !requiresPA));
+    const account = accounts[y];
+    const trial = {...account};
+    const {ingredient,fee,memberPaid,plan,earned,received,admin,net,deductible} =
+      adjudicate(baseline, trial, flags, awp, ceiling, bps);
     function event(status, original = "", reason = "") {
       const key = "R" + ++sequence;
       const sign = status === "Rejected" ? 0 : status === "Reversal" ? -1 : 1;
@@ -392,7 +399,7 @@ for (let i = 0; i < 50000; i++) {
             channel,
             network,
             qty * multiplier,
-            days * multiplier,
+            sign ? supply : submitted,
             ...amounts,
             refill,
             reason,
@@ -403,6 +410,8 @@ for (let i = 0; i < 50000; i++) {
                 ? "SP" + (i % 4)
                 : "RX" + (i % 192),
             id + "-" + name.split(" ")[0],
+            tiers[tier], awp, ceiling, sign * deductible,
+            requiresPA ? (!sign && missing ? "Missing" : "Approved") : "Exempt", bps,
           ].join(",") + "\n",
         );
       if (buffers[m].length >= 5000) flush(m);
@@ -447,15 +456,18 @@ for (let i = 0; i < 50000; i++) {
       spend[y] += sign * net;
       return key;
     }
-    if (chance(type === "Generic" ? 0.039 : 0.13)) {
-      event(
-        "Rejected",
-        "",
-        pick(["Refill too soon", "Coverage check", "Prior authorization"]),
-      );
-      if (chance(0.31)) return;
+    if (rejection) {
+      event("Rejected", "", rejection);
+      // Resubmit only after correcting supply, coverage or authorization.
+      if (abandoned || rejectReason(eligible, requiresPA, true, supply, limit, true)) return;
     }
-    if (chance(0.028)) event("Reversal", event("Paid"), "Rebill");
+    if (rebill) event("Reversal", event("Paid"), "Rebill");
+    // A paid/reversed pair nets to zero. Commit only the final payment.
+    accounts[y] = trial;
+    if (y && !replicate) {
+      tape.push(flags | (first2024 ? 64 : 0), awp, ceiling, bps);
+      first2024 = false;
+    }
     event("Paid");
     used[y] = true;
     if (group === "glp1") glpUsed[y] = true;
@@ -508,6 +520,7 @@ for (let i = 0; i < 50000; i++) {
       );
     }
   }
+  requests.sort((a,b) => a.day - b.day).forEach(processRequest);
   for (const y of [0, 1]) {
     if (used[y]) years[y].users++;
     if (glpUsed[y]) years[y].glpUsers++;
@@ -562,6 +575,12 @@ if (replicate) {
   console.log(JSON.stringify(years));
   process.exit(0);
 }
+const binary = Uint32Array.from(tape);
+const check = replay(binary, baseline);
+assert.equal(tape.length, years[1].fills * 4);
+for (const key of ["net","memberPaid","ingredient","fee","admin","earned","received"])
+  assert.equal(check[key], years[1][key], key);
+writeFileSync(dir+"cb23.bin", binary);
 const result = JSON.stringify({ months, years }, null, 2) + "\n";
 if (
   process.argv.includes("--check") &&

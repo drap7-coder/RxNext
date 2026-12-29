@@ -4,21 +4,21 @@
       "events": 51556,
       "fills": 46522,
       "days": 1438017,
-      "ingredient": 845596836,
+      "ingredient": 851496334,
       "fee": 6187700,
-      "memberPaid": 70458600,
-      "plan": 781325936,
-      "earned": 268565425,
-      "received": 268565425,
+      "memberPaid": 110624757,
+      "plan": 747059277,
+      "earned": 271378490,
+      "received": 271378490,
       "admin": 8141350,
-      "net": 520901861,
+      "net": 483822137,
       "traditional": 45907,
       "generic": 41487,
-      "specialty": 212768790,
-      "glp1": 70157924,
-      "biosimilar": 40573214,
+      "specialty": 211180199,
+      "glp1": 61154140,
+      "biosimilar": 39786530,
       "rebate": 0,
-      "other": 197401933,
+      "other": 171701268,
       "reversals": 1336,
       "rejects": 2362,
       "mail": 2647,
@@ -30,21 +30,21 @@
       "events": 42604,
       "fills": 38563,
       "days": 1199861,
-      "ingredient": 666151591,
+      "ingredient": 669890340,
       "fee": 5090615,
-      "memberPaid": 58290700,
-      "plan": 612951506,
-      "earned": 209343762,
-      "received": 209343762,
+      "memberPaid": 65500006,
+      "plan": 609480949,
+      "earned": 211265961,
+      "received": 211265961,
       "admin": 6748525,
-      "net": 410356269,
+      "net": 404963513,
       "traditional": 38105,
       "generic": 34500,
-      "specialty": 154315185,
-      "glp1": 57031091,
-      "biosimilar": 31036287,
+      "specialty": 154726161,
+      "glp1": 56215201,
+      "biosimilar": 31058994,
       "rebate": 0,
-      "other": 167973706,
+      "other": 162963157,
       "reversals": 1054,
       "rejects": 1933,
       "mail": 2516,
@@ -56,21 +56,21 @@
       "events": 44378,
       "fills": 40111,
       "days": 1291043,
-      "ingredient": 750448313,
+      "ingredient": 754987180,
       "fee": 5299405,
-      "memberPaid": 62035000,
-      "plan": 693712718,
-      "earned": 239403032,
-      "received": 239403032,
+      "memberPaid": 69223776,
+      "plan": 691062809,
+      "earned": 241648407,
+      "received": 241648407,
       "admin": 7019425,
-      "net": 461329111,
+      "net": 456433827,
       "traditional": 39593,
       "generic": 35718,
-      "specialty": 186201011,
-      "glp1": 58897571,
-      "biosimilar": 35550139,
+      "specialty": 187213723,
+      "glp1": 58241941,
+      "biosimilar": 35566889,
       "rebate": 0,
-      "other": 180680390,
+      "other": 175411274,
       "reversals": 1118,
       "rejects": 2031,
       "mail": 2670,
@@ -82,21 +82,21 @@
       "events": 41496,
       "fills": 37607,
       "days": 1192637,
-      "ingredient": 675363387,
+      "ingredient": 679292664,
       "fee": 4994395,
-      "memberPaid": 57457700,
-      "plan": 622900082,
-      "earned": 213460657,
-      "received": 213460657,
+      "memberPaid": 61710815,
+      "plan": 622576244,
+      "earned": 215334211,
+      "received": 215334211,
       "admin": 6581225,
-      "net": 416020650,
+      "net": 413823258,
       "traditional": 37120,
       "generic": 33415,
-      "specialty": 162999375,
-      "glp1": 57732076,
-      "biosimilar": 31625238,
+      "specialty": 163860847,
+      "glp1": 57095893,
+      "biosimilar": 31657855,
       "rebate": 0,
-      "other": 163663961,
+      "other": 161208663,
       "reversals": 1030,
       "rejects": 1829,
       "mail": 2203,
@@ -108,21 +108,21 @@
       "events": 42587,
       "fills": 38554,
       "days": 1274466,
-      "ingredient": 733585803,
+      "ingredient": 736934725,
       "fee": 5091190,
-      "memberPaid": 60123000,
-      "plan": 678553993,
-      "earned": 232052277,
-      "received": 232052277,
+      "memberPaid": 64525215,
+      "plan": 677500700,
+      "earned": 234006816,
+      "received": 234006816,
       "admin": 6746950,
-      "net": 453248666,
+      "net": 450240834,
       "traditional": 38026,
       "generic": 34240,
-      "specialty": 186000006,
-      "glp1": 57450900,
-      "biosimilar": 34223031,
+      "specialty": 186255448,
+      "glp1": 56910587,
+      "biosimilar": 34066421,
       "rebate": 0,
-      "other": 175574729,
+      "other": 173008378,
       "reversals": 1091,
       "rejects": 1851,
       "mail": 2672,
@@ -134,21 +134,21 @@
       "events": 40730,
       "fills": 36711,
       "days": 1240044,
-      "ingredient": 725259574,
+      "ingredient": 729303456,
       "fee": 4845345,
-      "memberPaid": 58561800,
-      "plan": 671543119,
-      "earned": 231683048,
-      "received": 231683048,
+      "memberPaid": 63336924,
+      "plan": 670811877,
+      "earned": 233744902,
+      "received": 233744902,
       "admin": 6424425,
-      "net": 446284496,
+      "net": 443491400,
       "traditional": 36189,
       "generic": 32396,
-      "specialty": 178890444,
-      "glp1": 58610047,
-      "biosimilar": 35626283,
+      "specialty": 179587370,
+      "glp1": 57829440,
+      "biosimilar": 35583477,
       "rebate": 0,
-      "other": 173157722,
+      "other": 170491113,
       "reversals": 1055,
       "rejects": 1909,
       "mail": 2622,
@@ -160,21 +160,21 @@
       "events": 41249,
       "fills": 37278,
       "days": 1240341,
-      "ingredient": 737419143,
+      "ingredient": 741877410,
       "fee": 4944420,
-      "memberPaid": 58836500,
-      "plan": 683527063,
-      "earned": 237227456,
-      "received": 237227456,
+      "memberPaid": 63465301,
+      "plan": 683356529,
+      "earned": 239517555,
+      "received": 239517555,
       "admin": 6523650,
-      "net": 452823257,
+      "net": 450362624,
       "traditional": 36737,
       "generic": 32864,
-      "specialty": 185495451,
-      "glp1": 59898109,
-      "biosimilar": 37200485,
+      "specialty": 186410188,
+      "glp1": 59021332,
+      "biosimilar": 37366879,
       "rebate": 0,
-      "other": 170229212,
+      "other": 167564225,
       "reversals": 1035,
       "rejects": 1901,
       "mail": 2405,
@@ -186,21 +186,21 @@
       "events": 42251,
       "fills": 38048,
       "days": 1274639,
-      "ingredient": 705671861,
+      "ingredient": 710051997,
       "fee": 5016920,
-      "memberPaid": 59657600,
-      "plan": 651031181,
-      "earned": 226699173,
-      "received": 226699173,
+      "memberPaid": 64453741,
+      "plan": 650615176,
+      "earned": 228887791,
+      "received": 228887791,
       "admin": 6658400,
-      "net": 430990408,
+      "net": 428385785,
       "traditional": 37558,
       "generic": 33648,
-      "specialty": 156761350,
-      "glp1": 62609567,
-      "biosimilar": 36156386,
+      "specialty": 157497006,
+      "glp1": 61650096,
+      "biosimilar": 36190866,
       "rebate": 0,
-      "other": 175463105,
+      "other": 173047817,
       "reversals": 1084,
       "rejects": 2035,
       "mail": 2646,
@@ -212,21 +212,21 @@
       "events": 42825,
       "fills": 38804,
       "days": 1266538,
-      "ingredient": 757068720,
+      "ingredient": 761288231,
       "fee": 5129530,
-      "memberPaid": 60656100,
-      "plan": 701542150,
-      "earned": 241988471,
-      "received": 241988471,
+      "memberPaid": 65450103,
+      "plan": 700967658,
+      "earned": 244228445,
+      "received": 244228445,
       "admin": 6790700,
-      "net": 466344379,
+      "net": 463529913,
       "traditional": 38276,
       "generic": 34425,
-      "specialty": 196844413,
-      "glp1": 61893745,
-      "biosimilar": 33729788,
+      "specialty": 197559580,
+      "glp1": 60979994,
+      "biosimilar": 33743356,
       "rebate": 0,
-      "other": 173876433,
+      "other": 171246983,
       "reversals": 1020,
       "rejects": 1981,
       "mail": 2618,
@@ -238,21 +238,21 @@
       "events": 44829,
       "fills": 40435,
       "days": 1287632,
-      "ingredient": 735901913,
+      "ingredient": 740537097,
       "fee": 5361660,
-      "memberPaid": 62244200,
-      "plan": 679019373,
-      "earned": 235845146,
-      "received": 235845146,
+      "memberPaid": 67229516,
+      "plan": 678669241,
+      "earned": 238290370,
+      "received": 238290370,
       "admin": 7076125,
-      "net": 450250352,
+      "net": 447454996,
       "traditional": 39906,
       "generic": 35901,
-      "specialty": 168475618,
-      "glp1": 66402955,
-      "biosimilar": 38745571,
+      "specialty": 169161626,
+      "glp1": 65310105,
+      "biosimilar": 38908395,
       "rebate": 0,
-      "other": 176626208,
+      "other": 174074870,
       "reversals": 1196,
       "rejects": 2002,
       "mail": 2480,
@@ -264,21 +264,21 @@
       "events": 44929,
       "fills": 40585,
       "days": 1272670,
-      "ingredient": 734247982,
+      "ingredient": 738479745,
       "fee": 5374585,
-      "memberPaid": 61925000,
-      "plan": 677697567,
-      "earned": 236538107,
-      "received": 236538107,
+      "memberPaid": 66428877,
+      "plan": 677425453,
+      "earned": 238725301,
+      "received": 238725301,
       "admin": 7102375,
-      "net": 448261835,
+      "net": 445802527,
       "traditional": 40062,
       "generic": 36170,
-      "specialty": 171872929,
-      "glp1": 64509887,
-      "biosimilar": 37317205,
+      "specialty": 172734501,
+      "glp1": 63592731,
+      "biosimilar": 37436066,
       "rebate": 0,
-      "other": 174561814,
+      "other": 172039229,
       "reversals": 1173,
       "rejects": 1998,
       "mail": 2551,
@@ -290,21 +290,21 @@
       "events": 47588,
       "fills": 43161,
       "days": 1339630,
-      "ingredient": 778035783,
+      "ingredient": 782393559,
       "fee": 5714675,
-      "memberPaid": 65659800,
-      "plan": 718090658,
-      "earned": 249620449,
-      "received": 249620449,
+      "memberPaid": 70047836,
+      "plan": 718060398,
+      "earned": 251929205,
+      "received": 251929205,
       "admin": 7553175,
-      "net": 476023384,
+      "net": 473684368,
       "traditional": 42612,
       "generic": 38557,
-      "specialty": 187563397,
-      "glp1": 66660888,
-      "biosimilar": 39185542,
+      "specialty": 188573921,
+      "glp1": 65792869,
+      "biosimilar": 39305797,
       "rebate": 0,
-      "other": 182613557,
+      "other": 180011781,
       "reversals": 1157,
       "rejects": 2113,
       "mail": 2707,
@@ -316,21 +316,21 @@
       "events": 47778,
       "fills": 43182,
       "days": 1326595,
-      "ingredient": 777537960,
+      "ingredient": 781899114,
       "fee": 5723805,
-      "memberPaid": 65037200,
-      "plan": 718224565,
-      "earned": 248099276,
-      "received": 248099276,
+      "memberPaid": 102152763,
+      "plan": 685470156,
+      "earned": 250412101,
+      "received": 250412101,
       "admin": 7556850,
-      "net": 477682139,
+      "net": 442614905,
       "traditional": 42665,
       "generic": 38561,
-      "specialty": 182332267,
-      "glp1": 74356397,
-      "biosimilar": 35013994,
+      "specialty": 180152458,
+      "glp1": 65109589,
+      "biosimilar": 34438793,
       "rebate": 0,
-      "other": 185979481,
+      "other": 162914065,
       "reversals": 1208,
       "rejects": 2180,
       "mail": 2552,
@@ -342,21 +342,21 @@
       "events": 44586,
       "fills": 40263,
       "days": 1246323,
-      "ingredient": 737339582,
+      "ingredient": 742474604,
       "fee": 5331115,
-      "memberPaid": 60948150,
-      "plan": 681722547,
-      "earned": 239839241,
-      "received": 239839241,
+      "memberPaid": 72302999,
+      "plan": 675502720,
+      "earned": 242355204,
+      "received": 242355204,
       "admin": 7046025,
-      "net": 448929331,
+      "net": 440193541,
       "traditional": 39774,
       "generic": 35916,
-      "specialty": 165288531,
-      "glp1": 70053821,
-      "biosimilar": 37464174,
+      "specialty": 165496912,
+      "glp1": 68261850,
+      "biosimilar": 37520643,
       "rebate": 0,
-      "other": 176122805,
+      "other": 168914136,
       "reversals": 1180,
       "rejects": 1963,
       "mail": 2465,
@@ -368,21 +368,21 @@
       "events": 45777,
       "fills": 41498,
       "days": 1336607,
-      "ingredient": 803956178,
+      "ingredient": 808414183,
       "fee": 5484895,
-      "memberPaid": 64456300,
-      "plan": 744984773,
-      "earned": 261811032,
-      "received": 261811032,
+      "memberPaid": 72933743,
+      "plan": 740965335,
+      "earned": 264230578,
+      "received": 264230578,
       "admin": 7262150,
-      "net": 490435891,
+      "net": 483996907,
       "traditional": 40968,
       "generic": 36777,
-      "specialty": 185885390,
-      "glp1": 76795432,
-      "biosimilar": 38547275,
+      "specialty": 186064618,
+      "glp1": 75582213,
+      "biosimilar": 38610612,
       "rebate": 0,
-      "other": 189207794,
+      "other": 183739464,
       "reversals": 1159,
       "rejects": 1961,
       "mail": 2721,
@@ -394,21 +394,21 @@
       "events": 43773,
       "fills": 39500,
       "days": 1274718,
-      "ingredient": 764254262,
+      "ingredient": 768427942,
       "fee": 5227660,
-      "memberPaid": 61483350,
-      "plan": 707998572,
-      "earned": 247993217,
-      "received": 247993217,
+      "memberPaid": 66819851,
+      "plan": 706835751,
+      "earned": 250226621,
+      "received": 250226621,
       "admin": 6912500,
-      "net": 466917855,
+      "net": 463521630,
       "traditional": 38987,
       "generic": 34911,
-      "specialty": 175073692,
-      "glp1": 75747973,
-      "biosimilar": 37264080,
+      "specialty": 175170565,
+      "glp1": 74856772,
+      "biosimilar": 37316853,
       "rebate": 0,
-      "other": 178832110,
+      "other": 176177440,
       "reversals": 1116,
       "rejects": 2041,
       "mail": 2531,
@@ -420,21 +420,21 @@
       "events": 44508,
       "fills": 40023,
       "days": 1318963,
-      "ingredient": 790330250,
+      "ingredient": 796036763,
       "fee": 5294445,
-      "memberPaid": 62915250,
-      "plan": 732709445,
-      "earned": 250292003,
-      "received": 250292003,
+      "memberPaid": 68038658,
+      "plan": 733292550,
+      "earned": 252981342,
+      "received": 252981342,
       "admin": 7004025,
-      "net": 489421467,
+      "net": 487315233,
       "traditional": 39474,
       "generic": 35302,
-      "specialty": 193599886,
-      "glp1": 78499684,
-      "biosimilar": 34075719,
+      "specialty": 195018235,
+      "glp1": 77616100,
+      "biosimilar": 34128729,
       "rebate": 0,
-      "other": 183246178,
+      "other": 180552169,
       "reversals": 1203,
       "rejects": 2079,
       "mail": 2667,
@@ -446,21 +446,21 @@
       "events": 42301,
       "fills": 38137,
       "days": 1285027,
-      "ingredient": 795776535,
+      "ingredient": 802276019,
       "fee": 5044645,
-      "memberPaid": 61409700,
-      "plan": 739411480,
-      "earned": 254572757,
-      "received": 254572757,
+      "memberPaid": 66609783,
+      "plan": 740710881,
+      "earned": 257498952,
+      "received": 257498952,
       "admin": 6673975,
-      "net": 491512698,
+      "net": 489885904,
       "traditional": 37585,
       "generic": 33416,
-      "specialty": 193758335,
-      "glp1": 79425623,
-      "biosimilar": 35178707,
+      "specialty": 195473038,
+      "glp1": 78504186,
+      "biosimilar": 35187403,
       "rebate": 0,
-      "other": 183150033,
+      "other": 180721277,
       "reversals": 1106,
       "rejects": 1952,
       "mail": 2618,
@@ -472,21 +472,21 @@
       "events": 43169,
       "fills": 39052,
       "days": 1315917,
-      "ingredient": 782811971,
+      "ingredient": 787733740,
       "fee": 5164645,
-      "memberPaid": 62653850,
-      "plan": 725322766,
-      "earned": 244945558,
-      "received": 239371511,
+      "memberPaid": 67988734,
+      "plan": 724909651,
+      "earned": 247549873,
+      "received": 241902159,
       "admin": 6834100,
-      "net": 492785355,
+      "net": 489841592,
       "traditional": 38499,
       "generic": 34174,
-      "specialty": 190631075,
-      "glp1": 81425609,
-      "biosimilar": 29809379,
-      "rebate": 5574047,
-      "other": 185345245,
+      "specialty": 191203414,
+      "glp1": 80311539,
+      "biosimilar": 29927719,
+      "rebate": 5647714,
+      "other": 182751206,
       "reversals": 1070,
       "rejects": 1977,
       "mail": 2662,
@@ -498,21 +498,21 @@
       "events": 44012,
       "fills": 39701,
       "days": 1327814,
-      "ingredient": 780558564,
+      "ingredient": 785759027,
       "fee": 5243980,
-      "memberPaid": 63299500,
-      "plan": 722503044,
-      "earned": 241522933,
-      "received": 235847039,
+      "memberPaid": 68852940,
+      "plan": 722150067,
+      "earned": 244062622,
+      "received": 238311032,
       "admin": 6947675,
-      "net": 493603680,
+      "net": 490786710,
       "traditional": 39162,
       "generic": 34817,
-      "specialty": 190643071,
-      "glp1": 84825022,
-      "biosimilar": 25386983,
-      "rebate": 5675894,
-      "other": 187072710,
+      "specialty": 191582656,
+      "glp1": 83515755,
+      "biosimilar": 25394506,
+      "rebate": 5751590,
+      "other": 184542203,
       "reversals": 1113,
       "rejects": 2085,
       "mail": 2724,
@@ -524,21 +524,21 @@
       "events": 44470,
       "fills": 40178,
       "days": 1307764,
-      "ingredient": 761011218,
+      "ingredient": 765572694,
       "fee": 5318820,
-      "memberPaid": 63243800,
-      "plan": 703086238,
-      "earned": 233228220,
-      "received": 227656945,
+      "memberPaid": 68508854,
+      "plan": 702382660,
+      "earned": 235592657,
+      "received": 229947274,
       "admin": 7031150,
-      "net": 482460443,
+      "net": 479466536,
       "traditional": 39643,
       "generic": 35381,
-      "specialty": 182058269,
-      "glp1": 83069564,
-      "biosimilar": 25702788,
-      "rebate": 5571275,
-      "other": 186058547,
+      "specialty": 182532429,
+      "glp1": 81879626,
+      "biosimilar": 25716227,
+      "rebate": 5645383,
+      "other": 183692871,
       "reversals": 1116,
       "rejects": 2060,
       "mail": 2591,
@@ -550,21 +550,21 @@
       "events": 46475,
       "fills": 41888,
       "days": 1350021,
-      "ingredient": 778755446,
+      "ingredient": 782957571,
       "fee": 5542805,
-      "memberPaid": 65429400,
-      "plan": 718868851,
-      "earned": 239366068,
-      "received": 233659632,
+      "memberPaid": 70650469,
+      "plan": 717849907,
+      "earned": 241567064,
+      "received": 235787987,
       "admin": 7330400,
-      "net": 492539619,
+      "net": 489392320,
       "traditional": 41345,
       "generic": 36973,
-      "specialty": 185154918,
-      "glp1": 85934195,
-      "biosimilar": 26372300,
-      "rebate": 5706436,
-      "other": 189371770,
+      "specialty": 185623714,
+      "glp1": 84920007,
+      "biosimilar": 26437898,
+      "rebate": 5779077,
+      "other": 186631624,
       "reversals": 1228,
       "rejects": 2131,
       "mail": 2692,
@@ -576,21 +576,21 @@
       "events": 46212,
       "fills": 41781,
       "days": 1311503,
-      "ingredient": 767325202,
+      "ingredient": 772363031,
       "fee": 5535460,
-      "memberPaid": 64321400,
-      "plan": 708539262,
-      "earned": 236378101,
-      "received": 230907950,
+      "memberPaid": 68733552,
+      "plan": 709164939,
+      "earned": 238783409,
+      "received": 233245507,
       "admin": 7311675,
-      "net": 484942987,
+      "net": 483231107,
       "traditional": 41237,
       "generic": 37054,
-      "specialty": 188456284,
-      "glp1": 82158356,
-      "biosimilar": 26915218,
-      "rebate": 5470151,
-      "other": 181942978,
+      "specialty": 189787673,
+      "glp1": 81207201,
+      "biosimilar": 27197490,
+      "rebate": 5537902,
+      "other": 179500841,
       "reversals": 1155,
       "rejects": 2121,
       "mail": 2611,
@@ -602,21 +602,21 @@
       "events": 48750,
       "fills": 44161,
       "days": 1369843,
-      "ingredient": 795852253,
+      "ingredient": 801233947,
       "fee": 5855705,
-      "memberPaid": 67581900,
-      "plan": 734126058,
-      "earned": 242942387,
-      "received": 237305043,
+      "memberPaid": 71615765,
+      "plan": 735473887,
+      "earned": 245560813,
+      "received": 239843356,
       "admin": 7728175,
-      "net": 504549190,
+      "net": 503358706,
       "traditional": 43597,
       "generic": 39288,
-      "specialty": 196195055,
-      "glp1": 82902282,
-      "biosimilar": 27053088,
-      "rebate": 5637344,
-      "other": 192761421,
+      "specialty": 197307629,
+      "glp1": 82368121,
+      "biosimilar": 27353044,
+      "rebate": 5717457,
+      "other": 190612455,
       "reversals": 1236,
       "rejects": 2117,
       "mail": 2674,
@@ -630,468 +630,468 @@
       "events": 527022,
       "fills": 476379,
       "days": 15317518,
-      "ingredient": 8844750906,
+      "ingredient": 8896532738,
       "fee": 63050440,
-      "memberPaid": 735906000,
-      "plan": 8171895346,
-      "earned": 2822427003,
-      "received": 2822427003,
+      "memberPaid": 831996867,
+      "plan": 8127586311,
+      "earned": 2848957454,
+      "received": 2848957454,
       "admin": 83366325,
-      "net": 5432834668,
+      "net": 5361995182,
       "traditional": 470091,
       "generic": 423321,
-      "specialty": 2148187969,
-      "glp1": 741854760,
-      "biosimilar": 430969169,
+      "specialty": 2154760570,
+      "glp1": 723794329,
+      "biosimilar": 430671525,
       "rebate": 0,
-      "other": 2111822770,
+      "other": 2052768758,
       "reversals": 13349,
       "rejects": 23945,
       "mail": 30737,
       "nonpreferred": 47360,
       "lives": 552000,
       "users": 35306,
-      "top1": 2316418439,
+      "top1": 2321555194,
       "drugs": {
-        "montelukast 10mg": {
-          "fills": 8336,
-          "net": 9343059
-        },
-        "meloxicam 15mg": {
-          "fills": 7848,
-          "net": 4749615
-        },
         "atomoxetine 40mg": {
           "fills": 9148,
-          "net": 36103810
+          "net": 35741819
         },
-        "rosuvastatin 10mg": {
-          "fills": 7317,
-          "net": 8006038
-        },
-        "glipizide ER 5mg": {
-          "fills": 7785,
-          "net": 5762051
+        "montelukast 10mg": {
+          "fills": 8336,
+          "net": 9018360
         },
         "escitalopram 10mg": {
           "fills": 6649,
-          "net": 7387446
+          "net": 7136633
         },
         "Xarelto 20mg": {
           "fills": 1693,
-          "net": 71224911
+          "net": 70599078
+        },
+        "rosuvastatin 10mg": {
+          "fills": 7317,
+          "net": 7710287
+        },
+        "meloxicam 15mg": {
+          "fills": 7848,
+          "net": 4528388
+        },
+        "glipizide ER 5mg": {
+          "fills": 7785,
+          "net": 5517050
         },
         "fluoxetine 20mg": {
           "fills": 6739,
-          "net": 7479668
+          "net": 7205102
         },
         "Breztri Aerosphere": {
           "fills": 2056,
-          "net": 71250534
-        },
-        "losartan 50mg": {
-          "fills": 6902,
-          "net": 7904383
-        },
-        "omeprazole 20mg": {
-          "fills": 7451,
-          "net": 8251566
-        },
-        "buspirone 10mg": {
-          "fills": 6897,
-          "net": 6776912
-        },
-        "celecoxib 100mg": {
-          "fills": 7760,
-          "net": 25661752
+          "net": 70837328
         },
         "lamotrigine 100mg": {
           "fills": 7509,
-          "net": 15560785
+          "net": 15154239
+        },
+        "omeprazole 20mg": {
+          "fills": 7451,
+          "net": 7966826
         },
         "Aimovig 140mg": {
           "fills": 1859,
-          "net": 70282605
+          "net": 69759322
+        },
+        "buspirone 10mg": {
+          "fills": 6897,
+          "net": 6546578
+        },
+        "celecoxib 100mg": {
+          "fills": 7760,
+          "net": 25008222
+        },
+        "losartan 50mg": {
+          "fills": 6902,
+          "net": 7586811
         },
         "azithromycin 250mg": {
           "fills": 7286,
-          "net": 7438490
-        },
-        "bupropion XL 150mg": {
-          "fills": 6674,
-          "net": 14174061
+          "net": 7354287
         },
         "benzonatate 100mg": {
           "fills": 7373,
-          "net": 9003831
+          "net": 8912658
+        },
+        "bupropion XL 150mg": {
+          "fills": 6674,
+          "net": 13775941
         },
         "methylphenidate ER 18mg": {
           "fills": 9952,
-          "net": 72265218
+          "net": 71624285
         },
         "fluticasone 50mcg": {
           "fills": 7343,
-          "net": 11188311
+          "net": 11083160
         },
         "Vraylar 1.5mg": {
           "fills": 1606,
-          "net": 205330297
+          "net": 200778063
         },
         "cefdinir 250mg/5mL": {
           "fills": 6754,
-          "net": 19132286
+          "net": 18966642
         },
         "ibuprofen 100mg/5mL": {
           "fills": 6874,
-          "net": 2170754
+          "net": 2127313
         },
         "amlodipine 5mg": {
           "fills": 6386,
-          "net": 7229180
+          "net": 6959898
         },
         "valsartan 80mg": {
           "fills": 6957,
-          "net": 13043608
+          "net": 12668935
         },
         "prednisone 10mg": {
           "fills": 7476,
-          "net": 3109364
+          "net": 3054263
         },
         "ondansetron 4mg": {
           "fills": 7285,
-          "net": 5969474
+          "net": 5897884
         },
         "pantoprazole 40mg": {
           "fills": 7922,
-          "net": 7849796
+          "net": 7546964
         },
         "sertraline 50mg": {
           "fills": 6680,
-          "net": 7437967
+          "net": 7184805
         },
         "doxycycline 100mg": {
           "fills": 7483,
-          "net": 7633275
-        },
-        "allopurinol 100mg": {
-          "fills": 8229,
-          "net": 6046314
-        },
-        "ezetimibe 10mg": {
-          "fills": 7332,
-          "net": 7995431
+          "net": 7550743
         },
         "levothyroxine 75mcg": {
           "fills": 7615,
-          "net": 8469307
+          "net": 8166437
         },
-        "montelukast 5mg": {
-          "fills": 11751,
-          "net": 10638078
+        "allopurinol 100mg": {
+          "fills": 8229,
+          "net": 5791916
+        },
+        "ezetimibe 10mg": {
+          "fills": 7332,
+          "net": 7712195
         },
         "amoxicillin 400mg/5mL": {
           "fills": 6755,
-          "net": 8252990
+          "net": 8166463
+        },
+        "montelukast 5mg": {
+          "fills": 11751,
+          "net": 10268592
         },
         "atorvastatin 20mg": {
           "fills": 7721,
-          "net": 8534297
+          "net": 8267400
         },
         "simvastatin 20mg": {
           "fills": 7193,
-          "net": 4401444
+          "net": 4197895
         },
         "ibuprofen 600mg": {
           "fills": 7412,
-          "net": 2337192
+          "net": 2291616
         },
         "amoxicillin 500mg": {
           "fills": 7202,
-          "net": 3727966
+          "net": 3668557
         },
         "latanoprost 0.005%": {
           "fills": 8425,
-          "net": 16411298
+          "net": 15952894
         },
         "metoprolol ER 50mg": {
           "fills": 6438,
-          "net": 8008832
-        },
-        "pioglitazone 15mg": {
-          "fills": 8007,
-          "net": 9131469
-        },
-        "hydroxychloroquine 200mg": {
-          "fills": 7721,
-          "net": 28329063
+          "net": 7736123
         },
         "pregabalin 75mg": {
           "fills": 7501,
-          "net": 33298728
+          "net": 32442317
+        },
+        "hydroxychloroquine 200mg": {
+          "fills": 7721,
+          "net": 27587466
         },
         "Wegovy 2.4mg": {
           "fills": 4720,
-          "net": 349050675
+          "net": 333790918
+        },
+        "pioglitazone 15mg": {
+          "fills": 8007,
+          "net": 8777257
         },
         "metformin ER 500mg": {
           "fills": 7456,
-          "net": 11229474
+          "net": 10869621
         },
         "cetirizine 10mg": {
           "fills": 8280,
-          "net": 9063978
+          "net": 8741808
         },
         "Ozempic 1mg": {
           "fills": 4420,
-          "net": 204920947
+          "net": 203436041
         },
         "trazodone 50mg": {
           "fills": 6916,
-          "net": 7721627
+          "net": 7459624
         },
         "Nurtec ODT 75mg": {
           "fills": 2374,
-          "net": 163343430
+          "net": 163873615
         },
         "fexofenadine 180mg": {
           "fills": 7535,
-          "net": 12378791
+          "net": 11974055
         },
         "Linzess 145mcg": {
           "fills": 1730,
-          "net": 58193125
+          "net": 57587301
         },
         "hydrochlorothiazide 25mg": {
           "fills": 7038,
-          "net": 7985846
+          "net": 7721532
         },
         "venlafaxine ER 75mg": {
           "fills": 6957,
-          "net": 12375603
+          "net": 11993942
         },
         "Jardiance 10mg": {
           "fills": 1745,
-          "net": 54011434
+          "net": 53298893
         },
         "topiramate 50mg": {
           "fills": 7255,
-          "net": 11523434
+          "net": 11195951
         },
         "Restasis 0.05%": {
           "fills": 1689,
-          "net": 64192956
+          "net": 63743139
         },
         "dorzolamide 2%": {
           "fills": 8601,
-          "net": 31621937
-        },
-        "valacyclovir 500mg": {
-          "fills": 7959,
-          "net": 20407523
+          "net": 30833461
         },
         "Trintellix 10mg": {
           "fills": 1853,
-          "net": 60950276
+          "net": 60401494
+        },
+        "valacyclovir 500mg": {
+          "fills": 7959,
+          "net": 19813252
         },
         "Ubrelvy 100mg": {
           "fills": 2050,
-          "net": 142951236
+          "net": 143616657
         },
         "famotidine 20mg": {
           "fills": 7541,
-          "net": 5565976
+          "net": 5351605
         },
         "Ibrance 125mg": {
           "fills": 158,
-          "net": 206462124
+          "net": 206404656
         },
         "gabapentin 300mg": {
           "fills": 7633,
-          "net": 17378050
+          "net": 16882600
         },
         "sumatriptan 50mg": {
           "fills": 9016,
-          "net": 13423414
+          "net": 13012529
         },
         "Humira 40mg": {
           "fills": 1431,
-          "net": 430969169
+          "net": 430671525
         },
         "Mounjaro 5mg": {
           "fills": 2073,
-          "net": 105418821
+          "net": 104668815
         },
         "duloxetine 30mg": {
           "fills": 6268,
-          "net": 11753688
+          "net": 11396969
         },
         "Myrbetriq 50mg": {
           "fills": 1847,
-          "net": 58759252
+          "net": 50768148
         },
         "pravastatin 40mg": {
           "fills": 7621,
-          "net": 6465225
+          "net": 6217666
         },
         "Breo Ellipta 100mcg": {
           "fills": 2144,
-          "net": 39638575
+          "net": 30938927
         },
         "Trulicity 1.5mg": {
           "fills": 1782,
-          "net": 82464317
+          "net": 81898555
         },
         "Eliquis 5mg": {
           "fills": 1781,
-          "net": 87518181
-        },
-        "oxybutynin ER 5mg": {
-          "fills": 7949,
-          "net": 10072950
+          "net": 87414532
         },
         "Trelegy Ellipta 100mcg": {
           "fills": 1933,
-          "net": 62768773
+          "net": 62118817
+        },
+        "oxybutynin ER 5mg": {
+          "fills": 7949,
+          "net": 9737613
         },
         "lisinopril 10mg": {
           "fills": 7208,
-          "net": 8037611
+          "net": 7763482
         },
         "Entresto 49/51mg": {
           "fills": 2078,
-          "net": 97947005
+          "net": 97500167
         },
         "Kesimpta 20mg": {
           "fills": 177,
-          "net": 102953925
+          "net": 102457127
         },
         "Januvia 100mg": {
           "fills": 1676,
-          "net": 43699159
+          "net": 35892823
         },
         "Skyrizi 150mg": {
           "fills": 158,
-          "net": 202895145
+          "net": 204610084
         },
         "Symbicort 160/4.5mcg": {
           "fills": 1913,
-          "net": 23510698
+          "net": 15317912
         },
         "Farxiga 10mg": {
           "fills": 1748,
-          "net": 53030087
+          "net": 52501611
         },
         "Biktarvy 50mg": {
           "fills": 339,
-          "net": 114206582
+          "net": 114100553
         },
         "Fasenra 30mg": {
           "fills": 75,
-          "net": 32150610
+          "net": 32218449
         },
         "Tagrisso 80mg": {
           "fills": 29,
-          "net": 44600057
+          "net": 44523077
         },
         "Otezla 30mg": {
           "fills": 427,
-          "net": 126540566
+          "net": 127078180
         },
         "Praluent 75mg": {
           "fills": 178,
-          "net": 5476438
+          "net": 5624496
         },
         "Cosentyx 300mg": {
           "fills": 305,
-          "net": 136863140
+          "net": 137179455
         },
         "Enbrel 50mg": {
           "fills": 436,
-          "net": 166496045
+          "net": 167354188
         },
         "Taltz 80mg": {
           "fills": 177,
-          "net": 76987235
+          "net": 77572475
         },
         "Genvoya combination": {
           "fills": 116,
-          "net": 35900958
+          "net": 35686764
         },
         "Tecfidera 240mg": {
           "fills": 1,
-          "net": 469544
+          "net": 445011
         },
         "Rinvoq 15mg": {
           "fills": 335,
-          "net": 141137767
+          "net": 140978450
         },
         "Dupixent 300mg": {
           "fills": 844,
-          "net": 243983701
+          "net": 244288448
         },
         "Stelara 90mg": {
           "fills": 152,
-          "net": 218867830
+          "net": 221075686
         },
         "Xeljanz XR 11mg": {
           "fills": 218,
-          "net": 86372019
+          "net": 86624967
         },
         "Xolair 150mg": {
           "fills": 183,
-          "net": 41386315
+          "net": 41452059
         },
         "Repatha 140mg": {
           "fills": 342,
-          "net": 9596856
+          "net": 10046656
         },
         "Dovato 50/300mg": {
           "fills": 133,
-          "net": 32173309
+          "net": 32387707
         },
         "Verzenio 150mg": {
           "fills": 54,
-          "net": 71596971
+          "net": 71406402
         },
         "Trikafta combination": {
           "fills": 20,
-          "net": 51070832
+          "net": 51245680
         }
       },
       "groups": {
         "other": {
           "events": 504039,
           "fills": 457096,
-          "net": 2111822770
+          "net": 2052768758
         },
         "glp1": {
           "events": 15486,
           "fills": 12995,
-          "net": 741854760
+          "net": 723794329
         },
         "specialty": {
           "events": 5778,
           "fills": 4857,
-          "net": 2148187969
+          "net": 2154760570
         },
         "biosimilar": {
           "events": 1719,
           "fills": 1431,
-          "net": 430969169
+          "net": 430671525
         }
       },
       "channels": {
         "Retail": {
           "fills": 439354,
-          "net": 2480895310
+          "net": 2417523082
         },
         "Mail": {
           "fills": 30737,
-          "net": 372782220
+          "net": 359040005
         },
         "Specialty": {
           "fills": 6288,
-          "net": 2579157138
+          "net": 2585432095
         }
       },
       "pdcDays": 1301617,
@@ -1104,468 +1104,468 @@
       "events": 541811,
       "fills": 489364,
       "days": 15771095,
-      "ingredient": 9335509421,
+      "ingredient": 9395148635,
       "fee": 64767980,
-      "memberPaid": 762779800,
-      "plan": 8637497601,
-      "earned": 2940990793,
-      "received": 2907355646,
+      "memberPaid": 865208111,
+      "plan": 8594708504,
+      "earned": 2970821236,
+      "received": 2936742113,
       "admin": 85638700,
-      "net": 5815780655,
+      "net": 5743605091,
       "traditional": 482936,
       "generic": 432570,
-      "specialty": 2229076773,
-      "glp1": 955193958,
-      "biosimilar": 378783705,
-      "rebate": 33635147,
-      "other": 2219091072,
+      "specialty": 2235413341,
+      "glp1": 934132959,
+      "biosimilar": 379229917,
+      "rebate": 34079123,
+      "other": 2160749751,
       "reversals": 13890,
       "rejects": 24667,
       "mail": 31508,
       "nonpreferred": 49049,
       "lives": 552000,
       "users": 35501,
-      "top1": 2323972866,
+      "top1": 2329461579,
       "drugs": {
         "atorvastatin 20mg": {
           "fills": 7804,
-          "net": 8400009
-        },
-        "glipizide ER 5mg": {
-          "fills": 7864,
-          "net": 5672673
-        },
-        "atomoxetine 40mg": {
-          "fills": 9545,
-          "net": 37027941
-        },
-        "fexofenadine 180mg": {
-          "fills": 7688,
-          "net": 12371776
+          "net": 8143239
         },
         "Linzess 145mcg": {
           "fills": 1791,
-          "net": 64438047
+          "net": 63866383
+        },
+        "fexofenadine 180mg": {
+          "fills": 7688,
+          "net": 11973951
+        },
+        "atomoxetine 40mg": {
+          "fills": 9545,
+          "net": 36641380
+        },
+        "glipizide ER 5mg": {
+          "fills": 7864,
+          "net": 5416848
         },
         "fluticasone 50mcg": {
           "fills": 7395,
-          "net": 11030328
+          "net": 10917317
         },
         "valsartan 80mg": {
           "fills": 7116,
-          "net": 13020859
+          "net": 12647008
         },
         "meloxicam 15mg": {
           "fills": 8081,
-          "net": 4710970
+          "net": 4483158
         },
         "azithromycin 250mg": {
           "fills": 7144,
-          "net": 7117062
+          "net": 7036141
         },
         "cefdinir 250mg/5mL": {
           "fills": 6557,
-          "net": 18213527
+          "net": 18063269
         },
         "ibuprofen 100mg/5mL": {
           "fills": 6923,
-          "net": 2086157
+          "net": 2045040
         },
         "amoxicillin 400mg/5mL": {
           "fills": 6896,
-          "net": 8226191
+          "net": 8140491
         },
         "hydrochlorothiazide 25mg": {
           "fills": 7222,
-          "net": 7963512
-        },
-        "venlafaxine ER 75mg": {
-          "fills": 7170,
-          "net": 12373484
+          "net": 7702398
         },
         "levothyroxine 75mcg": {
           "fills": 7859,
-          "net": 8465211
+          "net": 8171273
+        },
+        "venlafaxine ER 75mg": {
+          "fills": 7170,
+          "net": 11989755
         },
         "Jardiance 10mg": {
           "fills": 1812,
-          "net": 60180536
+          "net": 59492232
         },
         "prednisone 10mg": {
           "fills": 7289,
-          "net": 2921839
+          "net": 2870812
         },
         "topiramate 50mg": {
           "fills": 7595,
-          "net": 11803930
+          "net": 11480612
         },
         "simvastatin 20mg": {
           "fills": 7353,
-          "net": 4364014
+          "net": 4157213
         },
         "ondansetron 4mg": {
           "fills": 7379,
-          "net": 5885240
+          "net": 5814805
         },
         "Restasis 0.05%": {
           "fills": 1696,
-          "net": 68797366
+          "net": 68372760
         },
         "pregabalin 75mg": {
           "fills": 7660,
-          "net": 33475611
+          "net": 32605476
         },
         "benzonatate 100mg": {
           "fills": 7385,
-          "net": 8815919
+          "net": 8722937
         },
         "doxycycline 100mg": {
           "fills": 7391,
-          "net": 7360494
+          "net": 7280347
         },
         "ibuprofen 600mg": {
           "fills": 7449,
-          "net": 2249859
+          "net": 2207186
         },
         "dorzolamide 2%": {
           "fills": 8927,
-          "net": 32377619
-        },
-        "valacyclovir 500mg": {
-          "fills": 8182,
-          "net": 20543460
+          "net": 31554820
         },
         "Trintellix 10mg": {
           "fills": 1861,
-          "net": 65076204
+          "net": 64691970
+        },
+        "valacyclovir 500mg": {
+          "fills": 8182,
+          "net": 19933411
         },
         "bupropion XL 150mg": {
           "fills": 6850,
-          "net": 14266460
+          "net": 13866484
         },
         "Xarelto 20mg": {
           "fills": 1770,
-          "net": 78823618
+          "net": 78302573
         },
         "Ubrelvy 100mg": {
           "fills": 2124,
-          "net": 157131548
-        },
-        "metformin ER 500mg": {
-          "fills": 7835,
-          "net": 11586110
+          "net": 157980059
         },
         "omeprazole 20mg": {
           "fills": 7666,
-          "net": 8297140
+          "net": 8017259
+        },
+        "metformin ER 500mg": {
+          "fills": 7835,
+          "net": 11219980
         },
         "lamotrigine 100mg": {
           "fills": 7842,
-          "net": 15928415
+          "net": 15513903
         },
         "amoxicillin 500mg": {
           "fills": 7382,
-          "net": 3691076
+          "net": 3635980
         },
         "sumatriptan 50mg": {
           "fills": 9053,
-          "net": 13237497
+          "net": 12821877
         },
         "amlodipine 5mg": {
           "fills": 6629,
-          "net": 7328541
+          "net": 7046187
         },
         "pantoprazole 40mg": {
           "fills": 8131,
-          "net": 7835822
+          "net": 7529534
         },
         "duloxetine 30mg": {
           "fills": 6437,
-          "net": 11791556
+          "net": 11444122
         },
         "pravastatin 40mg": {
           "fills": 7712,
-          "net": 6358146
+          "net": 6110662
         },
         "buspirone 10mg": {
           "fills": 7074,
-          "net": 6757229
+          "net": 6519833
         },
         "famotidine 20mg": {
           "fills": 7643,
-          "net": 5498266
+          "net": 5277816
         },
         "sertraline 50mg": {
           "fills": 6880,
-          "net": 7480835
+          "net": 7226701
         },
         "montelukast 5mg": {
           "fills": 12000,
-          "net": 10593560
-        },
-        "metoprolol ER 50mg": {
-          "fills": 6673,
-          "net": 8085572
+          "net": 10220504
         },
         "Breo Ellipta 100mcg": {
           "fills": 2144,
-          "net": 43236947
+          "net": 34488326
         },
-        "rosuvastatin 10mg": {
-          "fills": 7649,
-          "net": 8150404
+        "metoprolol ER 50mg": {
+          "fills": 6673,
+          "net": 7820994
         },
         "Breztri Aerosphere": {
           "fills": 2166,
-          "net": 80293724
+          "net": 79905064
+        },
+        "rosuvastatin 10mg": {
+          "fills": 7649,
+          "net": 7845262
         },
         "fluoxetine 20mg": {
           "fills": 6957,
-          "net": 7564807
+          "net": 7284323
         },
         "celecoxib 100mg": {
           "fills": 8007,
-          "net": 25951092
+          "net": 25292480
         },
         "Ozempic 1mg": {
           "fills": 5368,
-          "net": 266980640
+          "net": 265333632
         },
         "cetirizine 10mg": {
           "fills": 8539,
-          "net": 9123809
+          "net": 8804416
         },
         "lisinopril 10mg": {
           "fills": 7369,
-          "net": 8025162
+          "net": 7739963
         },
         "Aimovig 140mg": {
           "fills": 1923,
-          "net": 77662183
+          "net": 77388256
         },
         "methylphenidate ER 18mg": {
           "fills": 10235,
-          "net": 73184313
-        },
-        "montelukast 10mg": {
-          "fills": 8556,
-          "net": 9280425
+          "net": 72514046
         },
         "Nurtec ODT 75mg": {
           "fills": 2468,
-          "net": 179449085
+          "net": 180174052
+        },
+        "montelukast 10mg": {
+          "fills": 8556,
+          "net": 8956262
         },
         "Vraylar 1.5mg": {
           "fills": 1625,
-          "net": 219136766
+          "net": 214500195
         },
         "losartan 50mg": {
           "fills": 7171,
-          "net": 8009197
+          "net": 7684040
         },
         "trazodone 50mg": {
           "fills": 7019,
-          "net": 7612080
+          "net": 7339207
         },
         "oxybutynin ER 5mg": {
           "fills": 8096,
-          "net": 9979719
+          "net": 9652147
         },
         "Trulicity 1.5mg": {
           "fills": 2386,
-          "net": 118374661
+          "net": 117819678
         },
         "pioglitazone 15mg": {
           "fills": 8227,
-          "net": 9132395
+          "net": 8782644
         },
         "ezetimibe 10mg": {
           "fills": 7431,
-          "net": 7946904
+          "net": 7659382
         },
         "Wegovy 2.4mg": {
           "fills": 5642,
-          "net": 445302962
+          "net": 427252274
         },
         "Symbicort 160/4.5mcg": {
           "fills": 1983,
-          "net": 26826243
-        },
-        "gabapentin 300mg": {
-          "fills": 7806,
-          "net": 17423067
+          "net": 18343927
         },
         "allopurinol 100mg": {
           "fills": 8576,
-          "net": 6098511
+          "net": 5829936
+        },
+        "gabapentin 300mg": {
+          "fills": 7806,
+          "net": 16920654
         },
         "latanoprost 0.005%": {
           "fills": 8586,
-          "net": 16488727
+          "net": 16003767
         },
         "Entresto 49/51mg": {
           "fills": 2061,
-          "net": 103356282
+          "net": 103052861
         },
         "escitalopram 10mg": {
           "fills": 6841,
-          "net": 7467422
+          "net": 7208570
         },
         "Trelegy Ellipta 100mcg": {
           "fills": 1846,
-          "net": 64442738
+          "net": 64069190
         },
         "hydroxychloroquine 200mg": {
           "fills": 7824,
-          "net": 28196465
+          "net": 27479114
         },
         "Farxiga 10mg": {
           "fills": 1754,
-          "net": 57009216
+          "net": 56437969
         },
         "Mounjaro 5mg": {
           "fills": 2558,
-          "net": 139247929
+          "net": 138597344
         },
         "Januvia 100mg": {
           "fills": 1743,
-          "net": 49694216
+          "net": 41771269
         },
         "Myrbetriq 50mg": {
           "fills": 1828,
-          "net": 62125385
+          "net": 54254121
         },
         "Eliquis 5mg": {
           "fills": 1817,
-          "net": 95485472
+          "net": 95600762
         },
         "Praluent 75mg": {
           "fills": 160,
-          "net": 5170394
+          "net": 5231573
         },
         "Cosentyx 300mg": {
           "fills": 321,
-          "net": 148800032
+          "net": 149113009
         },
         "Humira 40mg": {
           "fills": 1001,
-          "net": 310731080
+          "net": 311015297
         },
         "Genvoya combination": {
           "fills": 102,
-          "net": 32700420
+          "net": 32405322
         },
         "Kesimpta 20mg": {
           "fills": 169,
-          "net": 101451516
+          "net": 101098993
         },
         "Skyrizi 150mg": {
           "fills": 160,
-          "net": 211919567
+          "net": 213870511
         },
         "Otezla 30mg": {
           "fills": 437,
-          "net": 134089104
+          "net": 134412690
         },
         "Stelara 90mg": {
           "fills": 144,
-          "net": 214875147
+          "net": 216232846
         },
         "Hyrimoz 40mg": {
           "fills": 481,
-          "net": 68052625
+          "net": 68214620
         },
         "Xeljanz XR 11mg": {
           "fills": 219,
-          "net": 89278470
+          "net": 89893699
         },
         "Ibrance 125mg": {
           "fills": 159,
-          "net": 214810837
+          "net": 214431726
         },
         "Rinvoq 15mg": {
           "fills": 335,
-          "net": 145099513
+          "net": 145551278
         },
         "Repatha 140mg": {
           "fills": 362,
-          "net": 10669402
+          "net": 10990398
         },
         "Fasenra 30mg": {
           "fills": 73,
-          "net": 32600515
+          "net": 32416330
         },
         "Enbrel 50mg": {
           "fills": 409,
-          "net": 161672432
+          "net": 162196985
         },
         "Dupixent 300mg": {
           "fills": 903,
-          "net": 269347543
+          "net": 270091331
         },
         "Dovato 50/300mg": {
           "fills": 157,
-          "net": 39115753
+          "net": 39490062
         },
         "Xolair 150mg": {
           "fills": 216,
-          "net": 50743347
+          "net": 50582998
         },
         "Tagrisso 80mg": {
           "fills": 30,
-          "net": 47398205
+          "net": 47550819
         },
         "Biktarvy 50mg": {
           "fills": 326,
-          "net": 113279351
+          "net": 113326624
         },
         "Taltz 80mg": {
           "fills": 194,
-          "net": 87834692
+          "net": 87894323
         },
         "Verzenio 150mg": {
           "fills": 52,
-          "net": 71248755
+          "net": 71036857
         },
         "Trikafta combination": {
           "fills": 18,
-          "net": 46971778
+          "net": 47594967
         }
       },
       "groups": {
         "other": {
           "events": 515013,
           "fills": 466982,
-          "net": 2219091072
+          "net": 2160749751
         },
         "glp1": {
           "events": 19104,
           "fills": 15954,
-          "net": 955193958
+          "net": 934132959
         },
         "specialty": {
           "events": 5877,
           "fills": 4946,
-          "net": 2229076773
+          "net": 2235413341
         },
         "biosimilar": {
           "events": 1817,
           "fills": 1482,
-          "net": 378783705
+          "net": 379229917
         }
       },
       "channels": {
         "Retail": {
           "fills": 451428,
-          "net": 2813045479
+          "net": 2747593931
         },
         "Mail": {
           "fills": 31508,
-          "net": 394874698
+          "net": 381367902
         },
         "Specialty": {
           "fills": 6428,
-          "net": 2607860478
+          "net": 2614643258
         }
       },
       "pdcDays": 1331079,

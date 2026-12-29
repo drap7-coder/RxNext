@@ -1,0 +1,157 @@
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { baseline, replay, floorKeys, type Terms } from "@/lib/claims/contract";
+import { current } from "@/lib/employer";
+import { compactMoney, money, pct, roundedChange } from "@/lib/format";
+import { mix } from "@/lib/validation";
+import { Highlights, type Inspect } from "./MixReport";
+
+const lanes = ["Retail 30","Retail 90","Mail","Specialty"];
+const fields: [string, [keyof Terms,string,number][]][] = [
+  ["Ingredient pricing · % off synthetic AWP",[
+    ["genericDiscount","Generic %",95],["brandDiscount","Brand %",60],["specialtyDiscount","Specialty %",60],
+    ["mailExtra","Mail bonus (points)",5],["networkPenalty","Outside preferred (points)",10],
+  ]],
+  ["Fees · $ per fill",[
+    ["retailFee","Retail dispensing",20],["mailFee","Mail dispensing",20],["specialtyFee","Specialty dispensing",50],["admin","Administration",25],
+  ]],
+  ["Member benefit · calendar year",[
+    ["deductible","Rx deductible $",5000],["maximum","Rx out-of-pocket cap $",15000],
+    ["genericCopay","Generic copay $",100],["brandCopay","Preferred brand $",300],
+    ["nonpreferredCopay","Nonpreferred brand $",500],["extendedFactor","90-day multiplier",3],
+    ["specialtyPercent","Specialty coinsurance %",100],["specialtyCap","Specialty per-fill cap $",2000],
+  ]],
+  ["Rebates · eligible brand and specialty fills",[
+    ["passThrough","Pass-through %",100],["retailFloor","Retail 30 floor $",1000],
+    ["extendedFloor","Retail 90 floor $",3000],["mailFloor","Mail floor $",3000],
+    ["specialtyFloor","Specialty floor $",10000],
+  ]],
+];
+type Result = ReturnType<typeof replay>;
+const usd = (n:number)=>money(n/100,2);
+const storageKey = "rxnext:summit:cb23:2024:v1";
+const metrics = [
+  ["Ingredient cost","ingredient"],["Dispensing fees","fee"],["Members pay","memberPaid"],
+  ["Administration","admin"],["Earned credits","earned"],["Credits received","received"],
+  ["Plan cost at cutoff","net"],["Outstanding incl. guarantees","balance"],["Plan cost after settlement","settled"],
+] as const;
+
+export function ContractModel({inspect}:{inspect:Inspect}) {
+  const [source,setSource] = useState<{data:Uint32Array; original:Result}>();
+  const [failed,setFailed] = useState(false);
+  const [attempt,retry] = useState(0);
+  const [terms,setTerms] = useState(baseline);
+  const [result,setResult] = useState<Result>();
+  const [notice,setNotice] = useState("");
+  useEffect(()=>{
+    const controller = new AbortController();
+    async function load(){
+      const res = await fetch("/experience/cb23.bin", {signal:controller.signal});
+      if(!res.ok) throw Error();
+      const data = new Uint32Array(await res.arrayBuffer());
+      const original = replay(data,baseline);
+      if(data.length !== current.fills*4 || original.net!==current.net ||
+        original.memberPaid!==current.memberPaid || original.received!==current.received) throw Error();
+      if(controller.signal.aborted) return;
+      setSource({data,original});
+      setResult(original);
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if(saved && fields.every(([,list])=>list.every(([k,,max])=>Number.isFinite(saved[k]) && saved[k]>=0 && saved[k]<=max))){
+          setTerms(saved);
+          setResult(replay(data,saved));
+          setNotice("Restored the last scenario saved on this device.");
+        }
+      } catch { /* The model also works without storage. */ }
+    }
+    load().catch(()=>{if(!controller.signal.aborted)setFailed(true)});
+    return ()=>controller.abort();
+  },[attempt]);
+
+  function run(next: Terms) {
+    if(!source)return;
+    setTerms(next);
+    setResult(next===baseline?source.original:replay(source.data,next));
+    try {
+      if(next===baseline) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey,JSON.stringify(next));
+      setNotice(next===baseline?"Contract restored.":"Scenario saved on this device.");
+    } catch {setNotice("Calculated for this session. Browser storage unavailable.")}
+  }
+  const base = source?.original;
+  return <div className="cb">
+    <section className="cb-summary">
+      <small>Fictional agreement · CB-23 · Jan 2023 – Dec 2024</small>
+      <h2>Summit Industries × Clear Brook Rx</h2>
+      <p>Commercial pharmacy benefit · pass-through pricing · 46,000 active members each month</p>
+      <div className="cb-clauses">
+        <div><strong>Pharmacy pricing</strong>Lower of the synthetic price ceiling or AWP less 82% generic, 18% brand or 16% specialty. Mail adds 3 discount points. Outside preferred subtracts 1.5 points.</div>
+        <div><strong>Member cost sharing</strong>$75 individual Rx deductible except generics. $9 / $42 / $75 copays, 2.5× for 90 days. Specialty costs 20% up to $125. Annual member limit $2,000.</div>
+        <div><strong>Fees &amp; settlement</strong>$1.75 administration per net fill. Retail / mail / specialty dispensing fees of $1.35 / $0.50 / $3.50. Full rebate pass-through with four annual guarantees.</div>
+      </div>
+      <div className="cb-actions">
+        <a href="#model" onClick={e=>{e.preventDefault();document.getElementById("model")?.scrollIntoView()}}>Model changes ↓</a>
+        <a download href="/summit-cb23.txt">Download agreement ↓</a>
+      </div>
+      <details><summary>Coverage rules and payment timing</summary>
+        <p>Check enrollment and coverage, then days supplied and prior authorization. Retail 30 allows 30 days. Extended retail, mail and specialty allow up to 90. GLP-1 and specialty require approval. Corrected requests can be resubmitted. Rejected and fully reversed events do not consume benefits.</p>
+        <p>AWP means average wholesale price. All benchmarks are simulated. The generic ceiling represents a maximum allowable cost and the other ceilings represent submitted prices. Apply the deductible before cost sharing. Member payments cannot exceed the allowed amount or remaining annual limit. Limits reset January 1.</p>
+        <p>Product rebate rates apply to ingredient cost. At the synthetic cutoff, 96.4% of second-half 2024 traditional brand credits have been received and other earned credits are paid in full. The annual settlement takes the greater of passed-through earnings or the minimum in each channel, without offsets. No real remittance or breach is implied.</p>
+      </details>
+    </section>
+    <section>
+      <small>2024 · Modeled pricing</small><h2>Discounts and dispensing</h2>
+      <div className="rank-scroll"><table><thead><tr><th>Type</th><th>Base discount</th><th>Effective discount</th><th>Ingredient</th><th>Claims</th></tr></thead>
+      <tbody>{Object.entries(mix.breakdown.type).map(([name,r])=><tr key={name}>
+        <td>{name}</td><td>{name==="Generic"?baseline.genericDiscount:name==="Specialty"?baseline.specialtyDiscount:baseline.brandDiscount}%</td>
+        <td>{pct(1-r.ingredient/r.awp)}</td><td>{compactMoney(r.ingredient/100)}</td>
+        <td><button onClick={()=>inspect("type",name,r.month)}>{r.month} ↗</button></td></tr>)}</tbody></table></div>
+      <p>Effective discounts compare ingredient dollars with synthetic AWP after channel, network and price ceilings. The base rate applies before these adjustments.</p>
+    </section>
+    <section id="model"><small>Scenario lab · 2024</small><h2>Model contract changes</h2>
+      <p>Reprice all {current.fills.toLocaleString("en-US")} net fills in service order. Keep eligibility, utilization and approvals fixed. Changes affect this scenario only.</p>
+      {!source && (failed?<button onClick={()=>{setFailed(false);retry(attempt+1)}}>Unable to verify baseline. Retry</button>:<p role="status">Reconciling with 2024 claims…</p>)}
+      {base && result && <>
+        <form key={JSON.stringify(terms)} onSubmit={e=>{
+          e.preventDefault();
+          const form = new FormData(e.currentTarget);
+          const next = {...baseline};
+          for (const [,list] of fields) for (const [key] of list) next[key]=Number(form.get(key));
+          run(next);
+        }} onChange={()=>setNotice("Unapplied changes. Results below reflect the last calculation.")}>
+          {fields.map(([label,list],i)=><details key={label} open={i===0}>
+            <summary>{label}</summary><div className="term-fields">
+            {list.map(([k,name,max])=><label key={k}>{name}
+              <input type="number" aria-label={name} required step=".01" min="0" max={max} name={k} defaultValue={terms[k]} onInvalid={e=>{const d=e.currentTarget.closest("details"); if(d)d.open=true}}/>
+              <span>Contract {baseline[k]}</span></label>)}
+          </div></details>)}
+          <div className="exp-controls">
+            <button className="run-model" type="submit">Reprice claims</button>
+            <button type="button" onClick={e=>{e.currentTarget.form?.reset();run(baseline);}}>Restore contract</button>
+          </div>
+          <span role="status">{notice}</span>
+          <div className="cb-diff">{fields.flatMap(([,list])=>list.map(([key,name])=>
+            terms[key] !== baseline[key] && <span key={key}>{name} · {baseline[key]} → {terms[key]}</span>
+          ))}</div>
+        </form>
+        <div data-testid="model-results" aria-live="polite">
+          <Highlights items={[
+            ["Plan savings",roundedChange((base.settled-result.settled)/100),"After full settlement"],
+            ["Member cost change",roundedChange((result.memberPaid-base.memberPaid)/100),"Positive means members pay more"],
+            ["Combined savings",roundedChange((base.settled+base.memberPaid-result.settled-result.memberPaid)/100),"Plan plus members"],
+          ]}/>
+        </div>
+        <div className="rank-scroll"><table><thead><tr><th>2024 costs and credits</th><th>Contract</th><th>Scenario</th><th>Change</th></tr></thead>
+          <tbody>{metrics.map(([label,key])=><tr key={key}><td>{label}</td><td>{usd(base[key])}</td><td>{usd(result[key])}</td><td>{usd(result[key]-base[key])}</td></tr>)}
+          <tr><th>Settled PMPM</th><td>{usd(base.settled/current.lives)}</td><td>{usd(result.settled/current.lives)}</td><td>{usd((result.settled-base.settled)/current.lives)}</td></tr></tbody>
+        </table></div>
+        <h3>Scenario rebate guarantees</h3>
+        <div className="rank-scroll"><table><thead><tr><th>Channel</th><th>Eligible fills</th><th>Floor / fill</th><th>Earned / fill</th><th>Top-up</th><th>Balance</th></tr></thead>
+          <tbody>{result.groups.map((g,i)=><tr key={i}><td>{lanes[i]}</td><td>{g.fills.toLocaleString("en-US")}</td><td>{money(terms[floorKeys[i]],2)}</td><td>{usd(g.earned/g.fills)}</td><td>{usd(g.short)}</td><td>{usd(g.balance)}</td></tr>)}</tbody>
+        </table></div>
+        <p>All brand and specialty net fills qualify. Guarantees remain binding even when modeled pass-through decreases. Balance includes both unpaid credits and any top-up.</p>
+        <div className="exp-controls"><a href="/reports?driver=rebate#ledger">Trace baseline credits ↗</a><Link href="/?view=actions&driver=rebate">Plan a review →</Link></div>
+      </>}
+    </section>
+  </div>;
+}

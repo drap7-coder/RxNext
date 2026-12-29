@@ -2,7 +2,7 @@ import {
   defaultProjectionInputs as base,
   type DemoProjectionInputs,
 } from "./claims";
-import { employer } from "./employer";
+import { employer, previousSummit } from "./employer";
 export const clients: DemoProjectionInputs[] = [
   employer,
   base,
@@ -60,6 +60,7 @@ export type Case = {
   notes: string;
 };
 export function caseKey(plan: DemoProjectionInputs, id: string) {
+  if (JSON.stringify(plan) === JSON.stringify(employer)) plan = previousSummit;
   return (
     "rxnext-review-v1:" +
     JSON.stringify([

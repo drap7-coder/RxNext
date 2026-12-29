@@ -1,5 +1,5 @@
 // Strict contract for the generator's unquoted CSV only. Never accept uploads here.
-export const header = "id,member,date,status,original,drug,class,group,channel,network,quantity,days,ingredient,fee,memberPaid,plan,earned,received,admin,net,refill,reason,type,pharmacy,rx";
+export const header = "id,member,date,status,original,drug,class,group,channel,network,quantity,days,ingredient,fee,memberPaid,plan,earned,received,admin,net,refill,reason,type,pharmacy,rx,tier,awp,ceiling,deductible,pa,rebateBps";
 const columns = header.split(",");
 export const field = Object.fromEntries(columns.map((name, i) => [name, i]));
 
@@ -19,7 +19,10 @@ export function parseFile(text, expectedMonth) {
     const [id, member, date, status] = c;
     const cents = c.slice(field.ingredient, field.net + 1);
     const [ingredient, fee, paid, plan, , received, admin, net] = cents.map(Number);
-    if (c.length !== columns.length || /["\r]/.test(line) ||
+    if (c.length !== columns.length || !["Generic","Preferred brand","Nonpreferred brand","Specialty"].includes(c[field.tier]) ||
+        !["Required","Approved","Missing","Exempt"].includes(c[field.pa]) ||
+        [field.awp,field.ceiling,field.rebateBps].some(i=>!/^\d+$/.test(c[i])) ||
+        !/^-?\d+$/.test(c[field.deductible]) || Math.abs(+c[field.deductible]) > Math.abs(paid) || +c[field.rebateBps] > 10000 || /["\r]/.test(line) ||
         !/^R[1-9]\d*$/.test(id) || ids.has(id) ||
         !/^202[34]-\d\d-\d\d$/.test(date) ||
         !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date ||
@@ -33,4 +36,11 @@ export function parseFile(text, expectedMonth) {
     ids.add(id);
   }
   return lines;
+}
+
+// Identical categories for annual summaries and exact CSV drilldowns.
+export function dimension(row, key) {
+  if (key === "lane") return row[field.channel] === "Retail"
+    ? (+row[field.days] >= 84 ? "Retail 90" : "Retail 30") : row[field.channel];
+  return row[field[key]];
 }

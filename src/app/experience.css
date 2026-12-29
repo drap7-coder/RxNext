@@ -293,3 +293,62 @@
   .exp .report-jump {margin:8px 0; gap:4px}
   .exp .report-jump a {padding:7px 6px; font-size:10px}
 }
+
+.exp .report-jump {display:grid;grid-template-columns:repeat(6,auto);gap:4px;border-radius:12px}
+.exp .report-jump a {text-align:center;text-decoration:none;display:grid;place-items:center;padding:12px 6px;height:100%;white-space:normal}
+.exp .report-jump a[aria-current="page"] {color:white;background:#164cc8;border-color:#164cc8;box-shadow:0 3px 8px #2b57c222}
+.exp :is(#financials,#contract,#utilization,#clinical,#drugmix,#files,#model,#drugs) {scroll-margin-top:85px}
+.report-highlights,.cb-clauses,.term-fields {display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.report-highlights {margin:18px 0}
+.report-highlights>div {display:grid;gap:6px;padding:20px;border:1px solid #d2def1;border-radius:16px;background:white;color:#142f5a}
+.report-highlights>div:first-child {background:linear-gradient(125deg,#10294c,#2056c4);color:white}
+.report-highlights>div:first-child small {color:#a9eee8}
+.report-highlights strong {font-size:clamp(23px,2.4vw,36px);letter-spacing:-.045em}
+.report-highlights span {font-size:12px}
+.exp .rank-heading {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.rank-scroll {overflow:auto}
+.exp .rank-scroll table {white-space:nowrap}
+.exp .rank-scroll td,.exp .rank-scroll th {padding:12px 8px}
+.exp .rank-scroll td:first-child,.exp .rank-scroll th:first-child {position:sticky;left:0;background:white;white-space:normal;min-width:130px;max-width:220px}
+.exp .rank-scroll button {font-size:12px;padding:6px 10px}
+.rank-line {background:#edf1fa;border-radius:8px;height:6px;margin-top:6px}
+.rank-line i,.share-strip i {display:block;background:linear-gradient(90deg,#264cb8,#4396ff);height:100%;border-radius:inherit}
+.share-strip {height:20px;margin:18px 0;background:#23baa7;border-radius:7px}
+.bio-options {display:flex;gap:10px;flex-wrap:wrap}
+.bio-options button {flex:1 1 210px;text-align:left;line-height:1.8}
+.bio-options strong {display:block;font-size:16px}
+.exp .cb-summary {background:radial-gradient(ellipse at top right,#18566c,transparent 65%),#0e2549;color:white}
+.exp .cb-summary :is(small,summary) {color:#81e7d8}
+.exp .cb-summary p {color:#dbe8fb}
+.cb-clauses>div {border-top:1px solid #ffffff40;padding:15px 0;color:#cfdef6;font-size:13px;line-height:1.7}
+.cb-clauses strong {display:block;color:white;font-size:15px;margin-bottom:6px}
+.cb form details {border-top:1px solid #dde6f3;padding:16px 0}
+.term-fields {margin-top:12px}
+.term-fields label {display:grid;gap:5px;font-weight:650;align-content:end}
+.term-fields input {width:100%;min-width:0;color:#1746a5;font-weight:700;background:#f4f8ff;font-size:16px}
+.term-fields span,.cb form [role=status] {color:#496382;font-size:12px}
+.exp .run-model {background:#1b51cd;color:white;padding:12px 20px}
+.exp .run-model:hover {background:#113e9a}
+.cb tr:last-child th {font-weight:800}
+@media(max-width:1120px){
+  .exp :is(#financials,#contract,#utilization,#clinical,#drugmix,#files,#model,#drugs) {scroll-margin-top:155px}
+}
+@media(max-width:750px){
+  .exp .report-jump {grid-template-columns:repeat(3,1fr)}
+  .exp .report-jump a {font-size:11px;padding:7px 3px}
+  .report-highlights,.cb-clauses {grid-template-columns:1fr;gap:7px}
+  .report-highlights>div {grid-template-columns:1fr auto;align-items:center;gap:2px;padding:12px 15px}
+  .report-highlights strong {grid-area:1/2/3/3;font-size:22px}
+  .cb-clauses>div {padding:7px 0}
+  .term-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .exp .rank-scroll td:first-child,.exp .rank-scroll th:first-child {min-width:104px;max-width:124px}
+  .exp section[id],.exp #cost {scroll-margin-top:175px}
+}
+@media print {.exp .report-jump {display:none}.report-highlights,.cb-summary {print-color-adjust:exact}}
+
+.cb-actions,.cb-diff {display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.exp .cb-actions a {text-decoration:none;padding:10px 14px;border-radius:9px;font-size:13px;border:1px solid #84d9df;color:white}
+.exp .cb-actions a:first-child,.exp .cb-actions a:hover {color:#092449;background:#7debd9}
+.cb-diff span {padding:6px 10px;border-radius:6px;font-weight:650;background:#e6f6f5;color:#095753;font-size:12px}
+.cb-diff:empty {display:none}
+@media print {.cb-actions {display:none}}

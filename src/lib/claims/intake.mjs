@@ -24,8 +24,8 @@ function validate(tenant, sample) {
   const n = Object.keys(employers).indexOf(tenant) + 1;
   const member = "M0000" + n;
   const rows = [
-    ["R1",member,"2024-12-01","Paid","","Demo A","Demo","other","Retail","A",30,30,12000*n,100,1000,12000*n-900,500,500,50,12000*n-1350,0,"","Generic","RX1","A"],
-    ["R2",member,"2024-12-02","Rejected","","Demo B","Demo","other","Retail","A",30,30,0,0,0,0,0,0,0,0,0,"Denied","Generic","RX1","B"],
+    ["R1",member,"2024-12-01","Paid","","Demo A","Demo","other","Retail","A",30,30,12000*n,100,1000,12000*n-900,500,500,50,12000*n-1350,0,"","Generic","RX1","A","Generic",80000*n,12000*n,0,"Exempt",0],
+    ["R2",member,"2024-12-02","Rejected","","Demo B","Demo","other","Retail","A",30,30,0,0,0,0,0,0,0,0,0,"Denied","Generic","RX1","B","Generic",80000,12000,0,"Exempt",0],
   ];
   if (sample === "duplicate") rows[1][field.id] = "R1";
   if (sample === "mismatch") rows[0][field.net] = 0;

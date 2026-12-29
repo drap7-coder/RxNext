@@ -1,28 +1,17 @@
+import { baseline } from "./claims/contract";
 import { signedPercent } from "@/lib/metric-tone";
 import { pct } from "@/lib/format";
 import pressure from "./pressure.json";
 import { current, prior } from "./employer";
 export const [oldMix, mix] = pressure;
 export const floors = {
-  Retail: 196.26,
-  Retail90: 577.25,
-  Mail: 588.79,
-  Specialty: 1731.75,
+  Retail: baseline.retailFloor,
+  Retail90: baseline.extendedFloor,
+  Mail: baseline.mailFloor,
+  Specialty: baseline.specialtyFloor,
 };
 export const channels = Object.keys(floors) as (keyof typeof floors)[];
-export function settlement(
-  pool: { fills: number; earned: number; received: number },
-  floor: number,
-) {
-  const minimum = Math.round(floor * 100) * pool.fills;
-  const short = Math.max(0, minimum - pool.earned);
-  return {
-    minimum,
-    short,
-    balance: Math.max(0, Math.max(minimum, pool.earned) - pool.received),
-  };
-}
-
+export { settlement } from "./claims/contract";
 const usd = (n: number) => "$" + (n / 100).toFixed(2);
 const kent =
   "https://www-s3-live.kent.edu/s3fs-root/s3fs-public/file/RFP%202003%20-Kent%20State%202023%20Annual%20Business%20review.pdf?VersionId=xK8nObSUq3iWhj8vpwrKp3iIOmVHzmuP";

@@ -98,7 +98,10 @@ export function WorkspaceNav({
         ["Cost drivers", analytics + "#bridge"],
         ["Benchmarks", analytics + "#bench"],
         ["Rebate guarantees", analytics + "#contract"],
-        ["Drug mix", analytics + "#drugs"],
+        ["Drug mix", analytics + "#drugmix"],
+        ["Clinical trends", analytics + "#clinical"],
+        ["Contract performance", analytics + "#contract"],
+        ["Utilization", analytics + "#utilization"],
         ["Downloads", analytics + "#files"],
         ...Object.entries(names).map(([id, label]) => [
           label,

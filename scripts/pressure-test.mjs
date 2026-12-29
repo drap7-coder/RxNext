@@ -1,5 +1,6 @@
 // Read the released CSV schema, independent of the simulation's running totals.
 import { readFileSync, writeFileSync } from "node:fs";
+import { dimension } from "../src/lib/claims/synthetic.mjs";
 import assert from "node:assert/strict";
 const { years, months } = JSON.parse(readFileSync("src/lib/experience.json"));
 const read = (f) =>
@@ -15,6 +16,7 @@ const results = years.map((y, index) => {
       .filter((r) => r[5].slice(0, 4) <= year && r[6].slice(0, 4) >= year)
       .map((r) => [r[0], { gross: 0, net: 0, fills: 0, special: 0, rare: 0 }]),
   );
+  const breakdown = {type:{},tier:{},class:{},lane:{},network:{},drug:{},reason:{}};
   const pools = {},
     classes = {},
     prices = {};
@@ -26,6 +28,16 @@ const results = years.map((y, index) => {
     for (const line of read(m.month)) {
       const r = line.split(",");
       const sign = { Paid: 1, Reversal: -1, Rejected: 0 }[r[3]];
+      for (const key of sign ? ["type","tier","class","lane","network","drug"] : ["reason"]) {
+        const label = dimension(r,key);
+        const item = breakdown[key][label] ??= {fills:0,net:0,days:0,awp:0,ingredient:0,month:""};
+        item.fills += sign || 1;
+        item.net += +r[19];
+        item.days += sign * +r[11];
+        item.awp += sign * +r[26];
+        item.ingredient += +r[12];
+        item.month = m.month;
+      }
       if (!sign) continue;
       const person = people.get(r[1]);
       const gross = Number(r[12]) + Number(r[13]);
@@ -96,7 +108,12 @@ const results = years.map((y, index) => {
     .sort((a, b) => b.gross - a.gross)
     .slice(0, 5)
     .reduce((s, t) => s + t.gross, 0);
+  for (const [key,items] of Object.entries(breakdown)) {
+    assert.equal(sum(items,"fills"),key === "reason" ? y.rejects : y.fills);
+    assert.equal(sum(items,"net"),key === "reason" ? 0 : y.net);
+  }
   const out = {
+    breakdown,
     specialtyMonths,
     specialtyUsers: population.filter((p) => p.special > 0).length,
     rareUsers: population.filter((p) => p.rare > 0).length,
@@ -111,7 +128,7 @@ const results = years.map((y, index) => {
     classes,
     prices,
   };
-  console.log(year, JSON.stringify({ ...out, prices: undefined }));
+  console.log(year, JSON.stringify({ ...out, breakdown: undefined, prices: undefined }));
   return out;
 });
 const path = "src/lib/pressure.json",

@@ -31,6 +31,7 @@ for (const [i, y] of years.entries()) {
     readFileSync("public/experience/" + year + ".csv.gz"),
   ).toString();
   let offset = 0;
+  const accounts = new Map();
   const users = new Set(),
     glp = new Set(),
     costs = new Map(),
@@ -82,6 +83,45 @@ for (const [i, y] of years.entries()) {
       assert.equal(ingredient + fee - copay, plan);
       assert.equal(plan + admin - received, net);
       const sign = { Paid: 1, Reversal: -1, Rejected: 0 }[status];
+      // Independent CB-23 check from exported inputs. Deliberately do not
+      // call the pricing engine. Undo both counters on a linked reversal.
+      const [tier, awp, ceiling, deductible, pa, rate] = row.slice(25);
+      assert.equal(row.length,31);
+      const account = accounts.get(member) || { date:"", paid:0, deductible:0 };
+      assert(account.date <= date);
+      account.date = date;
+      accounts.set(member,account);
+      const limit = channel === "Retail" && +row[11] < 84 ? 30 : 90;
+      const requiresPA = cls === "GLP-1" || row[22] === "Specialty";
+      assert.equal(pa, requiresPA ? (row[21] === "Prior authorization" ? "Missing" : "Approved") : "Exempt");
+      if (!sign) {
+        assert.equal(+deductible,0);
+        assert(["Prior authorization","Coverage check","Days supply limit"].includes(row[21]));
+        if (row[21] === "Prior authorization") assert(requiresPA);
+        if (row[21] === "Days supply limit") assert(+row[11] > limit);
+      } else if (sign > 0) {
+        assert(+row[11] <= limit);
+        const generic = tier === "Generic", special = tier === "Specialty";
+        const discount = (generic ? 8200 : special ? 1600 : 1800)
+          + (channel === "Mail" ? 300 : 0) - (network === "Preferred" ? 0 : 150);
+        assert.equal(ingredient,Math.min(+ceiling, Math.round(+awp*(10000-discount)/10000)));
+        assert.equal(fee, special ? 350 : channel === "Mail" ? 50 : 135);
+        const allowed = ingredient + fee;
+        const room = 200000 - account.paid;
+        const ded = generic ? 0 : Math.min(7500-account.deductible,room,allowed);
+        assert.equal(+deductible,ded);
+        const share = special ? Math.min(12500,Math.round((allowed-ded)/5)) :
+          (generic ? 900 : tier === "Preferred brand" ? 4200 : 7500) * (+row[11]>=84 ? 2.5 : 1);
+        assert.equal(copay, Math.min(allowed,room,ded+share));
+        assert.equal(admin,175);
+        assert.equal(earned,Math.round(ingredient * +rate / 10000));
+        assert.equal(received, date >= "2024-07-01" && row[22] === "Brand" ? Math.round(earned*964/1000) : earned);
+      } else {
+        assert.equal(+deductible,-Number(previous[28]) || 0);
+      }
+      account.paid += copay;
+      account.deductible += +deductible;
+      assert(account.paid >= 0 && account.paid <= 200000 && account.deductible >= 0 && account.deductible <= 7500);
       if (sign < 0) {
         assert.equal(previous[0], original);
         assert.equal(previous[3], "Paid");

@@ -21,7 +21,7 @@ import { direction, roundedChange } from "@/lib/format";
 import { signedPercent } from "@/lib/metric-tone";
 import { TrendChart } from "@/components/TrendChart";
 import { WorkspaceNav } from "@/components/WorkspaceNav";
-import { historical, clientSnapshot, current as latest } from "@/lib/employer";
+import { restoreEmployer, historical, clientSnapshot, current as latest } from "@/lib/employer";
 import { historicalReviews } from "@/lib/studio";
 
 const views = ["Overview", "Actions", "Outcomes", "Brief", "Pilot"];
@@ -123,7 +123,7 @@ export default function Studio() {
       let p = clients[0];
       try {
         const saved = localStorage.getItem(projectionKey);
-        if (saved) p = sanitizeProjectionInputs(JSON.parse(saved));
+        if (saved) p = restoreEmployer(sanitizeProjectionInputs(JSON.parse(saved)));
       } catch {}
       load(p);
       const q = new URLSearchParams(location.search);

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  restoreEmployer,
   clientSnapshot,
   employer,
   historical,
@@ -126,7 +127,7 @@ function readProjectionInputs(): DemoProjectionInputs {
   try {
     const raw = localStorage.getItem(projectionKey);
     return raw
-      ? sanitizeProjectionInputs(JSON.parse(raw) as DemoProjectionInputs)
+      ? restoreEmployer(sanitizeProjectionInputs(JSON.parse(raw) as DemoProjectionInputs))
       : employer;
   } catch {
     return employer;

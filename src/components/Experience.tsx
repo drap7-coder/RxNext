@@ -1,12 +1,14 @@
 "use client";
 import { demoReader } from "@/lib/claims/history";
-import { field, header, parseFile } from "@/lib/claims/synthetic.mjs";
+import { dimension, field, header, parseFile } from "@/lib/claims/synthetic.mjs";
+import { DrugMix, Ranking, Highlights, type Facet } from "./MixReport";
+import { ContractModel } from "./ContractModel";
 import { ReportPulse } from "./ReportPulse";
 import { pct } from "@/lib/format";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Calibration } from "./Calibration";
-import { comparison } from "@/lib/validation";
+import { comparison, mix } from "@/lib/validation";
 import { savedKey, savedViews, type Pin } from "./WorkspaceNav";
 import { AppShell } from "./AppShell";
 import { getPbmClaimsData } from "@/lib/claims";
@@ -110,6 +112,11 @@ const benchmarks = [
 const groupsOf = (y: typeof a, id: Group) =>
   id === "rebate" ? y.rebate : y.groups[id].net;
 
+const tabs = {financials:"Financials",drugmix:"Drug mix",utilization:"Utilization",clinical:"Clinical trends",contract:"Contract performance",ledger:"Claims explorer"};
+type Tab = keyof typeof tabs;
+const aliases:Record<string,Tab> = {mix:"utilization",drugs:"clinical",files:"ledger",model:"contract"};
+type Slice = {facet:Facet; value:string};
+
 export function Experience() {
   getPbmClaimsData();
   const [month, setMonth] = useState("2024-12");
@@ -123,16 +130,22 @@ export function Experience() {
     lines: string[];
     error?: boolean;
   }>({ month: "", lines: [] });
-  const [all, setAll] = useState(false);
+  const [slice,setSlice] = useState<Slice>();
   const [detail, setDetail] = useState("");
   const [member, setMember] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [pins, setPins] = useState<Pin[]>([]);
   const [feedback, setFeedback] = useState("");
-  const [section, setSection] = useState("");
+  const [tab,setTab] = useState<Tab>("financials");
   useEffect(() => {
     function restore() {
       const params = new URLSearchParams(location.search);
+      const hash = location.hash.slice(1);
+      const direct = Object.hasOwn(tabs,hash) ? hash as Tab : undefined;
+      setTab(direct || (Object.hasOwn(aliases,hash) ? aliases[hash] : !hash && (params.has("month") || params.has("q")) ? "ledger" : "financials"));
+      const facet = params.get("facet") as Facet;
+      const value = params.get("value") || "";
+      setSlice(Object.hasOwn(mix.breakdown,facet) && Object.hasOwn(mix.breakdown[facet],value) ? {facet,value} : undefined);
       const id = params.get("driver") as Group;
       const driver = (params.get("focus") || id) as Group;
       setFocus(groups.includes(driver) ? driver : "glp1");
@@ -149,42 +162,31 @@ export function Experience() {
       setMember("");
       setHistory([]);
       setPins(savedViews());
-      if (location.hash) {
-        const target = document.getElementById(location.hash.slice(1));
-        const details = target?.closest("details");
-        if (details) details.open = true;
-        target?.scrollIntoView();
-      }
+      if (hash) requestAnimationFrame(() => {
+        const target = document.getElementById(hash);
+        if (target instanceof HTMLDetailsElement) target.open = true;
+        target?.scrollIntoView({block:"start"});
+      });
     }
     const t = setTimeout(restore, 0);
     window.addEventListener("popstate", restore);
-    const observer = new IntersectionObserver(
-      (items) => {
-        for (const item of items)
-          if (item.isIntersecting) setSection(item.target.id);
-      },
-      { rootMargin: "-18% 0px -65% 0px" },
-    );
-    document
-      .querySelectorAll(".exp [id]")
-      .forEach((node) => observer.observe(node));
     return () => {
       clearTimeout(t);
       window.removeEventListener("popstate", restore);
-      observer.disconnect();
     };
   }, []);
-  function link(m = month, id = filter, term = query, kind = status) {
+  function link(m = month, id = filter, term = query, kind = status, selection:Slice|null|undefined = slice) {
     const params = new URLSearchParams({ month: m });
     if (id) params.set("driver", id);
     else if (focus !== "glp1") params.set("focus", focus);
+    if (selection) {params.set("facet",selection.facet);params.set("value",selection.value)}
     if (term) params.set("q", term);
     if (kind) params.set("status", kind);
     return "/reports?" + params + "#ledger";
   }
   function pin() {
     const href = link();
-    const name = [month, names[filter as Group], status, query]
+    const name = [month, slice?.value, names[filter as Group], status, query]
       .filter(Boolean)
       .join(" · ");
     const list = pins.some((p) => p.href === href)
@@ -198,6 +200,7 @@ export function Experience() {
     }
   }
   useEffect(() => {
+    if (tab !== "ledger") return;
     const controller = new AbortController();
     fetch(base + month + ".csv", { signal: controller.signal })
       .then(async (res) => {
@@ -212,7 +215,7 @@ export function Experience() {
           setRaw({ month, lines: [], error: true });
       });
     return () => controller.abort();
-  }, [month]);
+  }, [month,tab]);
   useEffect(() => {
     if (!member) return;
     const controller = new AbortController();
@@ -235,6 +238,7 @@ export function Experience() {
       for (const line of raw.lines.slice(1)) {
         if (term && !line.toLowerCase().includes(term)) continue;
         const c = line.split(",");
+        if (slice && dimension(c,slice.facet) !== slice.value) continue;
         if (status && c[field.status] !== status) continue;
         const unpaid = Number(c[field.earned]) - Number(c[field.received]);
         if (filter === "rebate" ? unpaid === 0 : filter && c[field.group] !== filter)
@@ -245,9 +249,11 @@ export function Experience() {
         bridge += filter === "rebate" ? unpaid : Number(c[field.net]) - unpaid;
       }
     return { rows, total, fills, bridge };
-  }, [raw, filter, month, query, status]);
-  function choose(m: string, id = "", term = "", kind = "", scroll = true) {
-    const url = link(m, id, term, kind);
+  }, [raw, filter, month, query, status, slice]);
+  function choose(m: string, id = "", term = "", kind = "", scroll = true, selection:Slice|null = scroll ? null : slice || null) {
+    const url = link(m, id, term, kind, selection);
+    setTab("ledger");
+    setSlice(selection || undefined);
     if (location.pathname + location.search + location.hash !== url)
       window.history.pushState(null, "", url);
     setFeedback("");
@@ -261,7 +267,7 @@ export function Experience() {
     setMember("");
     setHistory([]);
     if (scroll)
-      document.getElementById("ledger")?.scrollIntoView({ behavior: "smooth" });
+      requestAnimationFrame(()=>document.getElementById("ledger")?.scrollIntoView());
   }
   function exportRows(lines: string[]) {
     const link = document.createElement("a");
@@ -274,7 +280,9 @@ export function Experience() {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
-  const drugs = Object.entries(b.drugs).sort((x, y) => y[1].net - x[1].net);
+  function inspect(facet:Facet,value:string,m:string) {
+    choose(m,"","","",true,{facet,value});
+  }
   const selected = months.find((m) => m.month === month)!;
   return (
     <AppShell
@@ -296,28 +304,19 @@ export function Experience() {
           </div>
           <button onClick={() => window.print()}>Print / PDF</button>
         </header>
-        <nav className="report-jump" aria-label="Report sections">
-          {Object.entries({
-
-            bridge: "Drivers",
-
-            ledger: "Claims",
-            support: "Supporting analysis",
-            files: "Downloads",
-          }).map(([id, label]) => (
-            <a
-              key={id}
-              onClick={() => {
-                const target = document.getElementById(id);
-                if (target instanceof HTMLDetailsElement) target.open = true;
-              }}
-              href={"#" + id}
-              aria-current={section === id ? "location" : undefined}
-            >
-              {label}
-            </a>
-          ))}
+        <nav className="report-jump" aria-label="Analytics sections">
+          {Object.entries(tabs).map(([id,label])=>
+            <a key={id} href={link().split("#")[0]+"#"+id} aria-current={tab===id?"page":undefined}
+              onClick={e=>{
+                if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                window.history.pushState(null,"",e.currentTarget.href);
+                setTab(id as Tab);
+                e.currentTarget.scrollIntoView({block:"nearest",inline:"nearest"});
+                window.scrollTo(0,0);
+              }}>{label}</a>)}
         </nav>
+        {tab==="financials" && <div id="financials">
         <ReportPulse month={month} choose={choose} focus={focus} />
         <div className="analytics-next">
           <strong>{names[focus]}</strong>
@@ -376,11 +375,136 @@ export function Experience() {
             are exposure, not guaranteed savings.
           </p></details>
         </section>
+        <div id="support">
+        <div id="cost">
+          <section>
+            <small>Financial reconciliation · USD</small>
+            <h2>Gross to net</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>2023</th>
+                  <th>2024</th>
+                </tr>
+              </thead>
+              <tbody>
+                {financial.map(([k, f]) => (
+                  <tr key={f}>
+                    <td>{k}</td>
+                    <td>{usd(a[f])}</td>
+                    <td>{usd(b[f])}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>
+              Ingredient + dispensing fee − member contribution = plan paid. Add
+              $1.75 per net fill and subtract received rebates for net plan
+              cost.
+            </p>
+          </section>
+        </div>
+        <section id="bench">
+          <small>Commercial reference points · source years shown</small>
+          <h2>How does Summit compare?</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Measure</th>
+                <th>Summit</th>
+                <th>Published</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {benchmarks.map(([k, v, target, name, url]) => (
+                <tr key={k}>
+                  <td>{k}</td>
+                  <td
+                    className={
+                      k.endsWith("trend") ? direction(parseFloat(v)) : undefined
+                    }
+                  >
+                    {v}
+                  </td>
+                  <td>{target}</td>
+                  <td>
+                    <a href={url} target="_blank" rel="noreferrer">
+                      {name} ↗
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <details><summary>Benchmark methodology</summary><p>
+            Compare like periods where possible. KFF list prices are context for
+            synthetic ingredient costs, not negotiated rates. ProAct brand and
+            generic rows exclude specialty. CVS figures use the employer column,
+            not the university plan. Historical KFF thresholds use plan plus
+            member cost before rebates, with different years, coverage and
+            product mix. Summit has more high spenders than the older sample and
+            a concentrated formulary. Navitus reports a commercial book of 3.4
+            million members. Our comparison includes plan and member payments
+            less received rebates, excluding our administration fee. Days
+            reflect net supplied days. Manufacturer fees are not separately
+            modeled. MedOne’s reported spend is directional only. Its mix,
+            pricing and accounting may differ. These are individual PBM books,
+            not national norms or an independent validation.
+          </p></details>
+        </section>
+        </div>
+        </div>}
+        {tab==="drugmix" && <div id="drugmix"><DrugMix inspect={inspect}/></div>}
+        {tab==="utilization" && <div id="utilization">
+          <Highlights items={[
+            ["Net fills",count(b.fills),((12*b.fills)/b.lives).toFixed(2)+" per member-year"],
+            ["Members with fills",count(b.users),pct(b.users/b.eligible)+" of eligible members"],
+            ["Rejected attempts",count(b.rejects),count(b.reversals)+" reversals"],
+          ]}/>
+          <Ranking facet="lane" inspect={inspect}/>
+          <Ranking facet="network" inspect={inspect}/>
+          <Ranking facet="reason" inspect={inspect}/>
+          <div className="exp-pair">
+          <section>
+            <small>Eligibility and use</small>
+            <h2>Population profile</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Measure</th>
+                  <th>2023</th>
+                  <th>2024</th>
+                </tr>
+              </thead>
+              <tbody>
+                {utilization.map(([k, get]) => (
+                  <tr key={k}>
+                    <td>{k}</td>
+                    <td>{get(a)}</td>
+                    <td>{get(b)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+            <Calibration />
+          </div>
+        </div>}
+        {tab==="clinical" && <div id="clinical">
+          <Ranking facet="class" inspect={inspect}/>
+          <div id="drugs"><Ranking facet="drug" inspect={inspect}/></div>
+          <p>Classes are mutually exclusive synthetic groupings, not diagnosis codes. Adalimumab is tracked separately from other inflammation therapies.</p>
+        </div>}
+        {tab==="contract" && <div id="contract"><ContractModel inspect={inspect}/></div>}
+        {tab==="ledger" && <>
         <section id="ledger">
           <small>Claims · {filter ? names[filter as Group] : "All components"}</small>
           <h2>
             {month} · {usd(selected.net)} net plan cost
           </h2>
+          {slice && <button onClick={()=>choose(month,filter,query,status,false,null)}>Remove {slice.facet} filter · {slice.value} ×</button>}
           <div className="exp-controls">
             <select
               aria-label="Service month"
@@ -572,7 +696,7 @@ export function Experience() {
                   {detail.split(",").map((v, i) => (
                     <div key={i}>
                       <small>{raw.lines[0].split(",")[i]}</small>
-                      <b>{i >= field.ingredient && i <= field.net ? usd(+v) : v || "—"}</b>
+                      <b>{(i >= field.ingredient && i <= field.net) || [field.deductible,field.awp,field.ceiling].includes(i) ? usd(+v) : v || "—"}</b>
                     </div>
                   ))}
                 </div>
@@ -619,162 +743,6 @@ export function Experience() {
             </>
           )}
         </section>
-        <details className="analysis-support" id="support">
-          <summary>Financials, benchmarks, members &amp; rebates</summary>
-        <div className="exp-pair" id="cost">
-          <section>
-            <small>Financial reconciliation · USD</small>
-            <h2>Gross to net</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Component</th>
-                  <th>2023</th>
-                  <th>2024</th>
-                </tr>
-              </thead>
-              <tbody>
-                {financial.map(([k, f]) => (
-                  <tr key={f}>
-                    <td>{k}</td>
-                    <td>{usd(a[f])}</td>
-                    <td>{usd(b[f])}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p>
-              Ingredient + dispensing fee − member contribution = plan paid. Add
-              $1.75 per net fill and subtract received rebates for net plan
-              cost.
-            </p>
-            <h3>Network and channel mix · 2024</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>Channel</th>
-                  <th>Fills</th>
-                  <th>Net plan cost</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(b.channels).map(([k, v]) => (
-                  <tr key={k}>
-                    <td>{k}</td>
-                    <td>{count(v.fills)}</td>
-                    <td>{usd(v.net)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-          <section>
-            <small>Eligibility and use</small>
-            <h2>Population profile</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Measure</th>
-                  <th>2023</th>
-                  <th>2024</th>
-                </tr>
-              </thead>
-              <tbody>
-                {utilization.map(([k, get]) => (
-                  <tr key={k}>
-                    <td>{k}</td>
-                    <td>{get(a)}</td>
-                    <td>{get(b)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        </div>
-        <section id="bench">
-          <small>Commercial reference points · source years shown</small>
-          <h2>How does Summit compare?</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Measure</th>
-                <th>Summit</th>
-                <th>Published</th>
-                <th>Source</th>
-              </tr>
-            </thead>
-            <tbody>
-              {benchmarks.map(([k, v, target, name, url]) => (
-                <tr key={k}>
-                  <td>{k}</td>
-                  <td
-                    className={
-                      k.endsWith("trend") ? direction(parseFloat(v)) : undefined
-                    }
-                  >
-                    {v}
-                  </td>
-                  <td>{target}</td>
-                  <td>
-                    <a href={url} target="_blank" rel="noreferrer">
-                      {name} ↗
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <details><summary>Benchmark methodology</summary><p>
-            Compare like periods where possible. KFF list prices are context for
-            synthetic ingredient costs, not negotiated rates. ProAct brand and
-            generic rows exclude specialty. CVS figures use the employer column,
-            not the university plan. Historical KFF thresholds use plan plus
-            member cost before rebates, with different years, coverage and
-            product mix. Summit has more high spenders than the older sample and
-            a concentrated formulary. Navitus reports a commercial book of 3.4
-            million members. Our comparison includes plan and member payments
-            less received rebates, excluding our administration fee. Days
-            reflect net supplied days. Manufacturer fees are not separately
-            modeled. MedOne’s reported spend is directional only. Its mix,
-            pricing and accounting may differ. These are individual PBM books,
-            not national norms or an independent validation.
-          </p></details>
-        </section>
-        <Calibration />
-        <section id="drugs">
-          <small>2024 · after received rebates</small>
-          <h2>Drug spend and volume</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Drug</th>
-                <th>Fills</th>
-                <th>Net plan cost</th>
-                <th>Net per fill</th>
-                <th>Inspect</th>
-              </tr>
-            </thead>
-            <tbody>
-              {drugs.slice(0, all ? drugs.length : 8).map(([name, v]) => (
-                <tr key={name}>
-                  <td>{name}</td>
-                  <td>{count(v.fills)}</td>
-                  <td>{usd(v.net)}</td>
-                  <td>{usd(v.net / v.fills)}</td>
-                  <td>
-                    <button onClick={() => choose("2024-12", "", name)}>
-                      Dec ’24 ↘
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <button onClick={() => setAll(!all)}>
-            {all ? "Show top eight" : "All " + drugs.length + " products"}
-          </button>
-        </section>
-        </details>
         <details className="analysis-support" id="files">
           <summary>Downloads &amp; methodology</summary>
           <section>
@@ -823,6 +791,7 @@ export function Experience() {
           </details>
           </section>
         </details>
+        </>}
       </div>
     </AppShell>
   );

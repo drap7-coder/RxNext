@@ -1,18 +1,1170 @@
 [
   {
+    "breakdown": {
+      "type": {
+        "Generic": {
+          "fills": 423321,
+          "net": 665820931,
+          "days": 13527586,
+          "awp": 5765923260,
+          "ingredient": 974591761,
+          "month": "2023-12"
+        },
+        "Brand": {
+          "fills": 46770,
+          "net": 2110742156,
+          "days": 1597670,
+          "awp": 4906104640,
+          "ingredient": 4008139029,
+          "month": "2023-12"
+        },
+        "Specialty": {
+          "fills": 6288,
+          "net": 2585432095,
+          "days": 192262,
+          "awp": 4652341200,
+          "ingredient": 3913801948,
+          "month": "2023-12"
+        }
+      },
+      "tier": {
+        "Generic": {
+          "fills": 423321,
+          "net": 665820931,
+          "days": 13527586,
+          "awp": 5765923260,
+          "ingredient": 974591761,
+          "month": "2023-12"
+        },
+        "Preferred brand": {
+          "fills": 32864,
+          "net": 1443255365,
+          "days": 1125970,
+          "awp": 3330034632,
+          "ingredient": 2719761331,
+          "month": "2023-12"
+        },
+        "Nonpreferred brand": {
+          "fills": 13906,
+          "net": 667486791,
+          "days": 471700,
+          "awp": 1576070008,
+          "ingredient": 1288377698,
+          "month": "2023-12"
+        },
+        "Specialty": {
+          "fills": 6288,
+          "net": 2585432095,
+          "days": 192262,
+          "awp": 4652341200,
+          "ingredient": 3913801948,
+          "month": "2023-12"
+        }
+      },
+      "class": {
+        "ADHD": {
+          "fills": 19100,
+          "net": 107366104,
+          "days": 573000,
+          "awp": 688991280,
+          "ingredient": 118630604,
+          "month": "2023-12"
+        },
+        "Respiratory": {
+          "fills": 35764,
+          "net": 281083102,
+          "days": 1059425,
+          "awp": 932097672,
+          "ingredient": 582521204,
+          "month": "2023-12"
+        },
+        "Mental health": {
+          "fills": 57239,
+          "net": 333879151,
+          "days": 2178990,
+          "awp": 1167129080,
+          "ingredient": 509756502,
+          "month": "2023-12"
+        },
+        "Cardiology": {
+          "fills": 5552,
+          "net": 255513777,
+          "days": 210720,
+          "awp": 508386980,
+          "ingredient": 414194545,
+          "month": "2023-12"
+        },
+        "Lipids": {
+          "fills": 37704,
+          "net": 49776595,
+          "days": 1416340,
+          "awp": 407517680,
+          "ingredient": 91765658,
+          "month": "2023-12"
+        },
+        "Pain": {
+          "fills": 29894,
+          "net": 33955539,
+          "days": 667290,
+          "awp": 322921960,
+          "ingredient": 54572124,
+          "month": "2023-12"
+        },
+        "Diabetes": {
+          "fills": 28417,
+          "net": 166857255,
+          "days": 1095210,
+          "awp": 702094260,
+          "ingredient": 404117320,
+          "month": "2023-12"
+        },
+        "Neurology": {
+          "fills": 30076,
+          "net": 178577245,
+          "days": 1136106,
+          "awp": 748383180,
+          "ingredient": 233713015,
+          "month": "2023-12"
+        },
+        "GI": {
+          "fills": 31929,
+          "net": 84350580,
+          "days": 968500,
+          "awp": 425279380,
+          "ingredient": 159305406,
+          "month": "2023-12"
+        },
+        "Migraine": {
+          "fills": 15299,
+          "net": 390262123,
+          "days": 532230,
+          "awp": 892193136,
+          "ingredient": 652282323,
+          "month": "2023-12"
+        },
+        "Blood pressure": {
+          "fills": 40929,
+          "net": 50436781,
+          "days": 1564830,
+          "awp": 491099340,
+          "ingredient": 82463591,
+          "month": "2023-12"
+        },
+        "Infection": {
+          "fills": 35480,
+          "net": 45706692,
+          "days": 274315,
+          "awp": 386716160,
+          "ingredient": 66637192,
+          "month": "2023-12"
+        },
+        "Thyroid": {
+          "fills": 7615,
+          "net": 8166437,
+          "days": 290910,
+          "awp": 84146400,
+          "ingredient": 14121927,
+          "month": "2023-12"
+        },
+        "Allergy": {
+          "fills": 23158,
+          "net": 31799023,
+          "days": 827760,
+          "awp": 287087240,
+          "ingredient": 48574353,
+          "month": "2023-12"
+        },
+        "Ophthalmic": {
+          "fills": 18715,
+          "net": 110529494,
+          "days": 657630,
+          "awp": 510870300,
+          "ingredient": 190043103,
+          "month": "2023-12"
+        },
+        "GLP-1": {
+          "fills": 12995,
+          "net": 723794329,
+          "days": 363860,
+          "awp": 1723948812,
+          "ingredient": 1415267062,
+          "month": "2023-12"
+        },
+        "Gout": {
+          "fills": 8229,
+          "net": 5791916,
+          "days": 312210,
+          "awp": 72432720,
+          "ingredient": 12171021,
+          "month": "2023-12"
+        },
+        "Inflammation": {
+          "fills": 16765,
+          "net": 773753200,
+          "days": 382046,
+          "awp": 1610989900,
+          "ingredient": 1190695907,
+          "month": "2023-12"
+        },
+        "Oncology": {
+          "fills": 241,
+          "net": 322334135,
+          "days": 6806,
+          "awp": 405552000,
+          "ingredient": 341337515,
+          "month": "2023-12"
+        },
+        "Adalimumab": {
+          "fills": 1431,
+          "net": 430671525,
+          "days": 40068,
+          "awp": 1159110000,
+          "ingredient": 975319678,
+          "month": "2023-12"
+        },
+        "Antiviral": {
+          "fills": 7959,
+          "net": 19813252,
+          "days": 310710,
+          "awp": 156183560,
+          "ingredient": 26193232,
+          "month": "2023-12"
+        },
+        "Urology": {
+          "fills": 9796,
+          "net": 60505761,
+          "days": 380640,
+          "awp": 223454860,
+          "ingredient": 120114064,
+          "month": "2023-12"
+        },
+        "HIV": {
+          "fills": 588,
+          "net": 182175024,
+          "days": 16962,
+          "awp": 248745600,
+          "ingredient": 209345345,
+          "month": "2023-12"
+        },
+        "Dermatology": {
+          "fills": 1484,
+          "net": 663650462,
+          "days": 50400,
+          "awp": 1107117600,
+          "ingredient": 931377247,
+          "month": "2023-12"
+        },
+        "Cystic fibrosis": {
+          "fills": 20,
+          "net": 51245680,
+          "days": 560,
+          "awp": 61920000,
+          "ingredient": 52012800,
+          "month": "2023-12"
+        }
+      },
+      "lane": {
+        "Retail 30": {
+          "fills": 424397,
+          "net": 2280538641,
+          "days": 11012796,
+          "awp": 8487210856,
+          "ingredient": 4091671780,
+          "month": "2023-12"
+        },
+        "Mail": {
+          "fills": 30737,
+          "net": 359040005,
+          "days": 2766330,
+          "awp": 1547560404,
+          "ingredient": 651790791,
+          "month": "2023-12"
+        },
+        "Retail 90": {
+          "fills": 14957,
+          "net": 136984441,
+          "days": 1346130,
+          "awp": 637256640,
+          "ingredient": 239268219,
+          "month": "2023-12"
+        },
+        "Specialty": {
+          "fills": 6288,
+          "net": 2585432095,
+          "days": 192262,
+          "awp": 4652341200,
+          "ingredient": 3913801948,
+          "month": "2023-12"
+        }
+      },
+      "network": {
+        "Preferred": {
+          "fills": 429019,
+          "net": 4828677520,
+          "days": 13797592,
+          "awp": 13816091484,
+          "ingredient": 8017491420,
+          "month": "2023-12"
+        },
+        "Outside preferred": {
+          "fills": 47360,
+          "net": 533317662,
+          "days": 1519926,
+          "awp": 1508277616,
+          "ingredient": 879041318,
+          "month": "2023-12"
+        }
+      },
+      "drug": {
+        "atomoxetine 40mg": {
+          "fills": 9148,
+          "net": 35741819,
+          "days": 274440,
+          "awp": 238762800,
+          "ingredient": 41138239,
+          "month": "2023-12"
+        },
+        "montelukast 10mg": {
+          "fills": 8336,
+          "net": 9018360,
+          "days": 316260,
+          "awp": 92092400,
+          "ingredient": 15485830,
+          "month": "2023-12"
+        },
+        "escitalopram 10mg": {
+          "fills": 6649,
+          "net": 7136633,
+          "days": 254550,
+          "awp": 73481940,
+          "ingredient": 12346443,
+          "month": "2023-12"
+        },
+        "Xarelto 20mg": {
+          "fills": 1693,
+          "net": 70599078,
+          "days": 63210,
+          "awp": 142391060,
+          "ingredient": 116063877,
+          "month": "2023-12"
+        },
+        "rosuvastatin 10mg": {
+          "fills": 7317,
+          "net": 7710287,
+          "days": 281010,
+          "awp": 80150780,
+          "ingredient": 13465977,
+          "month": "2023-12"
+        },
+        "meloxicam 15mg": {
+          "fills": 7848,
+          "net": 4528388,
+          "days": 296280,
+          "awp": 63008880,
+          "ingredient": 10584558,
+          "month": "2023-12"
+        },
+        "glipizide ER 5mg": {
+          "fills": 7785,
+          "net": 5517050,
+          "days": 298650,
+          "awp": 69286800,
+          "ingredient": 11631255,
+          "month": "2023-12"
+        },
+        "fluoxetine 20mg": {
+          "fills": 6739,
+          "net": 7205102,
+          "days": 259350,
+          "awp": 74405300,
+          "ingredient": 12516587,
+          "month": "2023-12"
+        },
+        "Breztri Aerosphere": {
+          "fills": 2056,
+          "net": 70837328,
+          "days": 70020,
+          "awp": 172202520,
+          "ingredient": 140418387,
+          "month": "2023-12"
+        },
+        "lamotrigine 100mg": {
+          "fills": 7509,
+          "net": 15154239,
+          "days": 278490,
+          "awp": 123835220,
+          "ingredient": 20832319,
+          "month": "2023-12"
+        },
+        "omeprazole 20mg": {
+          "fills": 7451,
+          "net": 7966826,
+          "days": 282510,
+          "awp": 81750420,
+          "ingredient": 13742956,
+          "month": "2023-12"
+        },
+        "Aimovig 140mg": {
+          "fills": 1859,
+          "net": 69759322,
+          "days": 67650,
+          "awp": 192937800,
+          "ingredient": 156868085,
+          "month": "2023-12"
+        },
+        "buspirone 10mg": {
+          "fills": 6897,
+          "net": 6546578,
+          "days": 260970,
+          "awp": 70635880,
+          "ingredient": 11879793,
+          "month": "2023-12"
+        },
+        "celecoxib 100mg": {
+          "fills": 7760,
+          "net": 25008222,
+          "days": 299580,
+          "awp": 185340160,
+          "ingredient": 31141697,
+          "month": "2023-12"
+        },
+        "losartan 50mg": {
+          "fills": 6902,
+          "net": 7586811,
+          "days": 268440,
+          "awp": 78186320,
+          "ingredient": 13096516,
+          "month": "2023-12"
+        },
+        "azithromycin 250mg": {
+          "fills": 7286,
+          "net": 7354287,
+          "days": 36430,
+          "awp": 67614080,
+          "ingredient": 11653027,
+          "month": "2023-12"
+        },
+        "benzonatate 100mg": {
+          "fills": 7373,
+          "net": 8912658,
+          "days": 51611,
+          "awp": 76974120,
+          "ingredient": 13260028,
+          "month": "2023-12"
+        },
+        "bupropion XL 150mg": {
+          "fills": 6674,
+          "net": 13775941,
+          "days": 253560,
+          "awp": 112749680,
+          "ingredient": 18956731,
+          "month": "2023-12"
+        },
+        "methylphenidate ER 18mg": {
+          "fills": 9952,
+          "net": 71624285,
+          "days": 298560,
+          "awp": 450228480,
+          "ingredient": 77492365,
+          "month": "2023-12"
+        },
+        "Vraylar 1.5mg": {
+          "fills": 1606,
+          "net": 200778063,
+          "days": 62760,
+          "awp": 350200800,
+          "ingredient": 284926209,
+          "month": "2023-12"
+        },
+        "cefdinir 250mg/5mL": {
+          "fills": 6754,
+          "net": 18966642,
+          "days": 67540,
+          "awp": 133188880,
+          "ingredient": 22951502,
+          "month": "2023-12"
+        },
+        "amlodipine 5mg": {
+          "fills": 6386,
+          "net": 6959898,
+          "days": 246840,
+          "awp": 71657260,
+          "ingredient": 12019508,
+          "month": "2023-12"
+        },
+        "valsartan 80mg": {
+          "fills": 6957,
+          "net": 12668935,
+          "days": 265290,
+          "awp": 107707740,
+          "ingredient": 18096085,
+          "month": "2023-12"
+        },
+        "pantoprazole 40mg": {
+          "fills": 7922,
+          "net": 7546964,
+          "days": 303660,
+          "awp": 82190640,
+          "ingredient": 13766774,
+          "month": "2023-12"
+        },
+        "sertraline 50mg": {
+          "fills": 6680,
+          "net": 7184805,
+          "days": 253680,
+          "awp": 73516160,
+          "ingredient": 12368770,
+          "month": "2023-12"
+        },
+        "levothyroxine 75mcg": {
+          "fills": 7615,
+          "net": 8166437,
+          "days": 290910,
+          "awp": 84146400,
+          "ingredient": 14121927,
+          "month": "2023-12"
+        },
+        "amoxicillin 400mg/5mL": {
+          "fills": 6755,
+          "net": 8166463,
+          "days": 67550,
+          "awp": 70522200,
+          "ingredient": 12151913,
+          "month": "2023-12"
+        },
+        "montelukast 5mg": {
+          "fills": 11751,
+          "net": 10268592,
+          "days": 406230,
+          "awp": 109952920,
+          "ingredient": 18486007,
+          "month": "2023-12"
+        },
+        "ondansetron 4mg": {
+          "fills": 7285,
+          "net": 5897884,
+          "days": 29140,
+          "awp": 59154200,
+          "ingredient": 10193334,
+          "month": "2023-12"
+        },
+        "atorvastatin 20mg": {
+          "fills": 7721,
+          "net": 8267400,
+          "days": 287250,
+          "awp": 83774040,
+          "ingredient": 14122725,
+          "month": "2023-12"
+        },
+        "simvastatin 20mg": {
+          "fills": 7193,
+          "net": 4197895,
+          "days": 275010,
+          "awp": 58485460,
+          "ingredient": 9825280,
+          "month": "2023-12"
+        },
+        "fluticasone 50mcg": {
+          "fills": 7343,
+          "net": 11083160,
+          "days": 220290,
+          "awp": 89437740,
+          "ingredient": 15411830,
+          "month": "2023-12"
+        },
+        "latanoprost 0.005%": {
+          "fills": 8425,
+          "net": 15952894,
+          "days": 292710,
+          "awp": 130158380,
+          "ingredient": 21875754,
+          "month": "2023-12"
+        },
+        "metoprolol ER 50mg": {
+          "fills": 6438,
+          "net": 7736123,
+          "days": 245580,
+          "awp": 75966080,
+          "ingredient": 12759598,
+          "month": "2023-12"
+        },
+        "pregabalin 75mg": {
+          "fills": 7501,
+          "net": 32442317,
+          "days": 288570,
+          "awp": 228739820,
+          "ingredient": 38355292,
+          "month": "2023-12"
+        },
+        "metformin ER 500mg": {
+          "fills": 7456,
+          "net": 10869621,
+          "days": 286320,
+          "awp": 99639360,
+          "ingredient": 16734246,
+          "month": "2023-12"
+        },
+        "cetirizine 10mg": {
+          "fills": 8280,
+          "net": 8741808,
+          "days": 316140,
+          "awp": 90634280,
+          "ingredient": 15212648,
+          "month": "2023-12"
+        },
+        "Ozempic 1mg": {
+          "fills": 4420,
+          "net": 203436041,
+          "days": 123760,
+          "awp": 506425920,
+          "ingredient": 415747329,
+          "month": "2023-12"
+        },
+        "ibuprofen 100mg/5mL": {
+          "fills": 6874,
+          "net": 2127313,
+          "days": 34370,
+          "awp": 35882280,
+          "ingredient": 6182973,
+          "month": "2023-12"
+        },
+        "trazodone 50mg": {
+          "fills": 6916,
+          "net": 7459624,
+          "days": 257700,
+          "awp": 75478300,
+          "ingredient": 12712929,
+          "month": "2023-12"
+        },
+        "allopurinol 100mg": {
+          "fills": 8229,
+          "net": 5791916,
+          "days": 312210,
+          "awp": 72432720,
+          "ingredient": 12171021,
+          "month": "2023-12"
+        },
+        "ibuprofen 600mg": {
+          "fills": 7412,
+          "net": 2291616,
+          "days": 37060,
+          "awp": 38690640,
+          "ingredient": 6662896,
+          "month": "2023-12"
+        },
+        "Nurtec ODT 75mg": {
+          "fills": 2374,
+          "net": 163873615,
+          "days": 81720,
+          "awp": 317847216,
+          "ingredient": 259125130,
+          "month": "2023-12"
+        },
+        "fexofenadine 180mg": {
+          "fills": 7535,
+          "net": 11974055,
+          "days": 291330,
+          "awp": 107015220,
+          "ingredient": 17949875,
+          "month": "2023-12"
+        },
+        "venlafaxine ER 75mg": {
+          "fills": 6957,
+          "net": 11993942,
+          "days": 270390,
+          "awp": 104550800,
+          "ingredient": 17540877,
+          "month": "2023-12"
+        },
+        "prednisone 10mg": {
+          "fills": 7476,
+          "net": 3054263,
+          "days": 37380,
+          "awp": 43360800,
+          "ingredient": 7464203,
+          "month": "2023-12"
+        },
+        "topiramate 50mg": {
+          "fills": 7255,
+          "net": 11195951,
+          "days": 269790,
+          "awp": 99102860,
+          "ingredient": 16691521,
+          "month": "2023-12"
+        },
+        "Restasis 0.05%": {
+          "fills": 1689,
+          "net": 63743139,
+          "days": 66090,
+          "awp": 161171480,
+          "ingredient": 131286198,
+          "month": "2023-12"
+        },
+        "dorzolamide 2%": {
+          "fills": 8601,
+          "net": 30833461,
+          "days": 298830,
+          "awp": 219540440,
+          "ingredient": 36881151,
+          "month": "2023-12"
+        },
+        "Trintellix 10mg": {
+          "fills": 1853,
+          "net": 60401494,
+          "days": 67470,
+          "awp": 135254860,
+          "ingredient": 110231324,
+          "month": "2023-12"
+        },
+        "Ubrelvy 100mg": {
+          "fills": 2050,
+          "net": 143616657,
+          "days": 68040,
+          "awp": 265764240,
+          "ingredient": 216898474,
+          "month": "2023-12"
+        },
+        "amoxicillin 500mg": {
+          "fills": 7202,
+          "net": 3668557,
+          "days": 50414,
+          "awp": 45948760,
+          "ingredient": 7916837,
+          "month": "2023-12"
+        },
+        "ezetimibe 10mg": {
+          "fills": 7332,
+          "net": 7712195,
+          "days": 274620,
+          "awp": 79222780,
+          "ingredient": 13320370,
+          "month": "2023-12"
+        },
+        "famotidine 20mg": {
+          "fills": 7541,
+          "net": 5351605,
+          "days": 288090,
+          "awp": 66836880,
+          "ingredient": 11244275,
+          "month": "2023-12"
+        },
+        "Ibrance 125mg": {
+          "fills": 158,
+          "net": 206404656,
+          "days": 4424,
+          "awp": 257856000,
+          "ingredient": 217049605,
+          "month": "2023-12"
+        },
+        "hydrochlorothiazide 25mg": {
+          "fills": 7038,
+          "net": 7721532,
+          "days": 267240,
+          "awp": 78418900,
+          "ingredient": 13185417,
+          "month": "2023-12"
+        },
+        "gabapentin 300mg": {
+          "fills": 7633,
+          "net": 16882600,
+          "days": 294270,
+          "awp": 136541280,
+          "ingredient": 22912350,
+          "month": "2023-12"
+        },
+        "sumatriptan 50mg": {
+          "fills": 9016,
+          "net": 13012529,
+          "days": 314820,
+          "awp": 115643880,
+          "ingredient": 19390634,
+          "month": "2023-12"
+        },
+        "Humira 40mg": {
+          "fills": 1431,
+          "net": 430671525,
+          "days": 40068,
+          "awp": 1159110000,
+          "ingredient": 975319678,
+          "month": "2023-12"
+        },
+        "doxycycline 100mg": {
+          "fills": 7483,
+          "net": 7550743,
+          "days": 52381,
+          "awp": 69442240,
+          "ingredient": 11963913,
+          "month": "2023-12"
+        },
+        "valacyclovir 500mg": {
+          "fills": 7959,
+          "net": 19813252,
+          "days": 310710,
+          "awp": 156183560,
+          "ingredient": 26193232,
+          "month": "2023-12"
+        },
+        "duloxetine 30mg": {
+          "fills": 6268,
+          "net": 11396969,
+          "days": 238560,
+          "awp": 96855360,
+          "ingredient": 16276839,
+          "month": "2023-12"
+        },
+        "Myrbetriq 50mg": {
+          "fills": 1847,
+          "net": 50768148,
+          "days": 71010,
+          "awp": 127675980,
+          "ingredient": 104030281,
+          "month": "2023-12"
+        },
+        "pravastatin 40mg": {
+          "fills": 7621,
+          "net": 6217666,
+          "days": 283890,
+          "awp": 71351020,
+          "ingredient": 12006326,
+          "month": "2023-12"
+        },
+        "Breo Ellipta 100mcg": {
+          "fills": 2144,
+          "net": 30938927,
+          "days": 71940,
+          "awp": 112399056,
+          "ingredient": 91736112,
+          "month": "2023-12"
+        },
+        "pioglitazone 15mg": {
+          "fills": 8007,
+          "net": 8777257,
+          "days": 312990,
+          "awp": 90767100,
+          "ingredient": 15208127,
+          "month": "2023-12"
+        },
+        "Trulicity 1.5mg": {
+          "fills": 1782,
+          "net": 81898555,
+          "days": 49896,
+          "awp": 204174432,
+          "ingredient": 167570750,
+          "month": "2023-12"
+        },
+        "Eliquis 5mg": {
+          "fills": 1781,
+          "net": 87414532,
+          "days": 69750,
+          "awp": 160294800,
+          "ingredient": 130338940,
+          "month": "2023-12"
+        },
+        "Trelegy Ellipta 100mcg": {
+          "fills": 1933,
+          "net": 62118817,
+          "days": 67590,
+          "awp": 174048756,
+          "ingredient": 141769102,
+          "month": "2023-12"
+        },
+        "hydroxychloroquine 200mg": {
+          "fills": 7721,
+          "net": 27587466,
+          "days": 296070,
+          "awp": 200340700,
+          "ingredient": 33648231,
+          "month": "2023-12"
+        },
+        "lisinopril 10mg": {
+          "fills": 7208,
+          "net": 7763482,
+          "days": 271440,
+          "awp": 79163040,
+          "ingredient": 13306467,
+          "month": "2023-12"
+        },
+        "Entresto 49/51mg": {
+          "fills": 2078,
+          "net": 97500167,
+          "days": 77760,
+          "awp": 205701120,
+          "ingredient": 167791728,
+          "month": "2023-12"
+        },
+        "oxybutynin ER 5mg": {
+          "fills": 7949,
+          "net": 9737613,
+          "days": 309630,
+          "awp": 95778880,
+          "ingredient": 16083783,
+          "month": "2023-12"
+        },
+        "Kesimpta 20mg": {
+          "fills": 177,
+          "net": 102457127,
+          "days": 4956,
+          "awp": 159300000,
+          "ingredient": 134195773,
+          "month": "2023-12"
+        },
+        "Wegovy 2.4mg": {
+          "fills": 4720,
+          "net": 333790918,
+          "days": 132160,
+          "awp": 755011200,
+          "ingredient": 619763100,
+          "month": "2023-12"
+        },
+        "Linzess 145mcg": {
+          "fills": 1730,
+          "net": 57587301,
+          "days": 65100,
+          "awp": 135347240,
+          "ingredient": 110358067,
+          "month": "2023-12"
+        },
+        "Farxiga 10mg": {
+          "fills": 1748,
+          "net": 52501611,
+          "days": 65460,
+          "awp": 146918424,
+          "ingredient": 119715044,
+          "month": "2023-12"
+        },
+        "Jardiance 10mg": {
+          "fills": 1745,
+          "net": 53298893,
+          "days": 64410,
+          "awp": 151217504,
+          "ingredient": 123393013,
+          "month": "2023-12"
+        },
+        "Biktarvy 50mg": {
+          "fills": 339,
+          "net": 114100553,
+          "days": 9492,
+          "awp": 154584000,
+          "ingredient": 130118339,
+          "month": "2023-12"
+        },
+        "Fasenra 30mg": {
+          "fills": 75,
+          "net": 32218449,
+          "days": 4200,
+          "awp": 47520000,
+          "ingredient": 40016954,
+          "month": "2023-12"
+        },
+        "Mounjaro 5mg": {
+          "fills": 2073,
+          "net": 104668815,
+          "days": 58044,
+          "awp": 258337260,
+          "ingredient": 212185883,
+          "month": "2023-12"
+        },
+        "Januvia 100mg": {
+          "fills": 1676,
+          "net": 35892823,
+          "days": 67380,
+          "awp": 144265072,
+          "ingredient": 117435635,
+          "month": "2023-12"
+        },
+        "Otezla 30mg": {
+          "fills": 427,
+          "net": 127078180,
+          "days": 11956,
+          "awp": 221869200,
+          "ingredient": 186576169,
+          "month": "2023-12"
+        },
+        "Praluent 75mg": {
+          "fills": 178,
+          "net": 5624496,
+          "days": 4984,
+          "awp": 11961600,
+          "ingredient": 10057475,
+          "month": "2023-12"
+        },
+        "Skyrizi 150mg": {
+          "fills": 158,
+          "net": 204610084,
+          "days": 13272,
+          "awp": 356448000,
+          "ingredient": 299669677,
+          "month": "2023-12"
+        },
+        "Cosentyx 300mg": {
+          "fills": 305,
+          "net": 137179455,
+          "days": 8540,
+          "awp": 246318000,
+          "ingredient": 207381684,
+          "month": "2023-12"
+        },
+        "Symbicort 160/4.5mcg": {
+          "fills": 1913,
+          "net": 15317912,
+          "days": 66450,
+          "awp": 86517900,
+          "ingredient": 70486361,
+          "month": "2023-12"
+        },
+        "Enbrel 50mg": {
+          "fills": 436,
+          "net": 167354188,
+          "days": 12208,
+          "awp": 342696000,
+          "ingredient": 288059147,
+          "month": "2023-12"
+        },
+        "Taltz 80mg": {
+          "fills": 177,
+          "net": 77572475,
+          "days": 4956,
+          "awp": 143794800,
+          "ingredient": 120910424,
+          "month": "2023-12"
+        },
+        "Genvoya combination": {
+          "fills": 116,
+          "net": 35686764,
+          "days": 3480,
+          "awp": 50112000,
+          "ingredient": 42225452,
+          "month": "2023-12"
+        },
+        "Tecfidera 240mg": {
+          "fills": 1,
+          "net": 445011,
+          "days": 30,
+          "awp": 864000,
+          "ingredient": 725760,
+          "month": "2023-01"
+        },
+        "Rinvoq 15mg": {
+          "fills": 335,
+          "net": 140978450,
+          "days": 9380,
+          "awp": 239592000,
+          "ingredient": 201666764,
+          "month": "2023-12"
+        },
+        "Dupixent 300mg": {
+          "fills": 844,
+          "net": 244288448,
+          "days": 23632,
+          "awp": 360556800,
+          "ingredient": 303415462,
+          "month": "2023-12"
+        },
+        "Stelara 90mg": {
+          "fills": 152,
+          "net": 221075686,
+          "days": 8512,
+          "awp": 421344000,
+          "ingredient": 354100703,
+          "month": "2023-12"
+        },
+        "Xeljanz XR 11mg": {
+          "fills": 218,
+          "net": 86624967,
+          "days": 6540,
+          "awp": 141787200,
+          "ingredient": 119180690,
+          "month": "2023-12"
+        },
+        "Xolair 150mg": {
+          "fills": 183,
+          "net": 41452059,
+          "days": 5124,
+          "awp": 60390000,
+          "ingredient": 50862423,
+          "month": "2023-12"
+        },
+        "Repatha 140mg": {
+          "fills": 342,
+          "net": 10046656,
+          "days": 9576,
+          "awp": 22572000,
+          "ingredient": 18967505,
+          "month": "2023-12"
+        },
+        "Dovato 50/300mg": {
+          "fills": 133,
+          "net": 32387707,
+          "days": 3990,
+          "awp": 44049600,
+          "ingredient": 37001554,
+          "month": "2023-12"
+        },
+        "Tagrisso 80mg": {
+          "fills": 29,
+          "net": 44523077,
+          "days": 870,
+          "awp": 55680000,
+          "ingredient": 46771200,
+          "month": "2023-12"
+        },
+        "Verzenio 150mg": {
+          "fills": 54,
+          "net": 71406402,
+          "days": 1512,
+          "awp": 92016000,
+          "ingredient": 77516710,
+          "month": "2023-12"
+        },
+        "Trikafta combination": {
+          "fills": 20,
+          "net": 51245680,
+          "days": 560,
+          "awp": 61920000,
+          "ingredient": 52012800,
+          "month": "2023-12"
+        }
+      },
+      "reason": {
+        "Coverage check": {
+          "fills": 15110,
+          "net": 0,
+          "days": 0,
+          "awp": 0,
+          "ingredient": 0,
+          "month": "2023-12"
+        },
+        "Days supply limit": {
+          "fills": 7974,
+          "net": 0,
+          "days": 0,
+          "awp": 0,
+          "ingredient": 0,
+          "month": "2023-12"
+        },
+        "Prior authorization": {
+          "fills": 861,
+          "net": 0,
+          "days": 0,
+          "awp": 0,
+          "ingredient": 0,
+          "month": "2023-12"
+        }
+      }
+    },
     "specialtyMonths": 6131,
     "specialtyUsers": 674,
     "rareUsers": 2,
     "brandDays": 1789932,
-    "brandCost": 7860949085,
-    "topFiveGross": 2652688896,
-    "top5": 3853060098,
-    "top10": 4658863997,
+    "brandCost": 7930219172,
+    "topFiveGross": 2670429622,
+    "top5": 3840083990,
+    "top10": 4630846229,
     "thresholds": [
-      7448,
-      5996,
-      4789,
-      1866
+      7390,
+      6000,
+      4846,
+      1874
     ],
     "distribution": [
       12630,
@@ -25,665 +1177,1817 @@
     "pools": {
       "Retail": {
         "fills": 43094,
-        "earned": 1326743042,
-        "received": 1326743042
+        "earned": 1341940259,
+        "received": 1341940259
       },
       "Mail": {
         "fills": 2783,
-        "earned": 189764860,
-        "received": 189764860
+        "earned": 195525411,
+        "received": 195525411
       },
       "Retail90": {
         "fills": 893,
-        "earned": 61165970,
-        "received": 61165970
+        "earned": 61812948,
+        "received": 61812948
       },
       "Specialty": {
         "fills": 6288,
-        "earned": 1244753131,
-        "received": 1244753131
+        "earned": 1249678836,
+        "received": 1249678836
       }
     },
     "classes": {
       "Generic": {
         "fills": 423321,
-        "ingredient": 992080016,
-        "gross": 1046852261
+        "ingredient": 974591761,
+        "gross": 1029364006
       },
       "Brand": {
         "fills": 46770,
-        "ingredient": 3953461821,
-        "gross": 3959539216
+        "ingredient": 4008139029,
+        "gross": 4014216424
       },
       "Specialty": {
         "fills": 6288,
-        "ingredient": 3899209069,
-        "gross": 3901409869
+        "ingredient": 3913801948,
+        "gross": 3916002748
       }
     },
     "prices": {
-      "montelukast 10mg": {
-        "fills": 8336,
-        "ingredient": 15810529,
-        "days": 316260,
-        "gross": 16875709
-      },
-      "meloxicam 15mg": {
-        "fills": 7848,
-        "ingredient": 10805785,
-        "days": 296280,
-        "gross": 11808315
-      },
       "atomoxetine 40mg": {
         "fills": 9148,
-        "ingredient": 41501130,
+        "ingredient": 41138239,
         "days": 274440,
-        "gross": 42736110
+        "gross": 42373219
       },
-      "rosuvastatin 10mg": {
-        "fills": 7317,
-        "ingredient": 13761728,
-        "days": 281010,
-        "gross": 14694613
-      },
-      "glipizide ER 5mg": {
-        "fills": 7785,
-        "ingredient": 11877156,
-        "days": 298650,
-        "gross": 12870926
+      "montelukast 10mg": {
+        "fills": 8336,
+        "ingredient": 15485830,
+        "days": 316260,
+        "gross": 16551010
       },
       "escitalopram 10mg": {
         "fills": 6649,
-        "ingredient": 12597256,
+        "ingredient": 12346443,
         "days": 254550,
-        "gross": 13447271
+        "gross": 13196458
       },
       "Xarelto 20mg": {
         "fills": 1693,
-        "ingredient": 114677360,
+        "ingredient": 116063877,
         "days": 63210,
-        "gross": 114893335
+        "gross": 116279852
+      },
+      "rosuvastatin 10mg": {
+        "fills": 7317,
+        "ingredient": 13465977,
+        "days": 281010,
+        "gross": 14398862
+      },
+      "meloxicam 15mg": {
+        "fills": 7848,
+        "ingredient": 10584558,
+        "days": 296280,
+        "gross": 11587088
+      },
+      "glipizide ER 5mg": {
+        "fills": 7785,
+        "ingredient": 11631255,
+        "days": 298650,
+        "gross": 12625025
       },
       "fluoxetine 20mg": {
         "fills": 6739,
-        "ingredient": 12791953,
+        "ingredient": 12516587,
         "days": 259350,
-        "gross": 13651993
+        "gross": 13376627
       },
       "Breztri Aerosphere": {
         "fills": 2056,
-        "ingredient": 138165377,
+        "ingredient": 140418387,
         "days": 70020,
-        "gross": 138431122
-      },
-      "losartan 50mg": {
-        "fills": 6902,
-        "ingredient": 13414988,
-        "days": 268440,
-        "gross": 14289383
-      },
-      "omeprazole 20mg": {
-        "fills": 7451,
-        "ingredient": 14028596,
-        "days": 282510,
-        "gross": 14980591
-      },
-      "buspirone 10mg": {
-        "fills": 6897,
-        "ingredient": 12111027,
-        "days": 260970,
-        "gross": 12993587
-      },
-      "celecoxib 100mg": {
-        "fills": 7760,
-        "ingredient": 31798377,
-        "days": 299580,
-        "gross": 32790302
+        "gross": 140684132
       },
       "lamotrigine 100mg": {
         "fills": 7509,
-        "ingredient": 21238865,
+        "ingredient": 20832319,
         "days": 278490,
-        "gross": 22202260
+        "gross": 21795714
+      },
+      "omeprazole 20mg": {
+        "fills": 7451,
+        "ingredient": 13742956,
+        "days": 282510,
+        "gross": 14694951
       },
       "Aimovig 140mg": {
         "fills": 1859,
-        "ingredient": 154467350,
+        "ingredient": 156868085,
         "days": 67650,
-        "gross": 154701485
+        "gross": 157102220
+      },
+      "buspirone 10mg": {
+        "fills": 6897,
+        "ingredient": 11879793,
+        "days": 260970,
+        "gross": 12762353
+      },
+      "celecoxib 100mg": {
+        "fills": 7760,
+        "ingredient": 31141697,
+        "days": 299580,
+        "gross": 32133622
+      },
+      "losartan 50mg": {
+        "fills": 6902,
+        "ingredient": 13096516,
+        "days": 268440,
+        "gross": 13970911
       },
       "azithromycin 250mg": {
         "fills": 7286,
-        "ingredient": 11737230,
+        "ingredient": 11653027,
         "days": 36430,
-        "gross": 12720840
-      },
-      "bupropion XL 150mg": {
-        "fills": 6674,
-        "ingredient": 19358451,
-        "days": 253560,
-        "gross": 20212861
+        "gross": 12636637
       },
       "benzonatate 100mg": {
         "fills": 7373,
-        "ingredient": 13353901,
+        "ingredient": 13260028,
         "days": 51611,
-        "gross": 14349256
+        "gross": 14255383
+      },
+      "bupropion XL 150mg": {
+        "fills": 6674,
+        "ingredient": 18956731,
+        "days": 253560,
+        "gross": 19811141
       },
       "methylphenidate ER 18mg": {
         "fills": 9952,
-        "ingredient": 78136898,
+        "ingredient": 77492365,
         "days": 298560,
-        "gross": 79480418
+        "gross": 78835885
       },
       "Vraylar 1.5mg": {
         "fills": 1606,
-        "ingredient": 280425422,
+        "ingredient": 284926209,
         "days": 62760,
-        "gross": 280627442
+        "gross": 285128229
       },
       "cefdinir 250mg/5mL": {
         "fills": 6754,
-        "ingredient": 23117146,
+        "ingredient": 22951502,
         "days": 67540,
-        "gross": 24028936
+        "gross": 23863292
       },
       "amlodipine 5mg": {
         "fills": 6386,
-        "ingredient": 12290590,
+        "ingredient": 12019508,
         "days": 246840,
-        "gross": 13102380
+        "gross": 12831298
       },
       "valsartan 80mg": {
         "fills": 6957,
-        "ingredient": 18470758,
+        "ingredient": 18096085,
         "days": 265290,
-        "gross": 19360483
+        "gross": 18985810
       },
       "pantoprazole 40mg": {
         "fills": 7922,
-        "ingredient": 14073206,
+        "ingredient": 13766774,
         "days": 303660,
-        "gross": 15078246
+        "gross": 14771814
       },
       "sertraline 50mg": {
         "fills": 6680,
-        "ingredient": 12624632,
+        "ingredient": 12368770,
         "days": 253680,
-        "gross": 13479767
+        "gross": 13223905
       },
       "levothyroxine 75mcg": {
         "fills": 7615,
-        "ingredient": 14424797,
+        "ingredient": 14121927,
         "days": 290910,
-        "gross": 15395532
-      },
-      "montelukast 5mg": {
-        "fills": 11751,
-        "ingredient": 18855493,
-        "days": 406230,
-        "gross": 20365803
+        "gross": 15092662
       },
       "amoxicillin 400mg/5mL": {
         "fills": 6755,
-        "ingredient": 12238440,
+        "ingredient": 12151913,
         "days": 67550,
-        "gross": 13150365
+        "gross": 13063838
       },
-      "atorvastatin 20mg": {
-        "fills": 7721,
-        "ingredient": 14390522,
-        "days": 287250,
-        "gross": 15383472
+      "montelukast 5mg": {
+        "fills": 11751,
+        "ingredient": 18486007,
+        "days": 406230,
+        "gross": 19996317
       },
       "ondansetron 4mg": {
         "fills": 7285,
-        "ingredient": 10267624,
+        "ingredient": 10193334,
         "days": 29140,
-        "gross": 11251099
+        "gross": 11176809
+      },
+      "atorvastatin 20mg": {
+        "fills": 7721,
+        "ingredient": 14122725,
+        "days": 287250,
+        "gross": 15115675
       },
       "simvastatin 20mg": {
         "fills": 7193,
-        "ingredient": 10031229,
+        "ingredient": 9825280,
         "days": 275010,
-        "gross": 10948819
+        "gross": 10742870
       },
       "fluticasone 50mcg": {
         "fills": 7343,
-        "ingredient": 15520681,
+        "ingredient": 15411830,
         "days": 220290,
-        "gross": 16511986
+        "gross": 16403135
       },
       "latanoprost 0.005%": {
         "fills": 8425,
-        "ingredient": 22337758,
+        "ingredient": 21875754,
         "days": 292710,
-        "gross": 23418523
+        "gross": 22956519
       },
       "metoprolol ER 50mg": {
         "fills": 6438,
-        "ingredient": 13035007,
+        "ingredient": 12759598,
         "days": 245580,
-        "gross": 13856282
+        "gross": 13580873
       },
       "pregabalin 75mg": {
         "fills": 7501,
-        "ingredient": 39214403,
+        "ingredient": 38355292,
         "days": 288570,
-        "gross": 40166603
+        "gross": 39307492
       },
       "metformin ER 500mg": {
         "fills": 7456,
-        "ingredient": 17094099,
+        "ingredient": 16734246,
         "days": 286320,
-        "gross": 18044474
+        "gross": 17684621
       },
       "cetirizine 10mg": {
         "fills": 8280,
-        "ingredient": 15535718,
+        "ingredient": 15212648,
         "days": 316140,
-        "gross": 16591128
+        "gross": 16268058
       },
       "Ozempic 1mg": {
         "fills": 4420,
-        "ingredient": 411323675,
+        "ingredient": 415747329,
         "days": 123760,
-        "gross": 411920375
+        "gross": 416344029
       },
       "ibuprofen 100mg/5mL": {
         "fills": 6874,
-        "ingredient": 6226414,
+        "ingredient": 6182973,
         "days": 34370,
-        "gross": 7154404
-      },
-      "allopurinol 100mg": {
-        "fills": 8229,
-        "ingredient": 12430819,
-        "days": 312210,
-        "gross": 13482489
+        "gross": 7110963
       },
       "trazodone 50mg": {
         "fills": 6916,
-        "ingredient": 12975282,
+        "ingredient": 12712929,
         "days": 257700,
-        "gross": 13865677
+        "gross": 13603324
+      },
+      "allopurinol 100mg": {
+        "fills": 8229,
+        "ingredient": 12171021,
+        "days": 312210,
+        "gross": 13222691
       },
       "ibuprofen 600mg": {
         "fills": 7412,
-        "ingredient": 6710272,
+        "ingredient": 6662896,
         "days": 37060,
-        "gross": 7710892
+        "gross": 7663516
       },
       "Nurtec ODT 75mg": {
         "fills": 2374,
-        "ingredient": 255434807,
+        "ingredient": 259125130,
         "days": 81720,
-        "gross": 255740422
+        "gross": 259430745
       },
       "fexofenadine 180mg": {
         "fills": 7535,
-        "ingredient": 18354611,
+        "ingredient": 17949875,
         "days": 291330,
-        "gross": 19310466
+        "gross": 18905730
       },
       "venlafaxine ER 75mg": {
         "fills": 6957,
-        "ingredient": 17925238,
+        "ingredient": 17540877,
         "days": 270390,
-        "gross": 18807228
+        "gross": 18422867
       },
       "prednisone 10mg": {
         "fills": 7476,
-        "ingredient": 7520204,
+        "ingredient": 7464203,
         "days": 37380,
-        "gross": 8529464
+        "gross": 8473463
       },
       "topiramate 50mg": {
         "fills": 7255,
-        "ingredient": 17023954,
+        "ingredient": 16691521,
         "days": 269790,
-        "gross": 17956459
+        "gross": 17624026
       },
       "Restasis 0.05%": {
         "fills": 1689,
-        "ingredient": 129278619,
+        "ingredient": 131286198,
         "days": 66090,
-        "gross": 129492864
+        "gross": 131500443
       },
       "dorzolamide 2%": {
         "fills": 8601,
-        "ingredient": 37672327,
+        "ingredient": 36881151,
         "days": 298830,
-        "gross": 38775662
+        "gross": 37984486
       },
       "Trintellix 10mg": {
         "fills": 1853,
-        "ingredient": 108464595,
+        "ingredient": 110231324,
         "days": 67470,
-        "gross": 108703275
+        "gross": 110470004
       },
       "Ubrelvy 100mg": {
         "fills": 2050,
-        "ingredient": 213551675,
+        "ingredient": 216898474,
         "days": 68040,
-        "gross": 213819160
+        "gross": 217165959
       },
       "amoxicillin 500mg": {
         "fills": 7202,
-        "ingredient": 7977146,
+        "ingredient": 7916837,
         "days": 50414,
-        "gross": 8949416
+        "gross": 8889107
       },
       "ezetimibe 10mg": {
         "fills": 7332,
-        "ingredient": 13603606,
+        "ingredient": 13320370,
         "days": 274620,
-        "gross": 14540981
+        "gross": 14257745
       },
       "famotidine 20mg": {
         "fills": 7541,
-        "ingredient": 11459546,
+        "ingredient": 11244275,
         "days": 288090,
-        "gross": 12425051
+        "gross": 12209780
       },
       "Ibrance 125mg": {
         "fills": 158,
-        "ingredient": 217035591,
+        "ingredient": 217049605,
         "days": 4424,
-        "gross": 217090891
-      },
-      "gabapentin 300mg": {
-        "fills": 7633,
-        "ingredient": 23410500,
-        "days": 294270,
-        "gross": 24380775
+        "gross": 217104905
       },
       "hydrochlorothiazide 25mg": {
         "fills": 7038,
-        "ingredient": 13449731,
+        "ingredient": 13185417,
         "days": 267240,
-        "gross": 14350646
+        "gross": 14086332
+      },
+      "gabapentin 300mg": {
+        "fills": 7633,
+        "ingredient": 22912350,
+        "days": 294270,
+        "gross": 23882625
       },
       "sumatriptan 50mg": {
         "fills": 9016,
-        "ingredient": 19803319,
+        "ingredient": 19390634,
         "days": 314820,
-        "gross": 20957664
+        "gross": 20544979
       },
       "Humira 40mg": {
         "fills": 1431,
-        "ingredient": 974142161,
+        "ingredient": 975319678,
         "days": 40068,
-        "gross": 974643011
-      },
-      "valacyclovir 500mg": {
-        "fills": 7959,
-        "ingredient": 26789303,
-        "days": 310710,
-        "gross": 27796448
+        "gross": 975820528
       },
       "doxycycline 100mg": {
         "fills": 7483,
-        "ingredient": 12048245,
+        "ingredient": 11963913,
         "days": 52381,
-        "gross": 13058450
+        "gross": 12974118
+      },
+      "valacyclovir 500mg": {
+        "fills": 7959,
+        "ingredient": 26193232,
+        "days": 310710,
+        "gross": 27200377
       },
       "duloxetine 30mg": {
         "fills": 6268,
-        "ingredient": 16633558,
+        "ingredient": 16276839,
         "days": 238560,
-        "gross": 17434688
+        "gross": 17077969
       },
       "Myrbetriq 50mg": {
         "fills": 1847,
-        "ingredient": 102418024,
+        "ingredient": 104030281,
         "days": 71010,
-        "gross": 102653599
+        "gross": 104265856
       },
       "pravastatin 40mg": {
         "fills": 7621,
-        "ingredient": 12256135,
+        "ingredient": 12006326,
         "days": 283890,
-        "gross": 13233800
+        "gross": 12983991
       },
       "Breo Ellipta 100mcg": {
         "fills": 2144,
-        "ingredient": 90351214,
+        "ingredient": 91736112,
         "days": 71940,
-        "gross": 90629859
+        "gross": 92014757
       },
       "pioglitazone 15mg": {
         "fills": 8007,
-        "ingredient": 15562339,
+        "ingredient": 15208127,
         "days": 312990,
-        "gross": 16574094
+        "gross": 16219882
       },
       "Trulicity 1.5mg": {
         "fills": 1782,
-        "ingredient": 165548699,
+        "ingredient": 167570750,
         "days": 49896,
-        "gross": 165789269
+        "gross": 167811320
       },
       "Eliquis 5mg": {
         "fills": 1781,
-        "ingredient": 128236578,
+        "ingredient": 130338940,
         "days": 69750,
-        "gross": 128459673
+        "gross": 130562035
       },
       "Trelegy Ellipta 100mcg": {
         "fills": 1933,
-        "ingredient": 139823072,
+        "ingredient": 141769102,
         "days": 67590,
-        "gross": 140070427
+        "gross": 142016457
       },
       "hydroxychloroquine 200mg": {
         "fills": 7721,
-        "ingredient": 34393428,
+        "ingredient": 33648231,
         "days": 296070,
-        "gross": 35376688
+        "gross": 34631491
       },
       "lisinopril 10mg": {
         "fills": 7208,
-        "ingredient": 13582396,
+        "ingredient": 13306467,
         "days": 271440,
-        "gross": 14505411
+        "gross": 14229482
       },
       "Entresto 49/51mg": {
         "fills": 2078,
-        "ingredient": 165636295,
+        "ingredient": 167791728,
         "days": 77760,
-        "gross": 165902800
+        "gross": 168058233
       },
       "oxybutynin ER 5mg": {
         "fills": 7949,
-        "ingredient": 16425670,
+        "ingredient": 16083783,
         "days": 309630,
-        "gross": 17437075
+        "gross": 17095188
       },
       "Kesimpta 20mg": {
         "fills": 177,
-        "ingredient": 134709612,
+        "ingredient": 134195773,
         "days": 4956,
-        "gross": 134771562
+        "gross": 134257723
       },
       "Wegovy 2.4mg": {
         "fills": 4720,
-        "ingredient": 612352433,
+        "ingredient": 619763100,
         "days": 132160,
-        "gross": 612989633
+        "gross": 620400300
       },
       "Linzess 145mcg": {
         "fills": 1730,
-        "ingredient": 108722247,
+        "ingredient": 110358067,
         "days": 65100,
-        "gross": 108944067
+        "gross": 110579887
       },
       "Farxiga 10mg": {
         "fills": 1748,
-        "ingredient": 117709873,
+        "ingredient": 119715044,
         "days": 65460,
-        "gross": 117933613
+        "gross": 119938784
       },
       "Jardiance 10mg": {
         "fills": 1745,
-        "ingredient": 121717850,
+        "ingredient": 123393013,
         "days": 64410,
-        "gross": 121943140
+        "gross": 123618303
       },
       "Biktarvy 50mg": {
         "fills": 339,
-        "ingredient": 129962760,
+        "ingredient": 130118339,
         "days": 9492,
-        "gross": 130081410
+        "gross": 130236989
       },
       "Fasenra 30mg": {
         "fills": 75,
-        "ingredient": 39817755,
+        "ingredient": 40016954,
         "days": 4200,
-        "gross": 39844005
+        "gross": 40043204
       },
       "Mounjaro 5mg": {
         "fills": 2073,
-        "ingredient": 210153361,
+        "ingredient": 212185883,
         "days": 58044,
-        "gross": 210433216
+        "gross": 212465738
       },
       "Januvia 100mg": {
         "fills": 1676,
-        "ingredient": 115619731,
+        "ingredient": 117435635,
         "days": 67380,
-        "gross": 115831456
+        "gross": 117647360
       },
       "Otezla 30mg": {
         "fills": 427,
-        "ingredient": 185428016,
+        "ingredient": 186576169,
         "days": 11956,
-        "gross": 185577466
+        "gross": 186725619
       },
       "Praluent 75mg": {
         "fills": 178,
-        "ingredient": 10010514,
+        "ingredient": 10057475,
         "days": 4984,
-        "gross": 10072814
+        "gross": 10119775
       },
       "Skyrizi 150mg": {
         "fills": 158,
-        "ingredient": 296793038,
+        "ingredient": 299669677,
         "days": 13272,
-        "gross": 296848338
+        "gross": 299724977
       },
       "Cosentyx 300mg": {
         "fills": 305,
-        "ingredient": 206640463,
+        "ingredient": 207381684,
         "days": 8540,
-        "gross": 206747213
+        "gross": 207488434
       },
       "Symbicort 160/4.5mcg": {
         "fills": 1913,
-        "ingredient": 69383564,
+        "ingredient": 70486361,
         "days": 66450,
-        "gross": 69628984
+        "gross": 70731781
       },
       "Enbrel 50mg": {
         "fills": 436,
-        "ingredient": 286195231,
+        "ingredient": 288059147,
         "days": 12208,
-        "gross": 286347831
+        "gross": 288211747
       },
       "Taltz 80mg": {
         "fills": 177,
-        "ingredient": 119858798,
+        "ingredient": 120910424,
         "days": 4956,
-        "gross": 119920748
+        "gross": 120972374
       },
       "Genvoya combination": {
         "fills": 116,
-        "ingredient": 42375068,
+        "ingredient": 42225452,
         "days": 3480,
-        "gross": 42415668
+        "gross": 42266052
       },
       "Tecfidera 240mg": {
         "fills": 1,
-        "ingredient": 752374,
+        "ingredient": 725760,
         "days": 30,
-        "gross": 752724
+        "gross": 726110
       },
       "Rinvoq 15mg": {
         "fills": 335,
-        "ingredient": 201596367,
+        "ingredient": 201666764,
         "days": 9380,
-        "gross": 201713617
+        "gross": 201784014
       },
       "Dupixent 300mg": {
         "fills": 844,
-        "ingredient": 302488813,
+        "ingredient": 303415462,
         "days": 23632,
-        "gross": 302784213
+        "gross": 303710862
       },
       "Stelara 90mg": {
         "fills": 152,
-        "ingredient": 350298464,
+        "ingredient": 354100703,
         "days": 8512,
-        "gross": 350351664
+        "gross": 354153903
       },
       "Xeljanz XR 11mg": {
         "fills": 218,
-        "ingredient": 118643453,
+        "ingredient": 119180690,
         "days": 6540,
-        "gross": 118719753
+        "gross": 119256990
       },
       "Xolair 150mg": {
         "fills": 183,
-        "ingredient": 50671791,
+        "ingredient": 50862423,
         "days": 5124,
-        "gross": 50735841
+        "gross": 50926473
       },
       "Repatha 140mg": {
         "fills": 342,
-        "ingredient": 18756580,
+        "ingredient": 18967505,
         "days": 9576,
-        "gross": 18876280
+        "gross": 19087205
       },
       "Dovato 50/300mg": {
         "fills": 133,
-        "ingredient": 36702154,
+        "ingredient": 37001554,
         "days": 3990,
-        "gross": 36748704
+        "gross": 37048104
       },
       "Tagrisso 80mg": {
         "fills": 29,
-        "ingredient": 46820136,
+        "ingredient": 46771200,
         "days": 870,
-        "gross": 46830286
+        "gross": 46781350
       },
       "Verzenio 150mg": {
         "fills": 54,
-        "ingredient": 77681312,
+        "ingredient": 77516710,
         "days": 1512,
-        "gross": 77700212
+        "gross": 77535610
       },
       "Trikafta combination": {
         "fills": 20,
-        "ingredient": 51828618,
+        "ingredient": 52012800,
         "days": 560,
-        "gross": 51835618
+        "gross": 52019800
       }
     }
   },
   {
+    "breakdown": {
+      "type": {
+        "Generic": {
+          "fills": 432570,
+          "net": 667266936,
+          "days": 13873387,
+          "awp": 5815915244,
+          "ingredient": 982962196,
+          "month": "2024-12"
+        },
+        "Brand": {
+          "fills": 50366,
+          "net": 2461694897,
+          "days": 1701672,
+          "awp": 5614465212,
+          "ingredient": 4588550999,
+          "month": "2024-12"
+        },
+        "Specialty": {
+          "fills": 6428,
+          "net": 2614643258,
+          "days": 196036,
+          "awp": 4544926056,
+          "ingredient": 3823635440,
+          "month": "2024-12"
+        }
+      },
+      "tier": {
+        "Generic": {
+          "fills": 432570,
+          "net": 667266936,
+          "days": 13873387,
+          "awp": 5815915244,
+          "ingredient": 982962196,
+          "month": "2024-12"
+        },
+        "Preferred brand": {
+          "fills": 35401,
+          "net": 1671084785,
+          "days": 1198186,
+          "awp": 3791979741,
+          "ingredient": 3098322182,
+          "month": "2024-12"
+        },
+        "Nonpreferred brand": {
+          "fills": 14965,
+          "net": 790610112,
+          "days": 503486,
+          "awp": 1822485471,
+          "ingredient": 1490228817,
+          "month": "2024-12"
+        },
+        "Specialty": {
+          "fills": 6428,
+          "net": 2614643258,
+          "days": 196036,
+          "awp": 4544926056,
+          "ingredient": 3823635440,
+          "month": "2024-12"
+        }
+      },
+      "class": {
+        "Lipids": {
+          "fills": 38471,
+          "net": 50137729,
+          "days": 1445466,
+          "awp": 411086024,
+          "ingredient": 93183605,
+          "month": "2024-12"
+        },
+        "GI": {
+          "fills": 32610,
+          "net": 90505797,
+          "days": 990626,
+          "awp": 438663246,
+          "ingredient": 168970895,
+          "month": "2024-12"
+        },
+        "Allergy": {
+          "fills": 23622,
+          "net": 31695684,
+          "days": 845520,
+          "awp": 288520121,
+          "ingredient": 48828379,
+          "month": "2024-12"
+        },
+        "ADHD": {
+          "fills": 19780,
+          "net": 109155426,
+          "days": 593400,
+          "awp": 701474240,
+          "ingredient": 120818426,
+          "month": "2024-12"
+        },
+        "Diabetes": {
+          "fills": 29235,
+          "net": 183120942,
+          "days": 1129350,
+          "awp": 741272222,
+          "ingredient": 432702863,
+          "month": "2024-12"
+        },
+        "Blood pressure": {
+          "fills": 42180,
+          "net": 50640590,
+          "days": 1609560,
+          "awp": 497394611,
+          "ingredient": 83559880,
+          "month": "2024-12"
+        },
+        "Pain": {
+          "fills": 30460,
+          "net": 34027864,
+          "days": 684220,
+          "awp": 325425182,
+          "ingredient": 55022509,
+          "month": "2024-12"
+        },
+        "Infection": {
+          "fills": 35370,
+          "net": 44156228,
+          "days": 273661,
+          "awp": 377527659,
+          "ingredient": 65016428,
+          "month": "2024-12"
+        },
+        "Thyroid": {
+          "fills": 7859,
+          "net": 8171273,
+          "days": 298410,
+          "awp": 84905914,
+          "ingredient": 14271248,
+          "month": "2024-12"
+        },
+        "Mental health": {
+          "fills": 58714,
+          "net": 352071160,
+          "days": 2233980,
+          "awp": 1201908889,
+          "ingredient": 533038339,
+          "month": "2024-12"
+        },
+        "Neurology": {
+          "fills": 31072,
+          "net": 177619638,
+          "days": 1175122,
+          "awp": 755150996,
+          "ingredient": 232739844,
+          "month": "2024-12"
+        },
+        "Ophthalmic": {
+          "fills": 19209,
+          "net": 115931347,
+          "days": 678390,
+          "awp": 526157414,
+          "ingredient": 197508166,
+          "month": "2024-12"
+        },
+        "Respiratory": {
+          "fills": 36369,
+          "net": 307705538,
+          "days": 1078681,
+          "awp": 978151834,
+          "ingredient": 620497865,
+          "month": "2024-12"
+        },
+        "Cardiology": {
+          "fills": 5648,
+          "net": 276956196,
+          "days": 214440,
+          "awp": 542365616,
+          "ingredient": 441955641,
+          "month": "2024-12"
+        },
+        "Migraine": {
+          "fills": 15568,
+          "net": 428364244,
+          "days": 542040,
+          "awp": 956824231,
+          "ingredient": 705623629,
+          "month": "2024-12"
+        },
+        "Antiviral": {
+          "fills": 8182,
+          "net": 19933411,
+          "days": 319140,
+          "awp": 158015624,
+          "ingredient": 26484316,
+          "month": "2024-12"
+        },
+        "Inflammation": {
+          "fills": 16657,
+          "net": 778637424,
+          "days": 384627,
+          "awp": 1614209097,
+          "ingredient": 1194689741,
+          "month": "2024-12"
+        },
+        "GLP-1": {
+          "fills": 15954,
+          "net": 949002928,
+          "days": 446712,
+          "awp": 2215180864,
+          "ingredient": 1818475109,
+          "month": "2024-12"
+        },
+        "Urology": {
+          "fills": 9924,
+          "net": 63906268,
+          "days": 384720,
+          "awp": 228363630,
+          "ingredient": 124078406,
+          "month": "2024-12"
+        },
+        "Gout": {
+          "fills": 8576,
+          "net": 5829936,
+          "days": 324180,
+          "awp": 74084821,
+          "ingredient": 12451081,
+          "month": "2024-12"
+        },
+        "Dermatology": {
+          "fills": 1578,
+          "net": 720969174,
+          "days": 53144,
+          "awp": 1200800551,
+          "ingredient": 1010159602,
+          "month": "2024-12"
+        },
+        "Adalimumab": {
+          "fills": 1482,
+          "net": 379229917,
+          "days": 41496,
+          "awp": 929084832,
+          "ingredient": 781847347,
+          "month": "2024-12"
+        },
+        "HIV": {
+          "fills": 585,
+          "net": 185222008,
+          "days": 16898,
+          "awp": 252549326,
+          "ingredient": 212479303,
+          "month": "2024-12"
+        },
+        "Oncology": {
+          "fills": 241,
+          "net": 333019402,
+          "days": 6808,
+          "awp": 418678272,
+          "ingredient": 352437403,
+          "month": "2024-12"
+        },
+        "Cystic fibrosis": {
+          "fills": 18,
+          "net": 47594967,
+          "days": 504,
+          "awp": 57511296,
+          "ingredient": 48308610,
+          "month": "2024-12"
+        }
+      },
+      "lane": {
+        "Retail 30": {
+          "fills": 436110,
+          "net": 2604653804,
+          "days": 11360719,
+          "awp": 9181058268,
+          "ingredient": 4639685199,
+          "month": "2024-12"
+        },
+        "Retail 90": {
+          "fills": 15318,
+          "net": 142940127,
+          "days": 1378620,
+          "awp": 651182566,
+          "ingredient": 247193137,
+          "month": "2024-12"
+        },
+        "Mail": {
+          "fills": 31508,
+          "net": 381367902,
+          "days": 2835720,
+          "awp": 1598139622,
+          "ingredient": 684634859,
+          "month": "2024-12"
+        },
+        "Specialty": {
+          "fills": 6428,
+          "net": 2614643258,
+          "days": 196036,
+          "awp": 4544926056,
+          "ingredient": 3823635440,
+          "month": "2024-12"
+        }
+      },
+      "network": {
+        "Preferred": {
+          "fills": 440315,
+          "net": 5154804130,
+          "days": 14190331,
+          "awp": 14370444126,
+          "ingredient": 8442730746,
+          "month": "2024-12"
+        },
+        "Outside preferred": {
+          "fills": 49049,
+          "net": 588800961,
+          "days": 1580764,
+          "awp": 1604862386,
+          "ingredient": 952417889,
+          "month": "2024-12"
+        }
+      },
+      "drug": {
+        "atorvastatin 20mg": {
+          "fills": 7804,
+          "net": 8143239,
+          "days": 289320,
+          "awp": 83293577,
+          "ingredient": 14033584,
+          "month": "2024-12"
+        },
+        "Linzess 145mcg": {
+          "fills": 1791,
+          "net": 63866383,
+          "days": 67290,
+          "awp": 146896087,
+          "ingredient": 119698991,
+          "month": "2024-12"
+        },
+        "fexofenadine 180mg": {
+          "fills": 7688,
+          "net": 11973951,
+          "days": 297720,
+          "awp": 107723902,
+          "ingredient": 18078436,
+          "month": "2024-12"
+        },
+        "atomoxetine 40mg": {
+          "fills": 9545,
+          "net": 36641380,
+          "days": 286350,
+          "awp": 245392405,
+          "ingredient": 42269330,
+          "month": "2024-12"
+        },
+        "glipizide ER 5mg": {
+          "fills": 7864,
+          "net": 5416848,
+          "days": 302460,
+          "awp": 69121083,
+          "ingredient": 11611593,
+          "month": "2024-12"
+        },
+        "fluticasone 50mcg": {
+          "fills": 7395,
+          "net": 10917317,
+          "days": 221850,
+          "awp": 88717815,
+          "ingredient": 15278567,
+          "month": "2024-12"
+        },
+        "valsartan 80mg": {
+          "fills": 7116,
+          "net": 12647008,
+          "days": 270000,
+          "awp": 107973942,
+          "ingredient": 18163178,
+          "month": "2024-12"
+        },
+        "meloxicam 15mg": {
+          "fills": 8081,
+          "net": 4483158,
+          "days": 304170,
+          "awp": 63714505,
+          "ingredient": 10697033,
+          "month": "2024-12"
+        },
+        "cefdinir 250mg/5mL": {
+          "fills": 6557,
+          "net": 18063269,
+          "days": 65570,
+          "awp": 127363168,
+          "ingredient": 21931899,
+          "month": "2024-12"
+        },
+        "levothyroxine 75mcg": {
+          "fills": 7859,
+          "net": 8171273,
+          "days": 298410,
+          "awp": 84905914,
+          "ingredient": 14271248,
+          "month": "2024-12"
+        },
+        "venlafaxine ER 75mg": {
+          "fills": 7170,
+          "net": 11989755,
+          "days": 275940,
+          "awp": 105096348,
+          "ingredient": 17642610,
+          "month": "2024-12"
+        },
+        "topiramate 50mg": {
+          "fills": 7595,
+          "net": 11480612,
+          "days": 282630,
+          "awp": 102264042,
+          "ingredient": 17233127,
+          "month": "2024-12"
+        },
+        "Restasis 0.05%": {
+          "fills": 1696,
+          "net": 68372760,
+          "days": 65940,
+          "awp": 168845964,
+          "ingredient": 137540124,
+          "month": "2024-12"
+        },
+        "ibuprofen 100mg/5mL": {
+          "fills": 6923,
+          "net": 2045040,
+          "days": 34615,
+          "awp": 35598066,
+          "ingredient": 6129610,
+          "month": "2024-12"
+        },
+        "benzonatate 100mg": {
+          "fills": 7385,
+          "net": 8722937,
+          "days": 51695,
+          "awp": 75939955,
+          "ingredient": 13079187,
+          "month": "2024-12"
+        },
+        "pregabalin 75mg": {
+          "fills": 7660,
+          "net": 32605476,
+          "days": 295680,
+          "awp": 230858186,
+          "ingredient": 38666211,
+          "month": "2024-12"
+        },
+        "bupropion XL 150mg": {
+          "fills": 6850,
+          "net": 13866484,
+          "days": 260880,
+          "awp": 114265440,
+          "ingredient": 19198749,
+          "month": "2024-12"
+        },
+        "Xarelto 20mg": {
+          "fills": 1770,
+          "net": 78302573,
+          "days": 65760,
+          "awp": 155542128,
+          "ingredient": 126761129,
+          "month": "2024-12"
+        },
+        "Ubrelvy 100mg": {
+          "fills": 2124,
+          "net": 157980059,
+          "days": 70440,
+          "awp": 288895572,
+          "ingredient": 235839262,
+          "month": "2024-12"
+        },
+        "omeprazole 20mg": {
+          "fills": 7666,
+          "net": 8017259,
+          "days": 288900,
+          "awp": 82657234,
+          "ingredient": 13916799,
+          "month": "2024-12"
+        },
+        "metformin ER 500mg": {
+          "fills": 7835,
+          "net": 11219980,
+          "days": 303150,
+          "awp": 103910850,
+          "ingredient": 17436030,
+          "month": "2024-12"
+        },
+        "lamotrigine 100mg": {
+          "fills": 7842,
+          "net": 15513903,
+          "days": 291060,
+          "awp": 127484280,
+          "ingredient": 21445478,
+          "month": "2024-12"
+        },
+        "amoxicillin 500mg": {
+          "fills": 7382,
+          "net": 3635980,
+          "days": 51674,
+          "awp": 46388488,
+          "ingredient": 7987760,
+          "month": "2024-12"
+        },
+        "sumatriptan 50mg": {
+          "fills": 9053,
+          "net": 12821877,
+          "days": 317670,
+          "awp": 114942827,
+          "ingredient": 19259827,
+          "month": "2024-12"
+        },
+        "azithromycin 250mg": {
+          "fills": 7144,
+          "net": 7036141,
+          "days": 35720,
+          "awp": 65303304,
+          "ingredient": 11248401,
+          "month": "2024-12"
+        },
+        "amlodipine 5mg": {
+          "fills": 6629,
+          "net": 7046187,
+          "days": 256950,
+          "awp": 73464397,
+          "ingredient": 12313537,
+          "month": "2024-12"
+        },
+        "pantoprazole 40mg": {
+          "fills": 8131,
+          "net": 7529534,
+          "days": 311250,
+          "awp": 82980372,
+          "ingredient": 13901634,
+          "month": "2024-12"
+        },
+        "valacyclovir 500mg": {
+          "fills": 8182,
+          "net": 19933411,
+          "days": 319140,
+          "awp": 158015624,
+          "ingredient": 26484316,
+          "month": "2024-12"
+        },
+        "amoxicillin 400mg/5mL": {
+          "fills": 6896,
+          "net": 8140491,
+          "days": 68960,
+          "awp": 70911568,
+          "ingredient": 12209131,
+          "month": "2024-12"
+        },
+        "duloxetine 30mg": {
+          "fills": 6437,
+          "net": 11444122,
+          "days": 244890,
+          "awp": 97932374,
+          "ingredient": 16452257,
+          "month": "2024-12"
+        },
+        "pravastatin 40mg": {
+          "fills": 7712,
+          "net": 6110662,
+          "days": 287940,
+          "awp": 71284346,
+          "ingredient": 11980702,
+          "month": "2024-12"
+        },
+        "buspirone 10mg": {
+          "fills": 7074,
+          "net": 6519833,
+          "days": 266760,
+          "awp": 71119125,
+          "ingredient": 11968363,
+          "month": "2024-12"
+        },
+        "ondansetron 4mg": {
+          "fills": 7379,
+          "net": 5814805,
+          "days": 29516,
+          "awp": 59017242,
+          "ingredient": 10167515,
+          "month": "2024-12"
+        },
+        "famotidine 20mg": {
+          "fills": 7643,
+          "net": 5277816,
+          "days": 293670,
+          "awp": 67112311,
+          "ingredient": 11285956,
+          "month": "2024-12"
+        },
+        "sertraline 50mg": {
+          "fills": 6880,
+          "net": 7226701,
+          "days": 262080,
+          "awp": 74829740,
+          "ingredient": 12583271,
+          "month": "2024-12"
+        },
+        "prednisone 10mg": {
+          "fills": 7289,
+          "net": 2870812,
+          "days": 36445,
+          "awp": 41642057,
+          "ingredient": 7170422,
+          "month": "2024-12"
+        },
+        "montelukast 5mg": {
+          "fills": 12000,
+          "net": 10220504,
+          "days": 415200,
+          "awp": 110693240,
+          "ingredient": 18620704,
+          "month": "2024-12"
+        },
+        "Breo Ellipta 100mcg": {
+          "fills": 2144,
+          "net": 34488326,
+          "days": 72540,
+          "awp": 119004151,
+          "ingredient": 97096650,
+          "month": "2024-12"
+        },
+        "metoprolol ER 50mg": {
+          "fills": 6673,
+          "net": 7820994,
+          "days": 254070,
+          "awp": 77414231,
+          "ingredient": 13013804,
+          "month": "2024-12"
+        },
+        "Breztri Aerosphere": {
+          "fills": 2166,
+          "net": 79905064,
+          "days": 73560,
+          "awp": 189953988,
+          "ingredient": 154913487,
+          "month": "2024-12"
+        },
+        "fluoxetine 20mg": {
+          "fills": 6957,
+          "net": 7284323,
+          "days": 268290,
+          "awp": 76021501,
+          "ingredient": 12781303,
+          "month": "2024-12"
+        },
+        "celecoxib 100mg": {
+          "fills": 8007,
+          "net": 25292480,
+          "days": 308190,
+          "awp": 187809853,
+          "ingredient": 31597370,
+          "month": "2024-12"
+        },
+        "ibuprofen 600mg": {
+          "fills": 7449,
+          "net": 2207186,
+          "days": 37245,
+          "awp": 38302758,
+          "ingredient": 6598496,
+          "month": "2024-12"
+        },
+        "Ozempic 1mg": {
+          "fills": 5368,
+          "net": 265333632,
+          "days": 150304,
+          "awp": 645797240,
+          "ingredient": 530204534,
+          "month": "2024-12"
+        },
+        "hydrochlorothiazide 25mg": {
+          "fills": 7222,
+          "net": 7702398,
+          "days": 273300,
+          "awp": 78920731,
+          "ingredient": 13284098,
+          "month": "2024-12"
+        },
+        "cetirizine 10mg": {
+          "fills": 8539,
+          "net": 8804416,
+          "days": 325950,
+          "awp": 92078404,
+          "ingredient": 15471376,
+          "month": "2024-12"
+        },
+        "lisinopril 10mg": {
+          "fills": 7369,
+          "net": 7739963,
+          "days": 277350,
+          "awp": 79671071,
+          "ingredient": 13402833,
+          "month": "2024-12"
+        },
+        "Aimovig 140mg": {
+          "fills": 1923,
+          "net": 77388256,
+          "days": 69450,
+          "awp": 207974970,
+          "ingredient": 169170851,
+          "month": "2024-12"
+        },
+        "methylphenidate ER 18mg": {
+          "fills": 10235,
+          "net": 72514046,
+          "days": 307050,
+          "awp": 456081835,
+          "ingredient": 78549096,
+          "month": "2024-12"
+        },
+        "Vraylar 1.5mg": {
+          "fills": 1625,
+          "net": 214500195,
+          "days": 63210,
+          "awp": 370347390,
+          "ingredient": 301364708,
+          "month": "2024-12"
+        },
+        "losartan 50mg": {
+          "fills": 7171,
+          "net": 7684040,
+          "days": 277890,
+          "awp": 79950239,
+          "ingredient": 13382430,
+          "month": "2024-12"
+        },
+        "rosuvastatin 10mg": {
+          "fills": 7649,
+          "net": 7845262,
+          "days": 293070,
+          "awp": 82362970,
+          "ingredient": 13845697,
+          "month": "2024-12"
+        },
+        "trazodone 50mg": {
+          "fills": 7019,
+          "net": 7339207,
+          "days": 261630,
+          "awp": 75311367,
+          "ingredient": 12673257,
+          "month": "2024-12"
+        },
+        "Nurtec ODT 75mg": {
+          "fills": 2468,
+          "net": 180174052,
+          "days": 84480,
+          "awp": 345010862,
+          "ingredient": 281353689,
+          "month": "2024-12"
+        },
+        "oxybutynin ER 5mg": {
+          "fills": 8096,
+          "net": 9652147,
+          "days": 314520,
+          "awp": 95833050,
+          "ingredient": 16092497,
+          "month": "2024-12"
+        },
+        "Trulicity 1.5mg": {
+          "fills": 2386,
+          "net": 117819678,
+          "days": 66808,
+          "awp": 287047730,
+          "ingredient": 235587060,
+          "month": "2024-12"
+        },
+        "pioglitazone 15mg": {
+          "fills": 8227,
+          "net": 8782644,
+          "days": 321390,
+          "awp": 91809167,
+          "ingredient": 15382369,
+          "month": "2024-12"
+        },
+        "montelukast 10mg": {
+          "fills": 8556,
+          "net": 8956262,
+          "days": 321960,
+          "awp": 92256222,
+          "ingredient": 15531837,
+          "month": "2024-12"
+        },
+        "ezetimibe 10mg": {
+          "fills": 7431,
+          "net": 7659382,
+          "days": 279390,
+          "awp": 79504214,
+          "ingredient": 13365237,
+          "month": "2024-12"
+        },
+        "Wegovy 2.4mg": {
+          "fills": 5642,
+          "net": 427252274,
+          "days": 157976,
+          "awp": 947619036,
+          "ingredient": 777857866,
+          "month": "2024-12"
+        },
+        "allopurinol 100mg": {
+          "fills": 8576,
+          "net": 5829936,
+          "days": 324180,
+          "awp": 74084821,
+          "ingredient": 12451081,
+          "month": "2024-12"
+        },
+        "gabapentin 300mg": {
+          "fills": 7806,
+          "net": 16920654,
+          "days": 301020,
+          "awp": 137577288,
+          "ingredient": 23089224,
+          "month": "2024-12"
+        },
+        "latanoprost 0.005%": {
+          "fills": 8586,
+          "net": 16003767,
+          "days": 300660,
+          "awp": 131689080,
+          "ingredient": 22098937,
+          "month": "2024-12"
+        },
+        "Entresto 49/51mg": {
+          "fills": 2061,
+          "net": 103052861,
+          "days": 76950,
+          "awp": 213736320,
+          "ingredient": 174467953,
+          "month": "2024-12"
+        },
+        "simvastatin 20mg": {
+          "fills": 7353,
+          "net": 4157213,
+          "days": 281130,
+          "awp": 58888373,
+          "ingredient": 9910928,
+          "month": "2024-12"
+        },
+        "Trelegy Ellipta 100mcg": {
+          "fills": 1846,
+          "net": 64069190,
+          "days": 64620,
+          "awp": 174721556,
+          "ingredient": 142285766,
+          "month": "2024-12"
+        },
+        "dorzolamide 2%": {
+          "fills": 8927,
+          "net": 31554820,
+          "days": 311790,
+          "awp": 225622370,
+          "ingredient": 37869105,
+          "month": "2024-12"
+        },
+        "doxycycline 100mg": {
+          "fills": 7391,
+          "net": 7280347,
+          "days": 51737,
+          "awp": 67561131,
+          "ingredient": 11639237,
+          "month": "2024-12"
+        },
+        "Mounjaro 5mg": {
+          "fills": 2558,
+          "net": 138597344,
+          "days": 71624,
+          "awp": 334716858,
+          "ingredient": 274825649,
+          "month": "2024-12"
+        },
+        "Januvia 100mg": {
+          "fills": 1743,
+          "net": 41771269,
+          "days": 70590,
+          "awp": 158695427,
+          "ingredient": 129110369,
+          "month": "2024-12"
+        },
+        "escitalopram 10mg": {
+          "fills": 6841,
+          "net": 7208570,
+          "days": 262830,
+          "awp": 74968001,
+          "ingredient": 12589195,
+          "month": "2024-12"
+        },
+        "Praluent 75mg": {
+          "fills": 160,
+          "net": 5231573,
+          "days": 4480,
+          "awp": 11096000,
+          "ingredient": 9331023,
+          "month": "2024-12"
+        },
+        "hydroxychloroquine 200mg": {
+          "fills": 7824,
+          "net": 27479114,
+          "days": 300480,
+          "awp": 200278840,
+          "ingredient": 33626324,
+          "month": "2024-12"
+        },
+        "Cosentyx 300mg": {
+          "fills": 321,
+          "net": 149113009,
+          "days": 8988,
+          "awp": 267535203,
+          "ingredient": 225267448,
+          "month": "2024-12"
+        },
+        "Symbicort 160/4.5mcg": {
+          "fills": 1983,
+          "net": 18343927,
+          "days": 68970,
+          "awp": 94288887,
+          "ingredient": 76813315,
+          "month": "2024-12"
+        },
+        "Humira 40mg": {
+          "fills": 1001,
+          "net": 311015297,
+          "days": 28028,
+          "awp": 836755920,
+          "ingredient": 704131981,
+          "month": "2024-12"
+        },
+        "Farxiga 10mg": {
+          "fills": 1754,
+          "net": 56437969,
+          "days": 65160,
+          "awp": 153558019,
+          "ingredient": 125174086,
+          "month": "2024-12"
+        },
+        "Genvoya combination": {
+          "fills": 102,
+          "net": 32405322,
+          "days": 3060,
+          "awp": 45474048,
+          "ingredient": 38314518,
+          "month": "2024-12"
+        },
+        "Jardiance 10mg": {
+          "fills": 1812,
+          "net": 59492232,
+          "days": 66600,
+          "awp": 164177676,
+          "ingredient": 133988416,
+          "month": "2024-12"
+        },
+        "Trintellix 10mg": {
+          "fills": 1861,
+          "net": 64691970,
+          "days": 67470,
+          "awp": 142017603,
+          "ingredient": 115784626,
+          "month": "2024-12"
+        },
+        "Kesimpta 20mg": {
+          "fills": 169,
+          "net": 101098993,
+          "days": 4732,
+          "awp": 156967200,
+          "ingredient": 132305804,
+          "month": "2024-12"
+        },
+        "Myrbetriq 50mg": {
+          "fills": 1828,
+          "net": 54254121,
+          "days": 70200,
+          "awp": 132530580,
+          "ingredient": 107985909,
+          "month": "2024-12"
+        },
+        "Otezla 30mg": {
+          "fills": 437,
+          "net": 134412690,
+          "days": 12236,
+          "awp": 234331199,
+          "ingredient": 197070362,
+          "month": "2024-12"
+        },
+        "Stelara 90mg": {
+          "fills": 144,
+          "net": 216232846,
+          "days": 8064,
+          "awp": 411941376,
+          "ingredient": 346273480,
+          "month": "2024-12"
+        },
+        "Eliquis 5mg": {
+          "fills": 1817,
+          "net": 95600762,
+          "days": 71730,
+          "awp": 173087168,
+          "ingredient": 140726559,
+          "month": "2024-12"
+        },
+        "Xeljanz XR 11mg": {
+          "fills": 219,
+          "net": 89893699,
+          "days": 6570,
+          "awp": 146995647,
+          "ingredient": 123573437,
+          "month": "2024-12"
+        },
+        "Ibrance 125mg": {
+          "fills": 159,
+          "net": 214431726,
+          "days": 4452,
+          "awp": 267791616,
+          "ingredient": 225414066,
+          "month": "2024-12"
+        },
+        "Skyrizi 150mg": {
+          "fills": 160,
+          "net": 213870511,
+          "days": 13440,
+          "awp": 372510720,
+          "ingredient": 313114483,
+          "month": "2024-12"
+        },
+        "Rinvoq 15mg": {
+          "fills": 335,
+          "net": 145551278,
+          "days": 9380,
+          "awp": 247258810,
+          "ingredient": 208029408,
+          "month": "2024-12"
+        },
+        "Repatha 140mg": {
+          "fills": 362,
+          "net": 10990398,
+          "days": 10136,
+          "awp": 24656544,
+          "ingredient": 20716434,
+          "month": "2024-12"
+        },
+        "Enbrel 50mg": {
+          "fills": 409,
+          "net": 162196985,
+          "days": 11452,
+          "awp": 331761168,
+          "ingredient": 278946308,
+          "month": "2024-12"
+        },
+        "Dupixent 300mg": {
+          "fills": 903,
+          "net": 270091331,
+          "days": 25284,
+          "awp": 398105610,
+          "ingredient": 334974683,
+          "month": "2024-12"
+        },
+        "Dovato 50/300mg": {
+          "fills": 157,
+          "net": 39490062,
+          "days": 4710,
+          "awp": 53662286,
+          "ingredient": 45076270,
+          "month": "2024-12"
+        },
+        "Tagrisso 80mg": {
+          "fills": 30,
+          "net": 47550819,
+          "days": 900,
+          "awp": 59443200,
+          "ingredient": 49929747,
+          "month": "2024-12"
+        },
+        "Biktarvy 50mg": {
+          "fills": 326,
+          "net": 113326624,
+          "days": 9128,
+          "awp": 153412992,
+          "ingredient": 129088515,
+          "month": "2024-12"
+        },
+        "Taltz 80mg": {
+          "fills": 194,
+          "net": 87894323,
+          "days": 5432,
+          "awp": 162649018,
+          "ingredient": 136802988,
+          "month": "2024-12"
+        },
+        "Xolair 150mg": {
+          "fills": 216,
+          "net": 50582998,
+          "days": 6048,
+          "awp": 73560960,
+          "ingredient": 61957537,
+          "month": "2024-12"
+        },
+        "Verzenio 150mg": {
+          "fills": 52,
+          "net": 71036857,
+          "days": 1456,
+          "awp": 91443456,
+          "ingredient": 77093590,
+          "month": "2024-12"
+        },
+        "Fasenra 30mg": {
+          "fills": 73,
+          "net": 32416330,
+          "days": 4088,
+          "awp": 47732875,
+          "ingredient": 40199382,
+          "month": "2024-12"
+        },
+        "Trikafta combination": {
+          "fills": 18,
+          "net": 47594967,
+          "days": 504,
+          "awp": 57511296,
+          "ingredient": 48308610,
+          "month": "2024-12"
+        },
+        "Hyrimoz 40mg": {
+          "fills": 481,
+          "net": 68214620,
+          "days": 13468,
+          "awp": 92328912,
+          "ingredient": 77715366,
+          "month": "2024-12"
+        }
+      },
+      "reason": {
+        "Coverage check": {
+          "fills": 15317,
+          "net": 0,
+          "days": 0,
+          "awp": 0,
+          "ingredient": 0,
+          "month": "2024-12"
+        },
+        "Days supply limit": {
+          "fills": 8312,
+          "net": 0,
+          "days": 0,
+          "awp": 0,
+          "ingredient": 0,
+          "month": "2024-12"
+        },
+        "Prior authorization": {
+          "fills": 1038,
+          "net": 0,
+          "days": 0,
+          "awp": 0,
+          "ingredient": 0,
+          "month": "2024-12"
+        }
+      }
+    },
     "specialtyMonths": 6268,
     "specialtyUsers": 685,
     "rareUsers": 2,
     "brandDays": 1897708,
-    "brandCost": 8343609142,
-    "topFiveGross": 2674946754,
-    "top5": 4001958304,
-    "top10": 4920012113,
+    "brandCost": 8420995779,
+    "topFiveGross": 2695645694,
+    "top5": 3987972979,
+    "top10": 4894863441,
     "thresholds": [
-      7878,
+      7817,
       6432,
-      5335,
-      2156
+      5372,
+      2210
     ],
     "distribution": [
       12391,
@@ -696,648 +3000,648 @@
     "pools": {
       "Retail": {
         "fills": 46656,
-        "earned": 1552518583,
-        "received": 1523706860
+        "earned": 1570335168,
+        "received": 1541198748
       },
       "Retail90": {
         "fills": 888,
-        "earned": 63644797,
-        "received": 62487950
+        "earned": 64356890,
+        "received": 63188590
       },
       "Specialty": {
         "fills": 6428,
-        "earned": 1123420700,
-        "received": 1123420700
+        "earned": 1128531818,
+        "received": 1128531818
       },
       "Mail": {
         "fills": 2822,
-        "earned": 201406713,
-        "received": 197740136
+        "earned": 207597360,
+        "received": 203822957
       }
     },
     "classes": {
       "Generic": {
         "fills": 432570,
-        "ingredient": 1000709619,
-        "gross": 1056668259
+        "ingredient": 982962196,
+        "gross": 1038920836
       },
       "Brand": {
         "fills": 50366,
-        "ingredient": 4526543324,
-        "gross": 4533102864
+        "ingredient": 4588550999,
+        "gross": 4595110539
       },
       "Specialty": {
         "fills": 6428,
-        "ingredient": 3808256478,
-        "gross": 3810506278
+        "ingredient": 3823635440,
+        "gross": 3825885240
       }
     },
     "prices": {
       "atorvastatin 20mg": {
         "fills": 7804,
-        "ingredient": 14295754,
+        "ingredient": 14033584,
         "days": 289320,
-        "gross": 15299909
-      },
-      "glipizide ER 5mg": {
-        "fills": 7864,
-        "ingredient": 11868318,
-        "days": 302460,
-        "gross": 12871223
-      },
-      "atomoxetine 40mg": {
-        "fills": 9545,
-        "ingredient": 42659491,
-        "days": 286350,
-        "gross": 43948066
-      },
-      "fexofenadine 180mg": {
-        "fills": 7688,
-        "ingredient": 18478961,
-        "days": 297720,
-        "gross": 19454876
+        "gross": 15037739
       },
       "Linzess 145mcg": {
         "fills": 1791,
-        "ingredient": 118034549,
+        "ingredient": 119698991,
         "days": 67290,
-        "gross": 118263499
+        "gross": 119927941
+      },
+      "fexofenadine 180mg": {
+        "fills": 7688,
+        "ingredient": 18078436,
+        "days": 297720,
+        "gross": 19054351
+      },
+      "atomoxetine 40mg": {
+        "fills": 9545,
+        "ingredient": 42269330,
+        "days": 286350,
+        "gross": 43557905
+      },
+      "glipizide ER 5mg": {
+        "fills": 7864,
+        "ingredient": 11611593,
+        "days": 302460,
+        "gross": 12614498
       },
       "fluticasone 50mcg": {
         "fills": 7395,
-        "ingredient": 15393378,
+        "ingredient": 15278567,
         "days": 221850,
-        "gross": 16391703
+        "gross": 16276892
       },
       "valsartan 80mg": {
         "fills": 7116,
-        "ingredient": 18539279,
+        "ingredient": 18163178,
         "days": 270000,
-        "gross": 19451659
+        "gross": 19075558
       },
       "meloxicam 15mg": {
         "fills": 8081,
-        "ingredient": 10926645,
+        "ingredient": 10697033,
         "days": 304170,
-        "gross": 11958845
+        "gross": 11729233
       },
       "cefdinir 250mg/5mL": {
         "fills": 6557,
-        "ingredient": 22082157,
+        "ingredient": 21931899,
         "days": 65570,
-        "gross": 22967352
-      },
-      "venlafaxine ER 75mg": {
-        "fills": 7170,
-        "ingredient": 18029039,
-        "days": 275940,
-        "gross": 18940634
+        "gross": 22817094
       },
       "levothyroxine 75mcg": {
         "fills": 7859,
-        "ingredient": 14567436,
+        "ingredient": 14271248,
         "days": 298410,
-        "gross": 15572386
+        "gross": 15276198
+      },
+      "venlafaxine ER 75mg": {
+        "fills": 7170,
+        "ingredient": 17642610,
+        "days": 275940,
+        "gross": 18554205
       },
       "topiramate 50mg": {
         "fills": 7595,
-        "ingredient": 17565895,
+        "ingredient": 17233127,
         "days": 282630,
-        "gross": 18542855
+        "gross": 18210087
       },
       "Restasis 0.05%": {
         "fills": 1696,
-        "ingredient": 135557951,
+        "ingredient": 137540124,
         "days": 65940,
-        "gross": 135773141
+        "gross": 137755314
       },
       "ibuprofen 100mg/5mL": {
         "fills": 6923,
-        "ingredient": 6170727,
+        "ingredient": 6129610,
         "days": 34615,
-        "gross": 7105332
-      },
-      "pregabalin 75mg": {
-        "fills": 7660,
-        "ingredient": 39540296,
-        "days": 295680,
-        "gross": 40511411
-      },
-      "bupropion XL 150mg": {
-        "fills": 6850,
-        "ingredient": 19603225,
-        "days": 260880,
-        "gross": 20478760
-      },
-      "Xarelto 20mg": {
-        "fills": 1770,
-        "ingredient": 125137449,
-        "days": 65760,
-        "gross": 125363309
+        "gross": 7064215
       },
       "benzonatate 100mg": {
         "fills": 7385,
-        "ingredient": 13173069,
+        "ingredient": 13079187,
         "days": 51695,
-        "gross": 14170044
+        "gross": 14076162
+      },
+      "pregabalin 75mg": {
+        "fills": 7660,
+        "ingredient": 38666211,
+        "days": 295680,
+        "gross": 39637326
+      },
+      "bupropion XL 150mg": {
+        "fills": 6850,
+        "ingredient": 19198749,
+        "days": 260880,
+        "gross": 20074284
+      },
+      "Xarelto 20mg": {
+        "fills": 1770,
+        "ingredient": 126761129,
+        "days": 65760,
+        "gross": 126986989
       },
       "Ubrelvy 100mg": {
         "fills": 2124,
-        "ingredient": 232240319,
+        "ingredient": 235839262,
         "days": 70440,
-        "gross": 232517539
-      },
-      "metformin ER 500mg": {
-        "fills": 7835,
-        "ingredient": 17803060,
-        "days": 303150,
-        "gross": 18798735
+        "gross": 236116482
       },
       "omeprazole 20mg": {
         "fills": 7666,
-        "ingredient": 14198480,
+        "ingredient": 13916799,
         "days": 288900,
-        "gross": 15180690
+        "gross": 14899009
+      },
+      "metformin ER 500mg": {
+        "fills": 7835,
+        "ingredient": 17436030,
+        "days": 303150,
+        "gross": 18431705
       },
       "lamotrigine 100mg": {
         "fills": 7842,
-        "ingredient": 21863140,
+        "ingredient": 21445478,
         "days": 291060,
-        "gross": 22869365
+        "gross": 22451703
       },
       "amoxicillin 500mg": {
         "fills": 7382,
-        "ingredient": 8046456,
+        "ingredient": 7987760,
         "days": 51674,
-        "gross": 9043026
+        "gross": 8984330
       },
       "sumatriptan 50mg": {
         "fills": 9053,
-        "ingredient": 19680847,
+        "ingredient": 19259827,
         "days": 317670,
-        "gross": 20837722
+        "gross": 20416702
       },
       "azithromycin 250mg": {
         "fills": 7144,
-        "ingredient": 11332022,
+        "ingredient": 11248401,
         "days": 35720,
-        "gross": 12296462
+        "gross": 12212841
       },
       "amlodipine 5mg": {
         "fills": 6629,
-        "ingredient": 12599491,
+        "ingredient": 12313537,
         "days": 256950,
-        "gross": 13441366
+        "gross": 13155412
       },
       "pantoprazole 40mg": {
         "fills": 8131,
-        "ingredient": 14213772,
+        "ingredient": 13901634,
         "days": 311250,
-        "gross": 15245497
+        "gross": 14933359
       },
       "valacyclovir 500mg": {
         "fills": 8182,
-        "ingredient": 27097065,
+        "ingredient": 26484316,
         "days": 319140,
-        "gross": 28133210
+        "gross": 27520461
       },
       "amoxicillin 400mg/5mL": {
         "fills": 6896,
-        "ingredient": 12294831,
+        "ingredient": 12209131,
         "days": 68960,
-        "gross": 13225791
+        "gross": 13140091
       },
       "duloxetine 30mg": {
         "fills": 6437,
-        "ingredient": 16800591,
+        "ingredient": 16452257,
         "days": 244890,
-        "gross": 17623431
+        "gross": 17275097
       },
       "pravastatin 40mg": {
         "fills": 7712,
-        "ingredient": 12234486,
+        "ingredient": 11980702,
         "days": 287940,
-        "gross": 13222396
+        "gross": 12968612
       },
       "buspirone 10mg": {
         "fills": 7074,
-        "ingredient": 12206659,
+        "ingredient": 11968363,
         "days": 266760,
-        "gross": 13113029
+        "gross": 12874733
       },
       "ondansetron 4mg": {
         "fills": 7379,
-        "ingredient": 10238850,
+        "ingredient": 10167515,
         "days": 29516,
-        "gross": 11235015
+        "gross": 11163680
       },
       "famotidine 20mg": {
         "fills": 7643,
-        "ingredient": 11510756,
+        "ingredient": 11285956,
         "days": 293670,
-        "gross": 12487991
+        "gross": 12263191
       },
       "sertraline 50mg": {
         "fills": 6880,
-        "ingredient": 12841455,
+        "ingredient": 12583271,
         "days": 262080,
-        "gross": 13721635
+        "gross": 13463451
       },
       "prednisone 10mg": {
         "fills": 7289,
-        "ingredient": 7222349,
+        "ingredient": 7170422,
         "days": 36445,
-        "gross": 8206364
+        "gross": 8154437
       },
       "montelukast 5mg": {
         "fills": 12000,
-        "ingredient": 18993760,
+        "ingredient": 18620704,
         "days": 415200,
-        "gross": 20535560
-      },
-      "metoprolol ER 50mg": {
-        "fills": 6673,
-        "ingredient": 13282882,
-        "days": 254070,
-        "gross": 14135797
+        "gross": 20162504
       },
       "Breo Ellipta 100mcg": {
         "fills": 2144,
-        "ingredient": 95648344,
+        "ingredient": 97096650,
         "days": 72540,
-        "gross": 95926139
+        "gross": 97374445
+      },
+      "metoprolol ER 50mg": {
+        "fills": 6673,
+        "ingredient": 13013804,
+        "days": 254070,
+        "gross": 13866719
       },
       "Breztri Aerosphere": {
         "fills": 2166,
-        "ingredient": 152479350,
+        "ingredient": 154913487,
         "days": 73560,
-        "gross": 152759605
+        "gross": 155193742
       },
       "fluoxetine 20mg": {
         "fills": 6957,
-        "ingredient": 13062687,
+        "ingredient": 12781303,
         "days": 268290,
-        "gross": 13949182
+        "gross": 13667798
       },
       "celecoxib 100mg": {
         "fills": 8007,
-        "ingredient": 32261382,
+        "ingredient": 31597370,
         "days": 308190,
-        "gross": 33285717
+        "gross": 32621705
       },
       "ibuprofen 600mg": {
         "fills": 7449,
-        "ingredient": 6644769,
+        "ingredient": 6598496,
         "days": 37245,
-        "gross": 7650384
-      },
-      "hydrochlorothiazide 25mg": {
-        "fills": 7222,
-        "ingredient": 13548362,
-        "days": 273300,
-        "gross": 14473862
+        "gross": 7604111
       },
       "Ozempic 1mg": {
         "fills": 5368,
-        "ingredient": 524848398,
+        "ingredient": 530204534,
         "days": 150304,
-        "gross": 525573078
+        "gross": 530929214
+      },
+      "hydrochlorothiazide 25mg": {
+        "fills": 7222,
+        "ingredient": 13284098,
+        "days": 273300,
+        "gross": 14209598
       },
       "cetirizine 10mg": {
         "fills": 8539,
-        "ingredient": 15793919,
+        "ingredient": 15471376,
         "days": 325950,
-        "gross": 16884634
+        "gross": 16562091
       },
       "lisinopril 10mg": {
         "fills": 7369,
-        "ingredient": 13689832,
+        "ingredient": 13402833,
         "days": 277350,
-        "gross": 14633987
+        "gross": 14346988
       },
       "Aimovig 140mg": {
         "fills": 1923,
-        "ingredient": 166455083,
+        "ingredient": 169170851,
         "days": 69450,
-        "gross": 166698028
+        "gross": 169413796
       },
       "methylphenidate ER 18mg": {
         "fills": 10235,
-        "ingredient": 79222963,
+        "ingredient": 78549096,
         "days": 307050,
-        "gross": 80604688
+        "gross": 79930821
       },
       "Vraylar 1.5mg": {
         "fills": 1625,
-        "ingredient": 296981613,
+        "ingredient": 301364708,
         "days": 63210,
-        "gross": 297186113
+        "gross": 301569208
       },
       "losartan 50mg": {
         "fills": 7171,
-        "ingredient": 13712537,
+        "ingredient": 13382430,
         "days": 277890,
-        "gross": 14620272
+        "gross": 14290165
       },
       "rosuvastatin 10mg": {
         "fills": 7649,
-        "ingredient": 14150839,
+        "ingredient": 13845697,
         "days": 293070,
-        "gross": 15126929
+        "gross": 14821787
       },
       "trazodone 50mg": {
         "fills": 7019,
-        "ingredient": 12948380,
+        "ingredient": 12673257,
         "days": 261630,
-        "gross": 13849705
-      },
-      "oxybutynin ER 5mg": {
-        "fills": 8096,
-        "ingredient": 16431669,
-        "days": 314520,
-        "gross": 17461219
+        "gross": 13574582
       },
       "Nurtec ODT 75mg": {
         "fills": 2468,
-        "ingredient": 277268589,
+        "ingredient": 281353689,
         "days": 84480,
-        "gross": 277586979
+        "gross": 281672079
+      },
+      "oxybutynin ER 5mg": {
+        "fills": 8096,
+        "ingredient": 16092497,
+        "days": 314520,
+        "gross": 17122047
       },
       "Trulicity 1.5mg": {
         "fills": 2386,
-        "ingredient": 232643760,
+        "ingredient": 235587060,
         "days": 66808,
-        "gross": 232965870
+        "gross": 235909170
       },
       "pioglitazone 15mg": {
         "fills": 8227,
-        "ingredient": 15735520,
+        "ingredient": 15382369,
         "days": 321390,
-        "gross": 16775020
+        "gross": 16421869
       },
       "montelukast 10mg": {
         "fills": 8556,
-        "ingredient": 15856000,
+        "ingredient": 15531837,
         "days": 321960,
-        "gross": 16952325
+        "gross": 16628162
       },
       "ezetimibe 10mg": {
         "fills": 7431,
-        "ingredient": 13655009,
+        "ingredient": 13365237,
         "days": 279390,
-        "gross": 14604729
+        "gross": 14314957
       },
       "Wegovy 2.4mg": {
         "fills": 5642,
-        "ingredient": 769000418,
+        "ingredient": 777857866,
         "days": 157976,
-        "gross": 769762088
-      },
-      "gabapentin 300mg": {
-        "fills": 7806,
-        "ingredient": 23595237,
-        "days": 301020,
-        "gross": 24586317
+        "gross": 778619536
       },
       "allopurinol 100mg": {
         "fills": 8576,
-        "ingredient": 12725056,
+        "ingredient": 12451081,
         "days": 324180,
-        "gross": 13821361
+        "gross": 13547386
+      },
+      "gabapentin 300mg": {
+        "fills": 7806,
+        "ingredient": 23089224,
+        "days": 301020,
+        "gross": 24080304
       },
       "latanoprost 0.005%": {
         "fills": 8586,
-        "ingredient": 22584797,
+        "ingredient": 22098937,
         "days": 300660,
-        "gross": 23682877
+        "gross": 23197017
       },
       "Entresto 49/51mg": {
         "fills": 2061,
-        "ingredient": 172125275,
+        "ingredient": 174467953,
         "days": 76950,
-        "gross": 172390675
+        "gross": 174733353
       },
       "simvastatin 20mg": {
         "fills": 7353,
-        "ingredient": 10117729,
+        "ingredient": 9910928,
         "days": 281130,
-        "gross": 11057089
+        "gross": 10850288
       },
       "Trelegy Ellipta 100mcg": {
         "fills": 1846,
-        "ingredient": 139867951,
+        "ingredient": 142285766,
         "days": 64620,
-        "gross": 140104071
+        "gross": 142521886
       },
       "dorzolamide 2%": {
         "fills": 8927,
-        "ingredient": 38696404,
+        "ingredient": 37869105,
         "days": 311790,
-        "gross": 39839244
+        "gross": 39011945
       },
       "doxycycline 100mg": {
         "fills": 7391,
-        "ingredient": 11721184,
+        "ingredient": 11639237,
         "days": 51737,
-        "gross": 12718969
+        "gross": 12637022
       },
       "Mounjaro 5mg": {
         "fills": 2558,
-        "ingredient": 271868671,
+        "ingredient": 274825649,
         "days": 71624,
-        "gross": 272214001
+        "gross": 275170979
       },
       "Januvia 100mg": {
         "fills": 1743,
-        "ingredient": 126970239,
+        "ingredient": 129110369,
         "days": 70590,
-        "gross": 127189309
+        "gross": 129329439
       },
       "escitalopram 10mg": {
         "fills": 6841,
-        "ingredient": 12849847,
+        "ingredient": 12589195,
         "days": 262830,
-        "gross": 13723147
+        "gross": 13462495
       },
       "Praluent 75mg": {
         "fills": 160,
-        "ingredient": 9324202,
+        "ingredient": 9331023,
         "days": 4480,
-        "gross": 9380202
+        "gross": 9387023
       },
       "hydroxychloroquine 200mg": {
         "fills": 7824,
-        "ingredient": 34350875,
+        "ingredient": 33626324,
         "days": 300480,
-        "gross": 35348465
+        "gross": 34623914
       },
       "Cosentyx 300mg": {
         "fills": 321,
-        "ingredient": 224476498,
+        "ingredient": 225267448,
         "days": 8988,
-        "gross": 224588848
+        "gross": 225379798
       },
       "Symbicort 160/4.5mcg": {
         "fills": 1983,
-        "ingredient": 75681519,
+        "ingredient": 76813315,
         "days": 68970,
-        "gross": 75935794
+        "gross": 77067590
       },
       "Humira 40mg": {
         "fills": 1001,
-        "ingredient": 701561033,
+        "ingredient": 704131981,
         "days": 28028,
-        "gross": 701911383
+        "gross": 704482331
       },
       "Farxiga 10mg": {
         "fills": 1754,
-        "ingredient": 123243650,
+        "ingredient": 125174086,
         "days": 65160,
-        "gross": 123468880
+        "gross": 125399316
       },
       "Genvoya combination": {
         "fills": 102,
-        "ingredient": 38547583,
+        "ingredient": 38314518,
         "days": 3060,
-        "gross": 38583283
+        "gross": 38350218
       },
       "Jardiance 10mg": {
         "fills": 1812,
-        "ingredient": 132055163,
+        "ingredient": 133988416,
         "days": 66600,
-        "gross": 132289243
+        "gross": 134222496
       },
       "Trintellix 10mg": {
         "fills": 1861,
-        "ingredient": 113747156,
+        "ingredient": 115784626,
         "days": 67470,
-        "gross": 113987171
+        "gross": 116024641
       },
       "Kesimpta 20mg": {
         "fills": 169,
-        "ingredient": 132660632,
+        "ingredient": 132305804,
         "days": 4732,
-        "gross": 132719782
+        "gross": 132364954
       },
       "Myrbetriq 50mg": {
         "fills": 1828,
-        "ingredient": 106359355,
+        "ingredient": 107985909,
         "days": 70200,
-        "gross": 106592535
+        "gross": 108219089
       },
       "Otezla 30mg": {
         "fills": 437,
-        "ingredient": 196228419,
+        "ingredient": 197070362,
         "days": 12236,
-        "gross": 196381369
+        "gross": 197223312
       },
       "Stelara 90mg": {
         "fills": 144,
-        "ingredient": 343808794,
+        "ingredient": 346273480,
         "days": 8064,
-        "gross": 343859194
+        "gross": 346323880
       },
       "Eliquis 5mg": {
         "fills": 1817,
-        "ingredient": 138328522,
+        "ingredient": 140726559,
         "days": 71730,
-        "gross": 138555797
+        "gross": 140953834
       },
       "Xeljanz XR 11mg": {
         "fills": 219,
-        "ingredient": 122534698,
+        "ingredient": 123573437,
         "days": 6570,
-        "gross": 122611348
+        "gross": 123650087
       },
       "Ibrance 125mg": {
         "fills": 159,
-        "ingredient": 225744644,
+        "ingredient": 225414066,
         "days": 4452,
-        "gross": 225800294
+        "gross": 225469716
       },
       "Skyrizi 150mg": {
         "fills": 160,
-        "ingredient": 309906607,
+        "ingredient": 313114483,
         "days": 13440,
-        "gross": 309962607
+        "gross": 313170483
       },
       "Rinvoq 15mg": {
         "fills": 335,
-        "ingredient": 207098809,
+        "ingredient": 208029408,
         "days": 9380,
-        "gross": 207216059
+        "gross": 208146658
       },
       "Repatha 140mg": {
         "fills": 362,
-        "ingredient": 20553920,
+        "ingredient": 20716434,
         "days": 10136,
-        "gross": 20680620
+        "gross": 20843134
       },
       "Enbrel 50mg": {
         "fills": 409,
-        "ingredient": 277616996,
+        "ingredient": 278946308,
         "days": 11452,
-        "gross": 277760146
+        "gross": 279089458
       },
       "Dupixent 300mg": {
         "fills": 903,
-        "ingredient": 333524961,
+        "ingredient": 334974683,
         "days": 25284,
-        "gross": 333841011
+        "gross": 335290733
       },
       "Dovato 50/300mg": {
         "fills": 157,
-        "ingredient": 44560681,
+        "ingredient": 45076270,
         "days": 4710,
-        "gross": 44615631
+        "gross": 45131220
       },
       "Tagrisso 80mg": {
         "fills": 30,
-        "ingredient": 49747350,
+        "ingredient": 49929747,
         "days": 900,
-        "gross": 49757850
+        "gross": 49940247
       },
       "Biktarvy 50mg": {
         "fills": 326,
-        "ingredient": 128772759,
+        "ingredient": 129088515,
         "days": 9128,
-        "gross": 128886859
+        "gross": 129202615
       },
       "Taltz 80mg": {
         "fills": 194,
-        "ingredient": 136602795,
+        "ingredient": 136802988,
         "days": 5432,
-        "gross": 136670695
+        "gross": 136870888
       },
       "Xolair 150mg": {
         "fills": 216,
-        "ingredient": 62011565,
+        "ingredient": 61957537,
         "days": 6048,
-        "gross": 62087165
+        "gross": 62033137
       },
       "Verzenio 150mg": {
         "fills": 52,
-        "ingredient": 77281133,
+        "ingredient": 77093590,
         "days": 1456,
-        "gross": 77299333
+        "gross": 77111790
       },
       "Fasenra 30mg": {
         "fills": 73,
-        "ingredient": 40330953,
+        "ingredient": 40199382,
         "days": 4088,
-        "gross": 40356503
+        "gross": 40224932
       },
       "Trikafta combination": {
         "fills": 18,
-        "ingredient": 47663968,
+        "ingredient": 48308610,
         "days": 504,
-        "gross": 47670268
+        "gross": 48314910
       },
       "Hyrimoz 40mg": {
         "fills": 481,
-        "ingredient": 77697478,
+        "ingredient": 77715366,
         "days": 13468,
-        "gross": 77865828
+        "gross": 77883716
       }
     }
   }

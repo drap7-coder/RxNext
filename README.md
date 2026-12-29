@@ -26,9 +26,9 @@ years. Entries replace exits, keeping 46,000 enrolled each month. Mixed
 household roles, generated ages, sex, maintenance fills, acute seasonality,
 mail supply, variable refill gaps, GLP-1 starts, adalimumab switching,
 specialty outliers and failed/reversed adjudications. Clinical indications,
-full formularies, NDCs, accumulators, coordination of benefits, medical claims
+full formularies, NDCs, family accumulators, coordination of benefits, medical claims
 and actual remittances are out of scope. The geography, family structures,
-therapy mix, price schedule, flat copays and contract terms are illustrative.
+therapy mix, price schedule, tiered benefits and contract terms are illustrative.
 Do not use to predict a real employer or for member-level clinical analysis.
 
 ## Verification
@@ -67,11 +67,17 @@ Speaker notes are visible on screen. The overview links to transactions,
 the action plan and a printable client brief. Case information stays in
 this browser and is scoped to the scenario. Ask RxNext uses keyword rules.
 The Foundry starter is separate. Leave CLAIMS_DATA and NEXT_PUBLIC_CLAIMS_DATA
-unset or set to demo. HANDOFF.md describes an earlier version.
+unset or set to demo.
 
 ### Advisor workflow and validation
 
-Use Find or jump (⌘/Ctrl K) to navigate. Guided questions answer immediately. Ask submits typed questions using local keyword rules. The answer number confirms repeated submissions. Reports connects the ledger to benchmark definitions and an editable rebate floor example. Contract scenarios do not change claims.
+Use Find or jump (⌘/Ctrl K) to navigate. Guided questions answer immediately. Ask submits typed questions using local keyword rules. The answer number confirms repeated submissions. Analytics connects the Summit ledger to six tabs. Other fictional employers retain their projection view.
+
+## Synthetic agreement and replay
+
+The [CB-23 schedule](public/summit-cb23.txt) defines the fictional Summit benefit. The generator sorts requests by member and date before applying eligibility, supply and approval checks. Simulated exception inputs can be corrected or abandoned. The [pricing engine](src/lib/claims/contract.ts) applies fictional AWP, ceilings, dispensing, individual accumulators and rebates. The independent export audit recomputes the contract in cents. Tier, AWP, ceiling, deductible, PA status and product rebate basis points are appended to the original schema.
+
+Open /reports#contract to reprice 2024 net fills. The browser loads a synthetic binary of final fills, with four unsigned 32-bit words per fill for flags, AWP cents, ceiling cents and product rebate basis points. It contains no member identifiers. The first-fill flag resets accumulators. Repricing changes no historical reports. It saves only the last calculated terms in browser storage. Admin, member payments and rebate guarantees are separate so cost shifts can be distinguished from combined savings.
 
 Run `npm run experience` to regenerate the synthetic experience and read it back. Run `npm run stress` to refresh ten seeded replications and `npm run stress -- --check` to compare them with the committed results. This measures model sensitivity, not accuracy for a particular employer. Public benchmarks are directional. No client contract, eligibility file or actual rebate invoice was used.
 

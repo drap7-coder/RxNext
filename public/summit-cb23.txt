@@ -1,0 +1,67 @@
+SUMMIT INDUSTRIES  /  CLEAR BROOK RX
+Commercial pharmacy services schedule CB-23
+Fictional demo only  |  January 1, 2023 through December 31, 2024
+
+1. Covered population and scope
+Summit funds covered prescriptions. Clear Brook Rx processes synthetic claims
+on an ingredient-cost pass-through basis. The eligibility roster controls
+coverage by inclusive month. This exercise covers only the supplied drug
+catalog. Prices, utilization, authorizations and payment dates are simulated.
+
+2. Coverage and dispensing
+Validate coverage before applying days-supply limits, then require approval
+for GLP-1 and specialty prescriptions. Retail 30 allows up to 30 days.
+Designated maintenance retail and mail fills allow up to 90 days. Specialty
+allows up to 90 days to accommodate longer dosing intervals. Rejected attempts
+are zero-dollar events. A corrected submission may be adjudicated again.
+A linked reversal cancels the original financial and accumulator effects.
+
+3. Pharmacy reimbursement and plan invoice
+Calculate ingredient cost as the lower of the claim ceiling or the synthetic
+average wholesale price (AWP) less the discount below. The ceiling represents
+a generic maximum allowable cost or a submitted brand/specialty price.
+
+    Generic 82%     Traditional brand 18%     Specialty 16%
+
+Add 3 percentage points to the discount for mail. Subtract 1.5 points outside
+the preferred network. Dispensing fees are $1.35 retail, $0.50 mail and
+$3.50 specialty. Subtract member payment from ingredient cost plus dispensing
+fee for plan paid. Charge $1.75 administration per net fill. Round to cents.
+
+4. Member benefit
+Apply a $75 individual prescription deductible each calendar year. Generics
+bypass the deductible. After the deductible apply the following schedule.
+
+    Tier 1  Generic               $9
+    Tier 2  Preferred brand      $42
+    Tier 3  Nonpreferred brand   $75
+    Tier 4  Specialty            20% up to $125 per fill
+
+The traditional 90-day copay is 2.5 times the corresponding 30-day copay.
+Nonpreferred brands in this example are Wegovy, Breo, Januvia, Myrbetriq,
+Symbicort and Vraylar. Other traditional brands are preferred. Specialty
+takes precedence over brand. Member payment cannot exceed the allowed cost
+or the remaining $2,000 individual annual Rx out-of-pocket limit. Deductible
+and cost sharing both count toward this limit. Both counters reset January 1.
+
+5. Rebates and annual reconciliation
+Pass through 100% of product-specific credits on ingredient cost. Each net
+nongeneric fill belongs to one guarantee pool. Specialty takes precedence,
+then mail, then retail supplies of at least 84 days, then other retail.
+Minimum credit per eligible net fill in the pool:
+
+    Retail 30 $195    Retail 90 $575    Mail $585    Specialty $1,700
+
+For each calendar year and pool take the greater of aggregate earned credit
+and the minimum times net eligible fills. No cross-pool offsets. Subtract
+receipts once. The remaining balance is a modeled reconciliation amount.
+At the demo cutoff, 96.4% of H2 2024 traditional brand earnings are received,
+rounded per transaction. Other earnings are fully received. Reported net cost
+uses receipts allocated to service month. Settled cost assumes all additional
+amounts are collected. No actual nonpayment or vendor performance is implied.
+
+6. Scope of scenario comparisons
+Repricing holds utilization, eligibility, channel, formulary and approvals
+fixed. It changes financial terms only. No utilization response, medical
+offsets, secondary coverage, family accumulation or clinical decisions are
+modeled. This illustrative schedule is not a real agreement or price quote.
