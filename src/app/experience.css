@@ -232,7 +232,7 @@
 
 .pulse-kpis,.pulse-panels { display:grid; gap:16px; margin-bottom:16px }
 .pulse-kpis { grid-template-columns:repeat(3,minmax(0,1fr)) }
-.pulse-panels { grid-template-columns:minmax(0,2.15fr) minmax(250px,1fr) }
+.pulse-panels { grid-template-columns:minmax(0,1fr) }
 .pulse .pulse-kpis button { position:relative; text-align:left; background:white; border-radius:16px; padding:18px 20px; color:#132d54 }
 .pulse .pulse-kpis button:is(:hover,[aria-pressed=true]) { background:linear-gradient(120deg,#143369,#215cce); color:white; border-color:transparent }
 .pulse .pulse-kpis button:is(:hover,[aria-pressed=true]) :is(small,svg,span) { color:#dbf0ff }
@@ -252,12 +252,36 @@
 .pulse .pulse-months button:hover,.pulse .pulse-months button:focus-visible { background:#078775 }
 .pulse-months span { position:absolute; top:104%; color:#516788; font-size:12px }
 .pulse .pulse-plot p { margin:0; font-size:12px }
-.pulse .pulse-focus { background:radial-gradient(ellipse at 100% 0,#185168,transparent 70%),#0e2246; color:white; text-align:center; display:grid; justify-items:center; align-content:center; gap:12px }
-.pulse-focus small { color:#87e9df }
-.pulse-ring { border-radius:50%; padding:12px }
-.pulse-ring strong { display:grid; place-items:center; border-radius:50%; width:106px; aspect-ratio:1; background:#112d4c; font-size:34px; letter-spacing:-.06em }
-.pulse-focus h2,.pulse-focus p { margin:0 }
-.pulse-focus p { color:#dcecff; max-width:30ch }
+ .cost-story {
+  display:grid; grid-template-columns: .82fr 1.18fr; gap:4%; align-items:center;
+  padding:28px 3%; border-radius:20px; margin:0 0 16px; color:white;
+  background:radial-gradient(ellipse at 5% 125%,#086c74,transparent 54%),linear-gradient(115deg,#122e56,#0c1c39);
+  print-color-adjust:exact;
+}
+.cost-story small {color:#99eede}
+.cost-story h2 {font-size:clamp(28px,3vw,46px);line-height:1.06; margin:14px 0; text-wrap:balance;color:white}
+.cost-story em {color:#71f4d9;font-style:normal;white-space:nowrap}
+.cost-story p {margin:0 0 18px;max-width:40ch;color:#deecff}
+.driver-bars small {display:block;color:#bfd6f4;margin:0 10px 10px}
+.exp .driver-bars button {
+  display:grid;width:100%;grid-template-columns:125px 1fr 80px;gap:10px;
+  align-items:center;text-align:left;color:white;background:transparent;
+  padding:12px 10px;font-size:13px;border:1px solid transparent;
+}
+.exp .driver-bars button:hover,.exp .driver-bars button[aria-pressed=true] {background:#ffffff14;border-color:#ffffff44}
+.driver-bars span {position:relative;height:12px}
+.driver-bars i,.driver-bars b {position:absolute;height:100%;border-radius:3px}
+.driver-bars i {height:26px;top:-7px;width:1px;background:#ffffff55}
+.driver-bars strong {text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){
+  .cost-story {grid-template-columns:1fr;gap:22px;padding:20px}
+  .exp .driver-bars button {grid-template-columns:108px 1fr 68px;font-size:11px;gap:4px;padding:10px 4px}
+}
+@media(min-width:851px){
+  .exp .analytics-head h1 {font-size:34px;margin:2px 0}
+  .exp .analytics-head p {margin:0}
+  .exp .analytics-head {margin-bottom:12px}
+}
 .pulse .pulse-focus button { background:#79eedc; color:#102542; border:none }
 .pulse .pulse-focus button:hover { background:white }
 @media(max-width:850px) {

@@ -10,12 +10,17 @@ const values = (m: { net: number; lives: number; fills: number }) =>
 const growth = (current.net - prior.net) / 100;
 
 
-export function ReportPulse({ month, choose, focus }: {
+const drivers = (Object.keys(groups) as Group[]).sort((a,b)=>annualDelta(b)-annualDelta(a));
+const increases = annualDelta(drivers[0]);
+const offsets = Math.abs(annualDelta(drivers.at(-1)!));
+
+export function ReportPulse({ month, choose, focus: active, select }: {
   focus: Group;
+  select: (id: Group) => void;
   month: string;
   choose: (month: string, group?: string) => void;
 }) {
-  const change = annualDelta(focus);
+  const change = annualDelta(active);
   const share = Math.round(100 * change / growth);
   const [metric, setMetric] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
@@ -26,6 +31,32 @@ export function ReportPulse({ month, choose, focus }: {
     i === 1 ? money(n, 2) : n.toLocaleString("en-US");
   return (
     <div className="pulse">
+      <div className="cost-story">
+        <div className="pulse-focus" aria-live="polite">
+          <small>2024 vs 2023 · Net cost {roundedChange(growth)}</small>
+          <h2>{groups[active]} {change < 0 ? "lowered costs by" : "added"} <em>{compactMoney(Math.abs(change))}</em></h2>
+          <p>{change < 0
+            ? "Without this offset, annual costs would have risen by " + compactMoney(growth-change) + "."
+            : "That accounts for " + share + "% of the annual increase in net plan cost."}</p>
+          <button onClick={() => choose(month, active)}>See {names[Number(month.slice(-2))-1]} {month.slice(0,4)} claims →</button>
+        </div>
+        <div className="driver-bars">
+          <small>Select a driver · annual impact</small>
+          {drivers.map(id=>{
+            const amount = annualDelta(id);
+            const zero = 100*offsets/(increases+offsets);
+            const width = 100*Math.abs(amount)/(increases+offsets);
+            return <button key={id} aria-pressed={active===id} onClick={()=>select(id)}>
+              {groups[id]}
+              <span aria-hidden="true">
+                <i style={{left:zero+"%"}}/>
+                <b style={{left:(amount<0?zero-width:zero)+"%",width:width+"%",background:amount<0?"#5aefcc":"#84b5ff"}}/>
+              </span>
+              <strong>{roundedChange(amount)}</strong>
+            </button>
+          })}
+        </div>
+      </div>
       <div className="pulse-kpis">
         {labels.map((label, i) => {
           const value = values(current)[i];
@@ -71,15 +102,6 @@ export function ReportPulse({ month, choose, focus }: {
             ))}
           </div>
           <p>Select a bar to see all claims for the month.</p>
-        </section>
-        <section className="pulse-focus">
-          <small>2024 / Cost driver</small>
-          <div className="pulse-ring" style={{background: 'conic-gradient(#63ead5 '+Math.min(100, Math.abs(share))+'%, #ffffff24 0)'}}>
-            <strong>{share}%</strong>
-          </div>
-          <h2>{groups[focus]}</h2>
-          <p>{roundedChange(change)} {change < 0 ? "offset part of the" : "of the"} {compactMoney(growth)} increase in annual net cost.</p>
-          <button onClick={() => choose(month, focus)}>Explore {names[Number(month.slice(-2))-1]} {month.slice(0,4)} claims →</button>
         </section>
       </div>
     </div>

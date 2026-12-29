@@ -317,7 +317,7 @@ export function Experience() {
               }}>{label}</a>)}
         </nav>
         {tab==="financials" && <div id="financials">
-        <ReportPulse month={month} choose={choose} focus={focus} />
+        <ReportPulse select={setFocus} month={month} choose={choose} focus={focus} />
         <div className="analytics-next">
           <strong>{names[focus]}</strong>
           <a href={focus === "other" ? "/solutions" : "/solutions?opp=" + focus}>Compare opportunities →</a>

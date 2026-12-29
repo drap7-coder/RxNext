@@ -41,6 +41,10 @@ async function runViewport(browser, label, size) {
   await page.getByLabel("Focus driver").selectOption("glp1");
   await page.getByRole("link",{name:"Analytics",exact:true}).click();
   await page.getByRole("heading", { name: "Analytics" }).waitFor();
+  const drivers = page.locator(".driver-bars button");
+  await drivers.last().click();
+  await page.locator(".cost-story h2").filter({hasText:"Adalimumab lowered costs"}).waitFor();
+  await drivers.first().click();
   await page.locator(".pulse-kpis button").last().click();
   await page.getByText("Monthly comparison · Net fills").waitFor();
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
