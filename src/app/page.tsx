@@ -10,7 +10,7 @@ import {
   type DemoProjectionInputs,
 } from "@/lib/claims";
 import { compactMoney, money } from "@/lib/format";
-import { opportunities, portfolioTotals } from "@/lib/opportunities";
+import { summarize } from "@/lib/opportunities";
 import "./product.css";
 
 const projectionStorageKey = "rxnext-demo-projection";
@@ -38,18 +38,18 @@ const workspaces = [
     "03",
     "Solution matching",
     "Resolve",
-    "Diff each gap against the capabilities required to close it.",
+    "Compare candidate capabilities with the needs of your plan.",
     "/solutions",
     "Compare solutions",
     "violet",
   ],
   [
     "04",
-    "Decisions",
-    "Decide",
-    "Carry evidence, economics, gates, and rationale into one record.",
-    "/solutions",
-    "Enter workspace",
+    "Event ledger",
+    "Verify",
+    "Trace payments, reversals and settlement events. Download a filtered CSV.",
+    "/reports#ledger",
+    "Inspect events",
     "emerald",
   ],
 ] as const;
@@ -71,7 +71,9 @@ export default function Home() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setHasSavedProjection(Boolean(localStorage.getItem(projectionStorageKey)));
+      setHasSavedProjection(
+        Boolean(localStorage.getItem(projectionStorageKey)),
+      );
       setProjection(readProjection());
     }, 0);
     return () => window.clearTimeout(timer);
@@ -81,6 +83,8 @@ export default function Home() {
     () => buildProjectionSnapshot(projection),
     [projection],
   );
+  const opportunities = claims.opportunities;
+  const portfolioTotals = summarize(opportunities);
   const projectedTrendDollars = Math.round(
     projection.annualSpend * (projection.trendPercent / 100),
   );
@@ -108,18 +112,17 @@ export default function Home() {
       <div className="command-shell">
         <header className="command-hero">
           <div>
-            <span>RXNEXT OPERATING SYSTEM · OCTOBER 2026</span>
-            <h1>From pharmacy signal to accountable decision.</h1>
+            <span>PLAN OVERVIEW · SYNTHETIC SCENARIO</span>
+            <h1>Where is pharmacy spend changing?</h1>
             <p>
-              One operating layer to observe performance, find material gaps,
-              match the right intervention, and carry the decision through
-              execution.
+              Explore monthly cost drivers, inspect each event and compare
+              interventions against your plan assumptions.
             </p>
           </div>
           <div className="command-hero-status">
             <span>Operating status</span>
             <strong>
-              <i /> Demo environment ready
+              <i /> Ledger reconciled
             </strong>
             <small>
               {hasSavedProjection
@@ -144,7 +147,7 @@ export default function Home() {
             <small>{money(projectedTrendDollars)} annual pressure</small>
           </article>
           <article>
-            <span>Identified value</span>
+            <span>Monthly exposure</span>
             <strong>{money(portfolioTotals.identifiedValue)}</strong>
             <small>Across {opportunities.length} active opportunities</small>
           </article>
@@ -158,10 +161,45 @@ export default function Home() {
             <strong>
               <i /> Illustrative demo
             </strong>
-            <small>{claims.scope.periodLabel} · ingestion-ready</small>
+            <small>{claims.ledger.length} synthetic events</small>
           </article>
         </section>
 
+        <section className="driver-map">
+          <header>
+            <div>
+              <small>MONTHLY VARIANCE</small>
+              <h2>What changed?</h2>
+            </div>
+            <Link href="/reports">Inspect ledger →</Link>
+          </header>
+          {claims.drivers
+            .slice()
+            .sort((a, b) => Math.abs(b.dollars) - Math.abs(a.dollars))
+            .map((d) => (
+              <Link key={d.id} href={"/solutions?opp=" + d.id}>
+                <span>{d.name}</span>
+                <i>
+                  <b
+                    style={{
+                      width:
+                        Math.abs(d.dollars / (claims.kpis[0].delta || 1)) *
+                          100 +
+                        "%",
+                      background: d.dollars < 0 ? "#09876c" : undefined,
+                    }}
+                  />
+                </i>
+                <strong>{money(d.dollars)}</strong>
+                <span>↗</span>
+              </Link>
+            ))}
+          <footer>
+            Four drivers explain 91.8% of modeled change. Remaining balance{" "}
+            {money(claims.ledger.at(-1)!.delta, 2)}. Select a driver to review
+            options.
+          </footer>
+        </section>
         <section className="command-section">
           <header>
             <div>
@@ -210,10 +248,10 @@ export default function Home() {
             <div>
               {[
                 ["Observe", "Claims + assumptions"],
-                ["Diff", "Observed vs target"],
+                ["Compare", "Modeled vs target"],
                 ["Match", "Gap vs capability"],
                 ["Decide", "Economics + gates"],
-                ["Write back", "Action + outcome"],
+                ["Review", "Scenario results"],
               ].map(([label, detail], index) => (
                 <div key={label}>
                   <i>{String(index + 1).padStart(2, "0")}</i>

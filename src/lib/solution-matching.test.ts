@@ -9,7 +9,7 @@ import { solutions } from "@/lib/solutions";
 
 describe("gap-to-solution matching", () => {
   it("detects specialty gaps from the site-of-care opportunity", () => {
-    const opportunity = opportunities.find((item) => item.id === "site")!;
+    const opportunity = opportunities.find((item) => item.id === "specialty")!;
     const gaps = detectOpportunityGaps(opportunity, defaultProjectionInputs);
     expect(gaps.map((gap) => gap.id)).toContain("specialty-share");
     expect(gaps.map((gap) => gap.id)).toContain("site-routing");

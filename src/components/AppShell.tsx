@@ -58,6 +58,30 @@ export function AppShell({
         <div>{contextRight}</div>
       </div>
       {children}
+      <nav className="beta-bottom-nav" aria-label="Mobile primary">
+        <Link className={active === "home" ? "active" : undefined} href="/">
+          <i>⌂</i>
+          <span>Home</span>
+        </Link>
+        <Link
+          className={active === "reports" ? "active" : undefined}
+          href="/reports"
+        >
+          <i>⌁</i>
+          <span>Reports</span>
+        </Link>
+        <Link
+          className={active === "solutions" ? "active" : undefined}
+          href="/solutions"
+        >
+          <i>◇</i>
+          <span>Opportunities</span>
+        </Link>
+        <span className="disabled" aria-disabled="true">
+          <i>↗</i>
+          <span>Actions</span>
+        </span>
+      </nav>
     </main>
   );
 }

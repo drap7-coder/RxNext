@@ -1,20 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import {
+  buildProjectionSnapshot,
   defaultProjectionInputs,
   sanitizeProjectionInputs,
   type DemoProjectionInputs,
 } from "@/lib/claims";
 import { compactMoney, money } from "@/lib/format";
 import { metricTone, toneClass } from "@/lib/metric-tone";
-import {
-  opportunities as seedOpportunities,
-  portfolioTotals as seedTotals,
-  type Opportunity,
-} from "@/lib/opportunities";
+import { summarize } from "@/lib/opportunities";
 import { solutions, type Solution } from "@/lib/solutions";
 import {
   detectOpportunityGaps,
@@ -118,36 +115,6 @@ const gates = [
   "Decision recorded",
 ];
 
-function readCreatedOpportunities(): Opportunity[] {
-  try {
-    const raw = localStorage.getItem("rxnext-opportunities");
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as Array<
-      Partial<Opportunity> & { name?: string; value?: number }
-    >;
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((item) => item.name && typeof item.value === "number")
-      .map((item, index) => {
-        const code = item.code || item.id || `OPP-LOCAL-${index + 1}`;
-        return {
-          id: item.id || code,
-          code,
-          name: item.name as string,
-          driver: item.driver || "Created from Reports",
-          value: item.value as number,
-          annual: item.annual ?? Math.round((item.value as number) * 12),
-          owner: item.owner || "Unassigned",
-          stage: item.stage || "Identified",
-          confidence: item.confidence ?? 80,
-          due: item.due || "TBD",
-        };
-      });
-  } catch {
-    return [];
-  }
-}
-
 function readProjectionInputs(): DemoProjectionInputs {
   try {
     const raw = localStorage.getItem("rxnext-demo-projection");
@@ -160,13 +127,60 @@ function readProjectionInputs(): DemoProjectionInputs {
 }
 
 export default function Solutions() {
-  const [active, setActive] = useState<Solution | null>(
-    solutions.find((s) => s.id === "waltz") ?? null,
+  const [scenario, setScenario] = useState({
+    inputs: defaultProjectionInputs,
+    id: "",
+  });
+  useEffect(() => {
+    const timer = setTimeout(
+      () =>
+        setScenario({
+          inputs: readProjectionInputs(),
+          id: new URLSearchParams(location.search).get("opp") || "",
+        }),
+      0,
+    );
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <Pipeline
+      key={JSON.stringify(scenario)}
+      projectionInputs={scenario.inputs}
+      initial={scenario.id}
+    />
   );
+}
+
+function Pipeline({
+  projectionInputs,
+  initial,
+}: {
+  projectionInputs: DemoProjectionInputs;
+  initial: string;
+}) {
+  const opportunities = useMemo(
+    () =>
+      buildProjectionSnapshot(projectionInputs).opportunities.sort(
+        (a, b) => b.value - a.value,
+      ),
+    [projectionInputs],
+  );
+  const portfolioTotals = summarize(opportunities);
+  const [opportunityId, setOpportunityId] = useState<string | null>(
+    initial || null,
+  );
+  const [active, setActive] = useState<Solution | null>(() => {
+    const item = opportunities.find((o) => o.id === initial);
+    return item
+      ? (rankSolutionsForGaps(
+          solutions,
+          detectOpportunityGaps(item, projectionInputs),
+        ).sort((a, b) => b.fit - a.fit)[0]?.solution ?? null)
+      : null;
+  });
   const [query, setQuery] = useState("");
   const [modelFilter, setModelFilter] = useState<ModelFilter>("all");
   const [workspace, setWorkspace] = useState<WorkspaceTab>("candidates");
-  const [opportunityId, setOpportunityId] = useState<string | null>(null);
   const [stage, setStage] = useState(3);
   const [adoption, setAdoption] = useState(35);
   const [reduction, setReduction] = useState(18);
@@ -175,37 +189,6 @@ export default function Solutions() {
   const [note, setNote] = useState("");
   const [notes, setNotes] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
-  const [createdOpps] = useState<Opportunity[]>(() =>
-    typeof window === "undefined" ? [] : readCreatedOpportunities(),
-  );
-  const [projectionInputs] = useState<DemoProjectionInputs>(() =>
-    typeof window === "undefined"
-      ? defaultProjectionInputs
-      : readProjectionInputs(),
-  );
-
-  const opportunities = useMemo(() => {
-    const seedNames = new Set(
-      seedOpportunities.map((item) => item.name.toLowerCase()),
-    );
-    const extras = createdOpps.filter(
-      (item) => !seedNames.has(item.name.toLowerCase()),
-    );
-    return [...extras, ...seedOpportunities].sort((a, b) => b.value - a.value);
-  }, [createdOpps]);
-
-  const portfolioTotals = useMemo(() => {
-    if (createdOpps.length === 0) return seedTotals;
-    return {
-      identifiedValue: opportunities.reduce((sum, item) => sum + item.value, 0),
-      annualExposure: opportunities.reduce((sum, item) => sum + item.annual, 0),
-      inDecision: opportunities.filter((item) => item.stage !== "Monitoring")
-        .length,
-      nextDeadline: seedTotals.nextDeadline,
-      nextDeadlineLabel: seedTotals.nextDeadlineLabel,
-    };
-  }, [createdOpps.length, opportunities]);
-
   const opportunity =
     opportunities.find((item) => item.id === opportunityId) ?? null;
   const annualBase = opportunity?.annual ?? 3440000;
@@ -302,6 +285,7 @@ export default function Solutions() {
 
   function openOpportunity(id: string) {
     setOpportunityId(id);
+    history.replaceState(null, "", "/solutions?opp=" + id);
     const selectedOpportunity = opportunities.find((item) => item.id === id);
     if (selectedOpportunity) {
       const [first] = rankSolutionsForGaps(
@@ -324,6 +308,7 @@ export default function Solutions() {
   return (
     <AppShell
       active="solutions"
+      organizationName={projectionInputs.planName}
       contextLeft={
         <>
           <span>Decision pipeline</span>
@@ -336,8 +321,7 @@ export default function Solutions() {
       contextRight={
         <>
           <i className="warn" />
-          Assessment evidence current through Oct 18
-          <button type="button">Methodology</button>
+          Synthetic scenario · illustrative rankings
         </>
       }
     >
@@ -359,7 +343,13 @@ export default function Solutions() {
           <div className="beta-title-actions">
             {opportunity ? (
               <>
-                <button type="button" onClick={() => setOpportunityId(null)}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpportunityId(null);
+                    history.replaceState(null, "", "/solutions");
+                  }}
+                >
                   Back to portfolio
                 </button>
                 <button
@@ -374,7 +364,9 @@ export default function Solutions() {
               </>
             ) : (
               <>
-                <button type="button">Portfolio brief</button>
+                <button type="button" onClick={() => window.print()}>
+                  Print brief
+                </button>
                 <Link className="button-link" href="/reports">
                   Review spend drivers
                 </Link>
@@ -386,9 +378,9 @@ export default function Solutions() {
         {opportunity ? (
           <div className="decision-summary">
             <div>
-              <span>Opportunity value</span>
+              <span>Monthly exposure</span>
               <strong>{money(opportunity.value)}</strong>
-              <small>Identified variance</small>
+              <small>Positive variance only</small>
             </div>
             <div>
               <span>Annualized exposure</span>
@@ -456,7 +448,7 @@ export default function Solutions() {
           <section className="portfolio-pipeline">
             <div className="portfolio-overview">
               <article>
-                <span>Identified value</span>
+                <span>Monthly exposure</span>
                 <strong>{money(portfolioTotals.identifiedValue)}</strong>
                 <small>
                   Across {opportunities.length} active opportunit
@@ -484,9 +476,9 @@ export default function Solutions() {
               <header>
                 <div>
                   <span>ACTIVE OPPORTUNITIES</span>
-                  <h2>Ranked by identified value</h2>
+                  <h2>Ranked by monthly exposure</h2>
                 </div>
-                <button type="button">Value at risk ↓</button>
+                <span>Highest first</span>
               </header>
               {opportunities.map((item, index) => (
                 <button
@@ -574,14 +566,6 @@ export default function Solutions() {
                         {filter.label}
                       </button>
                     ))}
-                    <select
-                      aria-label="Filter by diligence stage"
-                      defaultValue="all"
-                    >
-                      <option value="all">All stages</option>
-                      <option value="shortlisted">Shortlisted</option>
-                      <option value="diligence">In diligence</option>
-                    </select>
                   </div>
                   {ranked.length ? (
                     <div className="candidate-grid">
@@ -752,7 +736,9 @@ export default function Solutions() {
                     <span>SCENARIO ECONOMICS</span>
                     <h2>Year-one intervention case</h2>
                   </div>
-                  <span>Editable assumptions · Base case</span>
+                  <span>
+                    Illustrative gross savings × 0.68 / 1.00 / 1.31, less costs
+                  </span>
                 </header>
                 <div className="scenario-body">
                   <div className="assumptions">
@@ -821,9 +807,11 @@ export default function Solutions() {
                         {money(Math.round(net))}
                       </strong>
                       <small>
-                        {net > 0
-                          ? `${(net / totalCost).toFixed(1)}× return on investment`
-                          : "Negative year-one value"}
+                        {totalCost === 0
+                          ? "No modeled cost"
+                          : net > 0
+                            ? `${(net / totalCost).toFixed(1)}× return on investment`
+                            : "Negative year-one value"}
                       </small>
                     </div>
                     <div>

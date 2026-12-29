@@ -1,27 +1,37 @@
 # RxNext
 
-A production-ready Next.js foundation connected to GitHub and Vercel.
+Synthetic pharmacy benefit intelligence demo. Use fictional plan names only.
+Home, Reports and Opportunities share one model. Edit assumptions in Reports.
+The browser stores assumptions locally. There is no authenticated backend.
 
-## Local development
+## Reconcile a scenario
 
-```bash
-npm install
-npm run dev
-```
+In Reports, select a cost driver to see its events. Choose All events and clear
+the search to compare the ledger with the projected monthly spend. Download CSV
+exports every matching event, including rows beyond the visible page.
+Print / PDF prints the current view, including the visible ledger page.
 
-Open [http://localhost:3000](http://localhost:3000).
+The model rounds annual spend divided by 12 to cents, applies trend, and
+allocates 91.8% of monthly variance using pressure weights and specialty share.
+The remainder is an explicit balance. The generator models cost allocations,
+not actual drug unit prices or utilization. Original payments cancel against
+reversals, rejected events contribute zero, and settlement lines represent
+modeled cost exposure. IDs are stable within this fictional scenario.
 
-## Quality checks
+Opportunity exposure uses only positive monthly variance multiplied by 12
+for the annual case. Existing browser-created opportunities from older versions
+remain in storage and are excluded from scenario totals. Rankings, confidence,
+deadlines and secondary clinical metrics are illustrative. Savings ranges
+are sensitivities, not validated outcomes. Actions are a prototype.
 
-```bash
-npm run lint
-npm run build
-```
+## Verification
 
-## Stack
+Use Node 24 and npm ci, then npm test, npm run lint and npm run build.
+Run python3 -m unittest discover pbm-foundry/tests and
+python3 pbm-foundry/scripts/validate_starter.py for the standalone starter.
+With Playwright and Chromium available, run node scripts/review-smoke.mjs
+against a running app using BASE_URL. See .github/workflows/verify.yml.
 
-- Next.js App Router
-- React
-- TypeScript
-- Tailwind CSS
-- Vercel
+Leave CLAIMS_DATA and NEXT_PUBLIC_CLAIMS_DATA unset or set to demo at build.
+Other modes are blocked. Never supply real claims. Foundry is separate.
+HANDOFF.md documents a historical iteration.

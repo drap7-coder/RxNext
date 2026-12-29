@@ -25,7 +25,7 @@ export const opportunities: Opportunity[] = [
     due: "Nov 14",
   },
   {
-    id: "site",
+    id: "specialty",
     code: "OPP-2088",
     name: "Specialty site-of-care optimization",
     driver: "Hospital outpatient migration",
@@ -62,10 +62,13 @@ export const opportunities: Opportunity[] = [
   },
 ];
 
-export const portfolioTotals = {
-  identifiedValue: opportunities.reduce((sum, item) => sum + item.value, 0),
-  annualExposure: opportunities.reduce((sum, item) => sum + item.annual, 0),
-  inDecision: opportunities.filter((item) => item.stage !== "Monitoring").length,
-  nextDeadline: "Oct 31",
-  nextDeadlineLabel: "Rebate settlement controls",
-};
+export function summarize(opportunities: Opportunity[]) {
+  return {
+    identifiedValue: opportunities.reduce((sum, item) => sum + item.value, 0),
+    annualExposure: opportunities.reduce((sum, item) => sum + item.annual, 0),
+    inDecision: opportunities.filter((item) => item.stage !== "Monitoring")
+      .length,
+    nextDeadline: "Oct 31",
+    nextDeadlineLabel: "Rebate settlement controls",
+  };
+}

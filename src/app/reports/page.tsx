@@ -1,5 +1,7 @@
 "use client";
 
+import { Ledger } from "@/components/Ledger";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -24,6 +26,7 @@ const railIcons = ["◫", "⌁", "⌇", "◇", "≡", "↙"];
 const projectionStorageKey = "rxnext-demo-projection";
 
 export default function Home() {
+  const router = useRouter();
   const [projection, setProjection] = useState(defaultProjectionInputs);
   const [draft, setDraft] = useState(defaultProjectionInputs);
   const [setupOpen, setSetupOpen] = useState(false);
@@ -49,7 +52,6 @@ export default function Home() {
       try {
         const saved = localStorage.getItem(projectionStorageKey);
         if (!saved) {
-          setSetupOpen(true);
           return;
         }
         const next = sanitizeProjectionInputs(
@@ -81,32 +83,13 @@ export default function Home() {
     setSetupOpen(true);
   }
 
-  function createOpportunity() {
-    const item = {
-      id: `OPP-${Date.now().toString().slice(-5)}`,
-      code: `OPP-${Date.now().toString().slice(-5)}`,
-      name: active.name,
-      driver: active.detail,
-      value: active.dollars,
-      annual: Math.round(active.dollars * 12),
-      stage: "Identified",
-      owner: active.owner,
-      confidence: active.confidence,
-      due: "TBD",
-      created: new Date().toISOString(),
-    };
-    try {
-      const raw = localStorage.getItem("rxnext-opportunities");
-      const current = raw ? (JSON.parse(raw) as { name: string }[]) : [];
-      localStorage.setItem(
-        "rxnext-opportunities",
-        JSON.stringify([item, ...current.filter((x) => x.name !== item.name)]),
-      );
-      setNotice(`${item.id} created and added to the decision pipeline.`);
-    } catch {
-      setNotice("Could not save opportunity locally. Try again.");
-    }
-  }
+  const [unit, setUnit] = useState("Net paid");
+  const monthly =
+    claims.ledger.reduce((sum, row) => sum + Math.round(row.paid * 100), 0) /
+    100;
+  const amount = unit === "PMPM" ? monthly / projection.lives : monthly;
+  const y = 115 - projection.trendPercent * 1.8;
+  const path = "M48 115 L735 " + y;
 
   return (
     <AppShell
@@ -136,9 +119,6 @@ export default function Home() {
         <aside className="report-rail">
           <div className="rail-heading">
             <span>Report center</span>
-            <button type="button" aria-label="New report">
-              ＋
-            </button>
           </div>
           <nav aria-label="Report views">
             {reportViews.map((item, i) => (
@@ -154,21 +134,6 @@ export default function Home() {
               </button>
             ))}
           </nav>
-          <div className="rail-section">
-            <span>Saved views</span>
-            <button type="button">
-              <i>☆</i>
-              <span>Finance monthly close</span>
-            </button>
-            <button type="button">
-              <i>☆</i>
-              <span>Clinical exceptions</span>
-            </button>
-            <button type="button">
-              <i>☆</i>
-              <span>Board quarterly pack</span>
-            </button>
-          </div>
           <div className="rail-footer">
             <span>Data foundation</span>
             <p>
@@ -181,12 +146,22 @@ export default function Home() {
             </p>
             <p>
               <i className="future" />
-              PBM connector <b>READY</b>
+              PBM connector <b>OFF</b>
             </p>
           </div>
         </aside>
 
         <section className="report-canvas">
+          <select
+            className="mobile-views"
+            aria-label="Report view"
+            value={reportView}
+            onChange={(e) => setReportView(e.target.value as ReportView)}
+          >
+            {reportViews.map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
           <header className="report-header">
             <div>
               <span>Pharmacy performance · Executive report</span>
@@ -194,10 +169,12 @@ export default function Home() {
               <p>{viewModel.description}</p>
             </div>
             <div className="report-actions">
-              <button type="button">{claims.scope.periodLabel} ⌄</button>
-              <button type="button">Share</button>
-              <button type="button" className="dark">
-                Export report
+              <button
+                type="button"
+                className="dark"
+                onClick={() => window.print()}
+              >
+                Print / PDF
               </button>
             </div>
           </header>
@@ -275,25 +252,30 @@ export default function Home() {
             <section className="report-panel trend-panel">
               <header>
                 <div>
-                  <span>{viewModel.trendEyebrow}</span>
-                  <h2>{viewModel.trendTitle}</h2>
+                  <span>Plan-wide scenario · monthly</span>
+                  <h2>Baseline to projection</h2>
                 </div>
                 <div className="report-segments">
-                  <button type="button" className="active">
-                    Net paid
-                  </button>
-                  <button type="button">PMPM</button>
-                  <button type="button">Claims</button>
+                  {["Net paid", "PMPM"].map((label) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className={unit === label ? "active" : ""}
+                      onClick={() => setUnit(label)}
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
               </header>
               <div className="chart-meta">
                 <div>
-                  <span>{viewModel.trendMetricLabel}</span>
-                  <strong>{viewModel.trendMetricValue}</strong>
+                  <span>Projected {unit}</span>
+                  <strong>{money(amount, 2)}</strong>
                 </div>
                 <div>
-                  <span>{viewModel.comparisonLabel}</span>
-                  <b>{viewModel.comparisonValue}</b>
+                  <span>Change</span>
+                  <b>{signedPercent(projection.trendPercent)}</b>
                 </div>
                 <i>
                   <b />
@@ -305,7 +287,7 @@ export default function Home() {
                 className="report-chart"
                 viewBox="0 0 760 210"
                 role="img"
-                aria-label="Monthly net paid trend rising above baseline in September"
+                aria-label="Modeled monthly change from baseline"
               >
                 <defs>
                   <linearGradient id="costFill" x1="0" y1="0" x2="0" y2="1">
@@ -317,44 +299,20 @@ export default function Home() {
                   <path d="M48 20H735M48 70H735M48 120H735M48 170H735" />
                   <path d="M48 20V180M162 20V180M276 20V180M390 20V180M504 20V180M618 20V180M735 20V180" />
                 </g>
-                <path
-                  className="baseline-line"
-                  d="M48 139 C120 135 135 126 162 129 S242 116 276 120 S348 105 390 111 S467 100 504 103 S579 91 618 96 S700 86 735 91"
-                />
-                <path
-                  className="cost-area"
-                  d="M48 146 C101 141 120 128 162 134 S234 110 276 119 S345 99 390 108 S463 83 504 96 S570 67 618 75 S690 30 735 39 L735 180 L48 180Z"
-                />
-                <path
-                  className="cost-line"
-                  d="M48 146 C101 141 120 128 162 134 S234 110 276 119 S345 99 390 108 S463 83 504 96 S570 67 618 75 S690 30 735 39"
-                />
+                <path className="baseline-line" d="M48 115H735" />
+                <path className="cost-area" d={path + " L735 180 L48 180Z"} />
+                <path className="cost-line" d={path} />
                 <g className="chart-labels">
                   <text x="48" y="202">
-                    APR
+                    BASELINE
                   </text>
-                  <text x="162" y="202">
-                    MAY
-                  </text>
-                  <text x="276" y="202">
-                    JUN
-                  </text>
-                  <text x="390" y="202">
-                    JUL
-                  </text>
-                  <text x="504" y="202">
-                    AUG
-                  </text>
-                  <text x="618" y="202">
-                    SEP
-                  </text>
-                  <text x="711" y="202">
-                    OCT
+                  <text x="630" y="202">
+                    PROJECTION
                   </text>
                 </g>
-                <circle cx="735" cy="39" r="5" />
-                <text className="chart-callout" x="670" y="25">
-                  {viewModel.trendMetricValue}
+                <circle cx="735" cy={y} r="5" />
+                <text className="chart-callout" x="633" y={y - 10}>
+                  {signedPercent(projection.trendPercent)}
                 </text>
               </svg>
             </section>
@@ -402,7 +360,7 @@ export default function Home() {
                   <span>Variance decomposition</span>
                   <h2>{viewModel.decompositionTitle}</h2>
                 </div>
-                <button type="button">Absolute dollars ↓</button>
+                <span>Monthly change</span>
               </header>
               <div className="driver-head">
                 <span>Driver</span>
@@ -487,78 +445,20 @@ export default function Home() {
                 </div>
                 <div>
                   <dt>Lineage</dt>
-                  <dd>3 linked sources</dd>
+                  <dd>{active.lineage.length} synthetic events</dd>
                 </div>
               </dl>
               <button
                 type="button"
                 className="primary-action"
-                onClick={createOpportunity}
+                onClick={() => router.push("/solutions?opp=" + active.id)}
               >
-                Create opportunity
+                Review opportunity →
               </button>
             </aside>
           </div>
 
-          <section className="report-panel report-lineage">
-            <header>
-              <div>
-                <span>Object lineage</span>
-                <h2>Illustrative evidence for {active.name.toLowerCase()}</h2>
-              </div>
-              <div className="lineage-tabs">
-                <button type="button" className="active">
-                  Claims
-                </button>
-                <button type="button">Definition</button>
-                <button type="button">Audit log</button>
-              </div>
-            </header>
-            <div className="lineage-meta">
-              <span>
-                <b>Sample claim</b> Illustrative PBM adjudication
-              </span>
-              <i>→</i>
-              <span>
-                <b>Drug + class</b> NDC normalization
-              </span>
-              <i>→</i>
-              <span>
-                <b>Contract ledger</b> Rebate allocation
-              </span>
-              <i>→</i>
-              <span>
-                <b>Net PMPM</b> {claims.scope.populationLives.toLocaleString()}{" "}
-                lives
-              </span>
-            </div>
-            <div className="beta-table">
-              <div className="trow thead">
-                <span>Object ID</span>
-                <span>Member</span>
-                <span>Drug / event</span>
-                <span>Service date</span>
-                <span>Net paid</span>
-                <span>Variance</span>
-              </div>
-              {active.lineage.map((c) => (
-                <button className="trow" type="button" key={c.id}>
-                  <b>{c.id}</b>
-                  <span>{c.member}</span>
-                  <span>{c.drug}</span>
-                  <span>{c.date}</span>
-                  <span>{money(c.paid)}</span>
-                  <strong
-                    className={toneClass(
-                      metricTone(c.delta, { higherIsWorse: true }),
-                    )}
-                  >
-                    {signedMoney(c.delta)}
-                  </strong>
-                </button>
-              ))}
-            </div>
-          </section>
+          <Ledger key={active.id} rows={claims.ledger} driver={active.id} />
         </section>
       </div>
 

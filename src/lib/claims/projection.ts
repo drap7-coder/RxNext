@@ -1,3 +1,4 @@
+import { generateLedger, reconcile } from "./ledger";
 import { demoClaimsSnapshot } from "@/lib/claims/demo";
 import type { PbmClaimsSnapshot } from "@/lib/claims/types";
 
@@ -19,13 +20,14 @@ export const defaultProjectionInputs: DemoProjectionInputs = {
   pressurePoint: "glp1",
 };
 
-const pressureWeights: Record<DemoProjectionInputs["pressurePoint"], number[]> = {
-  balanced: [0.36, 0.27, 0.2, 0.17],
-  glp1: [0.45, 0.24, 0.18, 0.13],
-  specialty: [0.28, 0.43, 0.16, 0.13],
-  biosimilar: [0.3, 0.22, 0.14, 0.34],
-  rebates: [0.3, 0.2, 0.36, 0.14],
-};
+const pressureWeights: Record<DemoProjectionInputs["pressurePoint"], number[]> =
+  {
+    balanced: [0.36, 0.27, 0.2, 0.17],
+    glp1: [0.45, 0.24, 0.18, 0.13],
+    specialty: [0.28, 0.43, 0.16, 0.13],
+    biosimilar: [0.3, 0.22, 0.14, 0.34],
+    rebates: [0.3, 0.2, 0.36, 0.14],
+  };
 
 function usd(value: number, digits = 0): string {
   return new Intl.NumberFormat("en-US", {
@@ -36,14 +38,33 @@ function usd(value: number, digits = 0): string {
   }).format(value);
 }
 
-export function sanitizeProjectionInputs(input: DemoProjectionInputs): DemoProjectionInputs {
+export function sanitizeProjectionInputs(
+  input: DemoProjectionInputs,
+): DemoProjectionInputs {
   return {
     planName: input.planName.trim() || defaultProjectionInputs.planName,
-    lives: Math.max(100, Math.round(Number(input.lives) || defaultProjectionInputs.lives)),
-    annualSpend: Math.max(100_000, Number(input.annualSpend) || defaultProjectionInputs.annualSpend),
+    lives: Math.min(
+      100000000,
+      Math.max(
+        100,
+        Math.round(Number(input.lives) || defaultProjectionInputs.lives),
+      ),
+    ),
+    annualSpend: Math.min(
+      1e12,
+      Math.max(
+        100_000,
+        Number(input.annualSpend) || defaultProjectionInputs.annualSpend,
+      ),
+    ),
     trendPercent: Math.min(50, Math.max(-20, Number(input.trendPercent) || 0)),
-    specialtySharePercent: Math.min(100, Math.max(0, Number(input.specialtySharePercent) || 0)),
-    pressurePoint: pressureWeights[input.pressurePoint] ? input.pressurePoint : "balanced",
+    specialtySharePercent: Math.min(
+      100,
+      Math.max(0, Number(input.specialtySharePercent) || 0),
+    ),
+    pressurePoint: Object.hasOwn(pressureWeights, input.pressurePoint)
+      ? input.pressurePoint
+      : "balanced",
   };
 }
 
@@ -51,44 +72,69 @@ export function sanitizeProjectionInputs(input: DemoProjectionInputs): DemoProje
  * Produce the normalized snapshot consumed by Reports. A future PBM connector can
  * replace this adapter without changing the reporting or opportunity workflow.
  */
-export function buildProjectionSnapshot(raw: DemoProjectionInputs): PbmClaimsSnapshot {
+export function buildProjectionSnapshot(raw: DemoProjectionInputs) {
   const input = sanitizeProjectionInputs(raw);
-  const baselineMonthly = input.annualSpend / 12;
-  const projectedMonthly = baselineMonthly * (1 + input.trendPercent / 100);
+  const baselineMonthly = Math.round((input.annualSpend * 100) / 12) / 100;
+  const projectedMonthly =
+    Math.round(baselineMonthly * (100 + input.trendPercent)) / 100;
   const monthlyDelta = projectedMonthly - baselineMonthly;
   const projectedPmpm = projectedMonthly / input.lives;
   const baselinePmpm = baselineMonthly / input.lives;
   const pmpmDelta = projectedPmpm - baselinePmpm;
-  const explainedDelta = Math.abs(monthlyDelta) * 0.918;
+
   const specialtyFactor = Math.max(0.5, input.specialtySharePercent / 52);
-  const rawWeights = pressureWeights[input.pressurePoint].map((weight, index) =>
-    index === 1 || index === 3 ? weight * specialtyFactor : weight,
+  const rawWeights = pressureWeights[input.pressurePoint].map(
+    (weight, index) =>
+      index === 1 || index === 3 ? weight * specialtyFactor : weight,
   );
   const weightTotal = rawWeights.reduce((sum, weight) => sum + weight, 0);
   const weights = rawWeights.map((weight) => weight / weightTotal);
 
-  const drivers = demoClaimsSnapshot.drivers.map((driver, index) => {
-    const dollars = Math.round(explainedDelta * weights[index]);
+  const ledger = generateLedger(
+    demoClaimsSnapshot.drivers,
+    Math.round(baselineMonthly * 100),
+    Math.round(monthlyDelta * 100),
+    weights,
+    input.lives,
+  );
+  const total = reconcile(ledger);
+  if (total.paid !== projectedMonthly || total.baseline !== baselineMonthly)
+    throw Error("Ledger mismatch");
+  const drivers = demoClaimsSnapshot.drivers.map((driver) => {
+    const lineage = ledger.filter((row) => row.driver === driver.id);
+    const dollars = reconcile(lineage).delta;
+    const claims =
+      lineage.filter((row) => row.kind === "paid").length -
+      lineage.filter((row) => row.kind === "reversal").length;
     return {
       ...driver,
       dollars,
       pmpm: dollars / input.lives,
-      claims: Math.max(0, Math.round(driver.claims * (input.lives / defaultProjectionInputs.lives))),
-      lineage: driver.lineage.map((claim) => ({
-        ...claim,
-        id: claim.id.replace(/^CLM|^REB/, "SAMPLE"),
-        member: claim.member === "—" ? "—" : claim.member.replace("MBR", "DEMO"),
-      })),
+      claims,
+      lineage,
+      evidence:
+        lineage.length +
+        " simulated events · " +
+        usd(dollars, 2) +
+        " monthly change from the modeled baseline.",
+    };
+  });
+  const explainedDelta = reconcile(
+    ledger.filter((row) => row.driver !== "other"),
+  ).delta;
+  const opportunities = demoClaimsSnapshot.opportunities.map((item) => {
+    const driver = drivers.find((d) => d.id === item.id)!;
+    const value = Math.max(0, driver.dollars);
+    return {
+      ...item,
+      value,
+      annual: Math.round(value * 1200) / 100,
+      stage: value ? item.stage : "Monitoring",
     };
   });
 
-  const opportunities = demoClaimsSnapshot.opportunities.map((opportunity, index) => ({
-    ...opportunity,
-    value: drivers[index]?.dollars ?? opportunity.value,
-    annual: Math.round((drivers[index]?.dollars ?? opportunity.value) * 12),
-  }));
-
   return {
+    ledger,
     scope: {
       periodLabel: "Illustrative year 1",
       populationLives: input.lives,
@@ -130,12 +176,12 @@ export function buildProjectionSnapshot(raw: DemoProjectionInputs): PbmClaimsSna
         valueLabel: "91.8%",
         delta: explainedDelta,
         deltaLabel: "allocated to illustrative drivers",
-        higherIsWorse: false,
+        higherIsWorse: true,
         chipLabel: "Projection",
         chipTone: "neutral",
       },
     ],
     drivers,
     opportunities,
-  };
+  } satisfies PbmClaimsSnapshot & { ledger: typeof ledger };
 }
