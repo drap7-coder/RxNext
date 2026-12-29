@@ -1,0 +1,56 @@
+.review-chart {
+  display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);
+  gap:4%;align-items:center;margin:18px 0;padding:26px 3%;
+  color:#112748;background:white;border:1px solid #dbe6f4;border-radius:20px;
+  font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+.review-chart.night {
+  color:white;border:none;
+  background:radial-gradient(ellipse at 0 120%,#116773,transparent 57%),linear-gradient(115deg,#122e56,#0c1c39)
+}
+.review-chart>div {min-width:0}
+.review-chart div h2 {font-size:clamp(24px,2.4vw,36px);font-weight:750;color:inherit;line-height:1.1;letter-spacing:-.045em;margin:10px 0;text-wrap:balance}
+.review-chart div small {color:#46628c;font:650 11px/1.6 var(--font-geist-mono),monospace;text-transform:uppercase;letter-spacing:.05em}
+.review-chart div p {font-size:14px;color:#435b7c;margin:8px 0 14px}
+.review-chart.night small {color:#8cf2df}
+.review-chart.night p {color:#d9e8ff}
+.review-chart div button {display:block;min-width:0;border:1px solid transparent;background:transparent;color:inherit;margin:0;padding:8px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;line-height:1.4;white-space:normal}
+.review-chart div button:is(:hover,[aria-pressed=true]) {background:#edf4ff;border-color:#86acf7;color:#1248bd}
+.review-chart.night button:is(:hover,[aria-pressed=true]) {background:#ffffff16;border-color:#ffffff59;color:white}
+.review-chart .driver-months {display:flex;gap:2px;margin-top:8px}
+.review-chart .driver-months button {flex:1;padding:4px 0 8px;font-size:12px}
+.driver-months span {display:block;position:relative;height:108px;background:linear-gradient(transparent 49%,#a6bddb 49% 50%,transparent 50%)}
+.driver-months span i {position:absolute;left:16%;width:68%;border-radius:4px;min-height:1px}
+.review-chart a {color:#174ec6;font-weight:700}
+.review-chart .review-sort {display:flex;gap:8px;margin:0 0 10px}
+.review-chart .review-sort button {padding:7px 12px;border:1px solid #ffffff55;border-radius:30px;font-size:12px}
+.review-chart button.review-next,.review-chart .review-sort button[aria-pressed=true] {background:#75efdb;color:#0e2549;padding:9px 14px}
+.review-chart button.review-next:hover {color:#0e2549;background:white}
+.review-chart button.comparison {width:100%;display:grid;grid-template-columns:1.4fr 1fr auto;gap:12px;align-items:center;text-align:left;margin-top:3px}
+.review-chart .comparison span,.review-chart .review-track span {display:block;background:#ffffff22;height:9px;border-radius:5px}
+.review-chart .comparison i,.review-chart .review-track i {display:block;background:#85b8ff;height:100%;border-radius:5px}
+.review-chart .comparison[aria-pressed=true] i {background:#71ebce}
+.review-chart .comparison b {text-align:right;min-width:28px}
+.review-chart.roadmap {grid-template-columns:1.15fr 1fr}
+.review-steps {display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.review-chart .review-steps button {border-color:#ffffff33;padding:10px 2px;font-size:12px}
+.review-steps b {display:grid;place-items:center;border-radius:50%;width:26px;height:26px;margin:0 auto 6px;color:white;background:#ffffff21}
+.review-steps [aria-pressed=true] b {color:#10294e;background:#79eedc}
+.review-track {margin:12px 0;font-size:13px}
+.review-track strong {float:right}
+.review-track span {margin-top:4px}
+.review-chart.sensitivity {background:#f3f7fd}
+.review-chart.sensitivity input {display:block;width:100%;accent-color:#1755cd;padding:0;margin:10px 0;cursor:pointer}
+.review-chart.sensitivity label {display:block;font-size:12px;color:#264368}
+@media(max-width:1000px){
+  .review-chart,.review-chart.roadmap {grid-template-columns:1fr;gap:22px;padding:20px}
+}
+@media(max-width:600px){
+  .review-chart {padding:16px}
+  .review-chart .driver-months button {font-size:10px;letter-spacing:-.03em}
+  .review-chart .driver-months {gap:0}
+  .review-chart .comparison {font-size:12px}
+  .review-chart .review-steps button {font-size:11px}
+  .review-chart .review-sort button {font-size:11px;padding:7px 9px}
+}
+@media print {.review-chart {display:none}}

@@ -16,6 +16,8 @@ import {
   type Case,
 } from "@/lib/studio";
 import "./studio.css";
+import {DriverMonths,Roadmap,Sensitivity} from "@/components/ReviewCharts";
+import type {Group} from "@/lib/employer";
 import { DriverGraphic, Flow } from "@/components/DriverGraphic";
 import { direction, roundedChange } from "@/lib/format";
 import { signedPercent } from "@/lib/metric-tone";
@@ -267,7 +269,7 @@ export default function Studio() {
       annual
         ? money(net) + " modeled net value"
         : "Monitor the favorable trend",
-      businessCase,
+      businessCase + " At " + current.progress + "% attainment, simulated net is " + money(simulated) + ".",
       "Show how adoption, pricing and program costs affect the decision. This is an estimate, not a guarantee.",
     ],
     [
@@ -528,6 +530,7 @@ export default function Studio() {
                   choose={(id) => go("Overview", id)}
                 />
               </div>
+              {historyMode && <DriverMonths key={d.id} driver={d.id as Group} name={d.name}/>}
               {kpis}
               {historyMode && (
                 <>
@@ -608,11 +611,7 @@ export default function Studio() {
                 <button aria-pressed={view === "Actions"} onClick={() => go("Actions")}>Plan &amp; ownership</button>
                 <button aria-pressed={view === "Outcomes"} onClick={() => go("Outcomes")}>Outcomes</button>
               </div>
-              <div className="plan-track">
-                {steps.map((step, index) => <div key={step} aria-current={current.stage === index ? "step" : undefined}>
-                  <b>{index < current.stage ? "✓" : index + 1}</b>{step}
-                </div>)}
-              </div>
+              <Roadmap record={current} annual={annual} update={update} brief={()=>go("Brief")}/>
             </>
           )}
           {view === "Actions" && (
@@ -699,7 +698,7 @@ export default function Studio() {
                     <button onClick={() => go("Outcomes")}>
                       Simulate outcomes →
                     </button>
-                    <button onClick={() => go("Brief")}>Client brief →</button>
+
                   </div>
                 </article>
               </div>
@@ -774,6 +773,7 @@ export default function Studio() {
                 <div><small>Modeled year one</small><strong>{money(net)}</strong></div>
                 <div><small>At {current.progress}% attainment</small><strong>{money(simulated)}</strong></div>
               </div>
+              <Sensitivity annual={annual} record={current} update={update}/>
               <h3>Recommendation</h3>
               <p>{current.candidate !== "Pending diligence" && <b>{current.candidate} · </b>}{next}</p>
               <h3>Decision requested</h3>
@@ -786,6 +786,7 @@ export default function Studio() {
                   : "Based on synthetic projections."} Savings are hypothetical.</p>
               </div>
               <div className="s-links"><button onClick={() => go("Actions")}>← Edit plan</button>
+              <button onClick={()=>go("Overview")}>Return to overview →</button>
               <button className="s-primary" onClick={() => window.print()}>Print client brief</button></div>
             </article>
           )}

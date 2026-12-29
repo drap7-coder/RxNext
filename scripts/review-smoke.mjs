@@ -30,6 +30,12 @@ async function runViewport(browser, label, size) {
   }
   await page.goto(BASE, {waitUntil:"networkidle"});
   await checkView("Overview");
+  await page.locator(".driver-months button").first().click();
+  await page.locator(".month-story a").click();
+  await page.waitForURL(/month=2024-01.*#ledger/);
+  await page.locator("#ledger tbody tr").first().waitFor();
+  await page.getByRole("link",{name:"Overview",exact:true}).click();
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("Focus driver").selectOption("specialty");
   await page.getByText("Explore analytics →").click();
   await page.getByRole("heading",{name:"Other specialty"}).first().waitFor();
@@ -131,6 +137,14 @@ async function runViewport(browser, label, size) {
   await page.getByRole("heading", { name: "GLP-1 therapies review" }).waitFor();
   await checkView("Opportunities");
   log("Opened GLP-1 workspace");
+  await page.getByRole("button",{name:"All opportunities"}).click();
+  await page.locator(".review-sort button").last().click();
+  await page.locator(".comparison").filter({hasText:"GLP-1"}).click();
+  await page.locator(".shortlist .review-sort button").last().click();
+  await page.locator(".comparison").first().click();
+  if(await page.locator(".shortlist h2").innerText()!==await page.locator(".decision-summary b").first().innerText())throw Error("Candidate mismatch");
+  await page.locator(".shortlist .review-next").click();
+  await page.getByLabel("Evidence note").waitFor();
 
   await page.getByRole("button", { name: /Candidates/ }).click();
   await page.getByRole("heading", { name: "Gap-matched shortlist" }).waitFor();
@@ -185,6 +199,8 @@ async function runViewport(browser, label, size) {
   await page.getByLabel("Decision notes").waitFor();
   await page.waitForFunction(() => document.querySelector("textarea")?.value.includes("Review smoke note"));
   await checkView("Action plan");
+  await page.locator(".review-steps button").nth(2).click();
+  await page.locator(".roadmap h2").first().filter({hasText:"Pilot"}).waitFor();
   await page.getByLabel("Owner", {exact:true}).fill("Demo lead");
   await page.getByRole("button",{name:"Outcomes",exact:true}).click();
   await page.locator('input[type=range]').fill("60");
@@ -193,6 +209,12 @@ async function runViewport(browser, label, size) {
   const brief = await page.locator(".client-paper").innerText();
   for (const value of [candidate, "Review smoke note", "Demo lead", "60%", after])
     if (!brief.toLowerCase().includes(value.toLowerCase())) throw Error("Brief missing " + value);
+  await page.locator(".sensitivity .driver-months button").last().click();
+  if(!(await page.locator(".sensitivity h2").innerText()).includes(after))throw Error("Full attainment mismatch");
+  await page.getByLabel("Brief attainment").fill("65");
+  await page.reload({waitUntil:"networkidle"});
+  await page.locator(".sensitivity h2").filter({hasText:"65%"}).waitFor();
+  await page.locator(".paper-top small").filter({hasText:"Pilot"}).waitFor();
   await page.getByText("▷ Present").click();
   for (let i=0; i<5; i++) await page.getByText("Next →",{exact:true}).click();
   await page.getByText("Open client brief").click();

@@ -26,6 +26,7 @@ import {
   rankSolutionsForGaps,
 } from "@/lib/solution-matching";
 import "../product.css";
+import {Portfolio,Shortlist} from "@/components/ReviewCharts";
 
 const weights = [
   { key: "economic", label: "Economic impact", weight: 30 },
@@ -358,6 +359,10 @@ function Pipeline({
   }
 
   function openOpportunity(id: string) {
+    setQuery("");
+    setModelFilter("all");
+    setNote("");
+    window.scrollTo(0,0);
     const restored = restoreReview(projectionInputs, id);
     const stored = restored.saved;
     setAdoption(stored.adoption);
@@ -453,6 +458,12 @@ function Pipeline({
           </div>
         </header>
 
+        {opportunity && workspace==="candidates" && <Shortlist
+          options={ranked.map(({s,e,fit,reasons})=>({id:s.id,name:s.name,fit,score:e.score,hint:reasons[0]||e.facts[0]}))}
+          selected={active?.id}
+          choose={id=>chooseSolution(ranked.find(row=>row.s.id===id)?.s??null)}
+          review={()=>setWorkspace("diligence")}
+        />}
         {opportunity ? (
           <div className="decision-summary">
             <div>
@@ -544,6 +555,7 @@ function Pipeline({
 
         {!opportunity ? (
           <section className="portfolio-pipeline">
+            <Portfolio items={opportunities} open={openOpportunity}/>
             <div className="portfolio-overview">
               <article>
                 <span>Monthly exposure</span>
