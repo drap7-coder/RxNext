@@ -356,6 +356,7 @@ export default function Studio() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [slide]);
+  const [ring, setRing] = useState(false);
   const chart = <Flow values={values} />;
   const driverSelect = (
     <select
@@ -569,83 +570,101 @@ export default function Studio() {
                     ↗
                   </a>
                 </div>
-                <div className="variance">
-                  <svg
-                    viewBox="0 0 260 260"
-                    role="img"
-                    aria-label="Monthly change by driver. Arc lengths show absolute amounts. Negative values offset increases."
-                  >
-                    <circle
-                      cx="130"
-                      cy="130"
-                      r="123"
-                      fill="none"
-                      stroke="#a5ceff"
-                      opacity=".5"
-                      strokeWidth="5"
-                      strokeDasharray="1 5.44"
-                    />
-                    <circle
-                      cx="130"
-                      cy="130"
-                      r="84"
-                      fill="#071b36"
-                      stroke="#ffffff26"
-                    />
-                    {values.map((v, i) => {
-                      const size = (Math.abs(v) / magnitude) * 100;
-                      const start =
-                        (values
-                          .slice(0, i)
-                          .reduce((a, b) => a + Math.abs(b), 0) /
-                          magnitude) *
-                        100;
-                      const active = drivers[i]?.id === d.id;
-                      return (
+                <div className={ring ? "variance" : "flow-view"}>
+                  <div className="graphic-stage">
+                    {ring ? (
+                      <svg
+                        viewBox="0 0 260 260"
+                        role="img"
+                        aria-label="Monthly change by driver. Arc lengths show absolute amounts. Negative values offset increases."
+                      >
                         <circle
-                          key={i}
-                          transform="rotate(-90 130 130)"
                           cx="130"
                           cy="130"
-                          r="101"
-                          pathLength="100"
+                          r="123"
                           fill="none"
-                          stroke={colors[i]}
-                          strokeWidth={active ? 28 : 18}
-                          opacity={active ? 1 : 0.8}
-                          strokeDasharray={
-                            Math.max(size * 0.8, size - 0.9) + " 100"
-                          }
-                          strokeDashoffset={-start}
-                          style={{
-                            filter: active
-                              ? "drop-shadow(0 0 6px " + colors[i] + "66)"
-                              : undefined,
-                          }}
+                          stroke="#a5ceff"
+                          opacity=".5"
+                          strokeWidth="5"
+                          strokeDasharray="1 5.44"
                         />
-                      );
-                    })}
-                    <text
-                      x="130"
-                      y="120"
-                      textAnchor="middle"
-                      fill="#b7cee9"
-                      fontSize="11"
-                      letterSpacing="1.8"
-                    >
-                      NET / MONTH
-                    </text>
-                    <text
-                      x="130"
-                      y="151"
-                      textAnchor="middle"
-                      fill="white"
-                      fontSize="25"
-                      fontWeight="750"
-                    >
-                      {money(delta)}
-                    </text>
-                  </svg>
+                        <circle
+                          cx="130"
+                          cy="130"
+                          r="84"
+                          fill="#071b36"
+                          stroke="#ffffff26"
+                        />
+                        {values.map((v, i) => {
+                          const size = (Math.abs(v) / magnitude) * 100;
+                          const start =
+                            (values
+                              .slice(0, i)
+                              .reduce((a, b) => a + Math.abs(b), 0) /
+                              magnitude) *
+                            100;
+                          const active = drivers[i]?.id === d.id;
+                          return (
+                            <circle
+                              key={i}
+                              transform="rotate(-90 130 130)"
+                              cx="130"
+                              cy="130"
+                              r="101"
+                              pathLength="100"
+                              fill="none"
+                              stroke={colors[i]}
+                              strokeWidth={active ? 28 : 18}
+                              opacity={active ? 1 : 0.8}
+                              strokeDasharray={
+                                Math.max(size * 0.8, size - 0.9) + " 100"
+                              }
+                              strokeDashoffset={-start}
+                              style={{
+                                filter: active
+                                  ? "drop-shadow(0 0 6px " + colors[i] + "66)"
+                                  : undefined,
+                              }}
+                            />
+                          );
+                        })}
+                        <text
+                          x="130"
+                          y="120"
+                          textAnchor="middle"
+                          fill="#b7cee9"
+                          fontSize="11"
+                          letterSpacing="1.8"
+                        >
+                          NET / MONTH
+                        </text>
+                        <text
+                          x="130"
+                          y="151"
+                          textAnchor="middle"
+                          fill="white"
+                          fontSize="25"
+                          fontWeight="750"
+                        >
+                          {money(delta)}
+                        </text>
+                      </svg>
+                    ) : (
+                      chart
+                    )}
+                  </div>
+                  <div
+                    className="graphic-toggle"
+                    role="group"
+                    aria-label="Driver chart"
+                  >
+                    <button aria-pressed={!ring} onClick={() => setRing(false)}>
+                      Flow
+                    </button>
+                    <button aria-pressed={ring} onClick={() => setRing(true)}>
+                      Ring
+                    </button>
+                  </div>
                 </div>
                 <div>
                   {[
@@ -663,7 +682,11 @@ export default function Studio() {
                       <b>{money(values[i])}</b>
                     </button>
                   ))}
-                  <small>Arc size = absolute monthly change</small>
+                  <small>
+                    {ring ? "Arc size" : "Flow width"} = absolute monthly change
+                    <br />
+                    Net / month · {money(delta)}
+                  </small>
                 </div>
               </div>
               {kpis}
