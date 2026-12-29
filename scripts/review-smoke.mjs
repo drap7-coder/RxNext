@@ -15,10 +15,25 @@ async function shot(page, name) {
 
 async function runViewport(browser, label, size) {
   const page = await browser.newPage({ viewport: size });
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
   const log = (msg) => results.push(`[${label}] ${msg}`);
 
   await page.goto(`${BASE}/reports`, { waitUntil: "networkidle" });
   await page.getByRole("heading", { name: "Employer experience" }).waitFor();
+  await page.locator(".pulse-kpis button").last().click();
+  await page.getByText("Monthly comparison · Net fills").waitFor();
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+    throw Error("Reports overflow");
+  await page.screenshot({ path: OUT + "/" + label + "-pulse.png" });
+  await page.locator(".pulse-months button").first().click();
+  await page.waitForURL(/month=2023-01/);
+  await page.locator("#ledger tbody tr button").nth(1).click();
+  await page.getByText(/Download member history/).waitFor();
+  await page.locator(".pulse-focus button").click();
+  await page.waitForURL(/driver=glp1/);
+  log("Monthly claims and indexed history loaded");
   await page.getByLabel("Driver", { exact: true }).selectOption("glp1");
   await page.locator("#ledger tbody tr").first().waitFor();
   await page.getByLabel("Claim search").fill("Ozempic");
@@ -44,7 +59,12 @@ async function runViewport(browser, label, size) {
   await page.getByLabel("Evidence note").fill("Review smoke note");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByText("Evidence note added to the decision record.").waitFor();
-  log("Diligence note added");
+  await page.getByRole("button", { name: "Advance stage" }).click();
+  await page.reload({waitUntil:"networkidle"});
+  await page.getByText(/4 of 7 gates complete/).waitFor();
+  await page.getByRole("button", { name: /Diligence/ }).click();
+  await page.getByText("Review smoke note", {exact:true}).waitFor();
+  log("Diligence note and stage restored");
 
   await page.getByRole("button", { name: /Economics/ }).click();
   await page
@@ -66,10 +86,24 @@ async function runViewport(browser, label, size) {
   log(`Decision gates: ${gates}`);
 
   await shot(page, `${label}-workspace`);
+  await page.goto(BASE + "/intake", {waitUntil:"networkidle"});
+  const run = page.getByRole("button", {name:"Run validation"});
+  await run.click();
+  await page.getByText("Blocked", {exact:true}).waitFor();
+  await page.getByLabel("Built-in claims file").selectOption("clean");
+  await run.click();
+  await page.getByLabel("Simulated profile").selectOption("reviewer");
+  await page.getByRole("button",{name:"Approve batch"}).click();
+  await page.reload({waitUntil:"networkidle"});
+  await page.getByText("Approved",{exact:true}).waitFor();
+  await page.getByLabel("Intake employer").selectOption("acme");
+  await page.getByText("No batches checked yet.").waitFor();
+  if (errors.length) throw Error(errors.join(", "));
+  log("Intake validation, approval, reload and employer switch passed");
   await page.close();
 }
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, channel: process.env.CHROME_CHANNEL || undefined });
 try {
   await runViewport(browser, "desktop", { width: 1440, height: 900 });
   await runViewport(browser, "mobile", { width: 390, height: 844 });

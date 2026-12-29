@@ -170,6 +170,15 @@ export default function Solutions() {
   );
 }
 
+function restoreReview(plan: DemoProjectionInputs, id: string) {
+  const saved = readCase(plan, id, "");
+  const solution = solutions.find(s => s.name === saved.candidate);
+  const decision = saved.decision;
+  const stage = solution && decision && decision.solution === solution.name &&
+    [4, 5, 6].includes(decision.stage) ? decision.stage : 3;
+  return { saved, solution, stage, notes: saved.notes.split("\n").filter(Boolean) };
+}
+
 function Pipeline({
   projectionInputs,
   initial,
@@ -189,7 +198,10 @@ function Pipeline({
   const [opportunityId, setOpportunityId] = useState<string | null>(
     initial || null,
   );
+  const [review] = useState(() => restoreReview(projectionInputs, initial));
+  const { saved } = review;
   const [active, setActive] = useState<Solution | null>(() => {
+    if (review.solution) return review.solution;
     const item = opportunities.find((o) => o.id === initial);
     return item
       ? (rankSolutionsForGaps(
@@ -201,9 +213,8 @@ function Pipeline({
   const [query, setQuery] = useState("");
   const [modelFilter, setModelFilter] = useState<ModelFilter>("all");
   const [workspace, setWorkspace] = useState<WorkspaceTab>("candidates");
-  const [stage, setStage] = useState(3);
+  const [stage, setStage] = useState(review.stage);
   const router = useRouter();
-  const [saved] = useState(() => readCase(projectionInputs, initial, ""));
   const [adoption, setAdoption] = useState(saved.adoption);
   const [reduction, setReduction] = useState(saved.reduction);
   const [fee, setFee] = useState(Math.max(0, saved.cost - 20000));
@@ -211,8 +222,13 @@ function Pipeline({
     Math.min(20000, saved.cost),
   );
   const [note, setNote] = useState("");
-  const [notes, setNotes] = useState<string[]>([]);
+  const [notes, setNotes] = useState<string[]>(review.notes);
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!notice || notice.startsWith("Could not")) return;
+    const timer = window.setTimeout(() => setNotice(""), 3500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
   const opportunity =
     opportunities.find((item) => item.id === opportunityId) ?? null;
   const annualBase = opportunity?.annual ?? 3440000;
@@ -272,47 +288,54 @@ function Pipeline({
       }))
       .filter((x) => matcher(x.s))
       .sort((a, b) => b.fit - a.fit || b.e.score - a.e.score)[0];
-    setActive(first?.s ?? null);
+    chooseSolution(first?.s ?? null);
   }
 
-  function saveCase(review = false) {
-    if (!opportunity) return;
-    const prev = readCase(projectionInputs, opportunity.id, opportunity.owner);
-    localStorage.setItem(
-      caseKey(projectionInputs, opportunity.id),
-      JSON.stringify({
-        ...prev,
-        adoption,
-        reduction,
-        cost: totalCost,
-        candidate: active?.name || prev.candidate,
-        notes: [
-          ...new Set(
-            [...prev.notes.split("\n"), ...notes, note.trim()].filter(Boolean),
-          ),
-        ].join("\n"),
-        stage: review ? Math.max(1, prev.stage) : prev.stage,
-      }),
-    );
+  function chooseSolution(solution: Solution | null) {
+    if (solution?.id !== active?.id && opportunity) {
+      const stored = restoreReview(projectionInputs, opportunity.id);
+      setStage(stored.solution?.id === solution?.id ? stored.stage : 3);
+    }
+    setActive(solution);
+  }
+
+  function saveCase(advanceTo?: number) {
+    if (!opportunity) return false;
+    try {
+      const prev = readCase(projectionInputs, opportunity.id, opportunity.owner);
+      localStorage.setItem(
+        caseKey(projectionInputs, opportunity.id),
+        JSON.stringify({
+          ...prev,
+          adoption,
+          reduction,
+          cost: totalCost,
+          candidate: active?.name || prev.candidate,
+          notes: [
+            ...new Set(
+              [...prev.notes.split("\n"), ...notes, note.trim()].filter(Boolean),
+            ),
+          ].join("\n"),
+          stage: advanceTo ? Math.max(1, prev.stage) : prev.stage,
+          decision: advanceTo && active
+            ? { stage: advanceTo, solution: active.name, net, updated: new Date().toISOString() }
+            : prev.decision?.solution === active?.name ? prev.decision : undefined,
+        }),
+      );
+      return true;
+    } catch {
+      setNotice("Could not save this review. Check browser storage.");
+      return false;
+    }
   }
   function sendToPlan() {
-    saveCase();
+    if (!saveCase()) return;
     router.push("/?view=actions&driver=" + opportunity?.id);
   }
   function advance() {
     const next = Math.min(stage + 1, 6);
+    if (!active || !saveCase(next)) return;
     setStage(next);
-    saveCase(true);
-    localStorage.setItem(
-      "rxnext-decision",
-      JSON.stringify({
-        stage: next,
-        solution: active?.name,
-        opportunity: opportunity?.code,
-        net,
-        updated: new Date().toISOString(),
-      }),
-    );
     setNotice(
       `${active?.name} advanced to ${
         next === 4
@@ -326,14 +349,15 @@ function Pipeline({
   }
 
   function addNote() {
-    if (!note.trim()) return;
+    if (!note.trim() || !saveCase()) return;
     setNotes((current) => [note.trim(), ...current]);
     setNote("");
     setNotice("Evidence note added to the decision record.");
   }
 
   function openOpportunity(id: string) {
-    const stored = readCase(projectionInputs, id, "");
+    const restored = restoreReview(projectionInputs, id);
+    const stored = restored.saved;
     setAdoption(stored.adoption);
     setReduction(stored.reduction);
     setFee(Math.max(0, stored.cost - 20000));
@@ -352,11 +376,11 @@ function Pipeline({
           (evidence[b.solution.id] ?? defaults).score -
             (evidence[a.solution.id] ?? defaults).score,
       );
-      setActive(first?.solution ?? null);
+      setActive(restored.solution ?? first?.solution ?? null);
     }
     setWorkspace("candidates");
-    setStage(3);
-    setNotes([]);
+    setStage(restored.stage);
+    setNotes(restored.notes);
     setNotice("");
   }
 
@@ -649,7 +673,7 @@ function Pipeline({
                               ? "candidate-card active"
                               : "candidate-card"
                           }
-                          onClick={() => setActive(s)}
+                          onClick={() => chooseSolution(s)}
                           aria-pressed={active?.id === s.id}
                         >
                           <div className="card-top">
@@ -787,7 +811,7 @@ function Pipeline({
                       <button
                         type="button"
                         onClick={() => {
-                          saveCase();
+                          if (!saveCase()) return;
                           setNotice(
                             "Candidate saved to the client action plan.",
                           );
@@ -951,8 +975,8 @@ function Pipeline({
         ) : null}
 
         {notice ? (
-          <div className="beta-toast">
-            <b>Decision record updated</b>
+          <div className="beta-toast" role="status">
+            <b>{notice.startsWith("Could not") ? "Save failed" : "Decision record updated"}</b>
             <span>{notice}</span>
             <button
               type="button"

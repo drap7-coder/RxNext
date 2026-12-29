@@ -274,3 +274,52 @@
     scroll-margin-top: 135px;
   }
 }
+
+.pulse-kpis,.pulse-panels { display:grid; gap:16px; margin-bottom:16px }
+.pulse-kpis { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.pulse-panels { grid-template-columns:minmax(0,2.15fr) minmax(250px,1fr) }
+.pulse .pulse-kpis button { position:relative; text-align:left; background:white; border-radius:16px; padding:18px 20px; color:#132d54 }
+.pulse .pulse-kpis button:is(:hover,[aria-pressed=true]) { background:linear-gradient(120deg,#143369,#215cce); color:white; border-color:transparent }
+.pulse .pulse-kpis button:is(:hover,[aria-pressed=true]) :is(small,svg,span) { color:#dbf0ff }
+.pulse-kpis small { display:block; letter-spacing:.04em }
+.pulse-kpis strong { display:block; font-size:clamp(24px,2.6vw,38px); letter-spacing:-.05em; margin:5px 0 }
+.pulse-kpis span { font-size:12px; color:#436088 }
+.pulse-kpis svg { position:absolute; right:6%; bottom:16%; width:30%; color:#2475ec }
+.pulse .pulse-panels section { margin:0; overflow:visible; min-width:0 }
+.pulse-key { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin:16px 0 20px; font-size:13px }
+.pulse-key span::before { content:""; display:inline-block; width:9px; height:9px; margin-right:6px; border-radius:3px; background:#b0c5ee }
+.pulse-key span:last-child::before { background:#2563eb }
+.pulse-months { display:flex; height:190px; background:repeating-linear-gradient(to top,#dfebf6 0 1px,transparent 1px 25%); margin-bottom:38px }
+.pulse-months>div { flex:1; position:relative; display:flex; align-items:end; justify-content:center; gap:4%; border-radius:6px }
+.pulse-months>div[data-active=true] { background:#ecf3ff }
+.pulse .pulse-months button { border:0; padding:0; width:34%; background:#b0c5ee; border-radius:5px 5px 0 0 }
+.pulse .pulse-months button+button { background:linear-gradient(#4283ff,#1d52ce) }
+.pulse .pulse-months button:hover,.pulse .pulse-months button:focus-visible { background:#078775 }
+.pulse-months span { position:absolute; top:104%; color:#516788; font-size:12px }
+.pulse .pulse-plot p { margin:0; font-size:12px }
+.pulse .pulse-focus { background:radial-gradient(ellipse at 100% 0,#185168,transparent 70%),#0e2246; color:white; text-align:center; display:grid; justify-items:center; align-content:center; gap:12px }
+.pulse-focus small { color:#87e9df }
+.pulse-ring { border-radius:50%; padding:12px }
+.pulse-ring strong { display:grid; place-items:center; border-radius:50%; width:106px; aspect-ratio:1; background:#112d4c; font-size:34px; letter-spacing:-.06em }
+.pulse-focus h2,.pulse-focus p { margin:0 }
+.pulse-focus p { color:#dcecff; max-width:30ch }
+.pulse .pulse-focus button { background:#79eedc; color:#102542; border:none }
+.pulse .pulse-focus button:hover { background:white }
+@media(max-width:850px) {
+  .pulse-panels { grid-template-columns:1fr }
+  .pulse-kpis svg { display:none }
+  .pulse .pulse-kpis button { padding:12px }
+}
+@media(max-width:570px) {
+  .pulse-kpis { gap:5px }
+  .pulse .pulse-kpis button { padding:10px 6px; border-radius:10px }
+  .pulse-kpis strong { font-size:clamp(16px,4.5vw,23px) }
+  .pulse-kpis small { min-height:32px; font-size:9px; letter-spacing:0 }
+  .pulse-kpis span,.pulse-months span { font-size:10px }
+  .pulse-key { gap:8px; font-size:11px }
+  .pulse-months { height:145px }
+}
+@media print {
+  .exp .pulse button:not(.exp-bars button) { display:block }
+  .pulse { print-color-adjust:exact }
+}

@@ -55,6 +55,7 @@ export type Case = {
   reduction: number;
   cost: number;
   candidate: string;
+  decision?: { solution: string; stage: number; net: number; updated: string };
   progress: number;
   notes: string;
 };

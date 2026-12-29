@@ -1,4 +1,7 @@
 "use client";
+import { demoReader } from "@/lib/claims/history";
+import { field, header, parseFile } from "@/lib/claims/synthetic.mjs";
+import { ReportPulse } from "./ReportPulse";
 import { pct } from "@/lib/format";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
@@ -16,7 +19,7 @@ import {
   annualDelta,
   type Group,
 } from "@/lib/employer";
-import { money, compactMoney, direction, roundedChange } from "@/lib/format";
+import { money, direction, roundedChange } from "@/lib/format";
 import "../app/experience.css";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -106,7 +109,7 @@ const benchmarks = [
 ];
 const groupsOf = (y: typeof a, id: Group) =>
   id === "rebate" ? y.rebate : y.groups[id].net;
-const maximum = Math.max(...months.map((m) => m.net));
+
 export function Experience() {
   getPbmClaimsData();
   const [month, setMonth] = useState("2024-12");
@@ -191,7 +194,7 @@ export function Experience() {
     fetch(base + month + ".csv", { signal: controller.signal })
       .then(async (res) => {
         if (!res.ok) throw Error();
-        const lines = (await res.text()).trimEnd().split("\n");
+        const lines = [header, ...parseFile(await res.text(), month)];
         if (lines.length !== months.find((m) => m.month === month)!.events + 1)
           throw Error();
         if (!controller.signal.aborted) setRaw({ month, lines });
@@ -206,17 +209,7 @@ export function Experience() {
     if (!member) return;
     const controller = new AbortController();
     async function collect() {
-      const result = [];
-      for (const m of months) {
-        const res = await fetch(base + m.month + ".csv", {
-          signal: controller.signal,
-        });
-        if (!res.ok) throw Error();
-        const lines = (await res.text()).split("\n");
-        result.push(
-          ...lines.filter((line) => line.includes("," + member + ",")),
-        );
-      }
+      const result = await demoReader.history(member, controller.signal);
       if (!controller.signal.aborted) setHistory(result);
     }
     collect().catch(() => {
@@ -234,14 +227,14 @@ export function Experience() {
       for (const line of raw.lines.slice(1)) {
         if (term && !line.toLowerCase().includes(term)) continue;
         const c = line.split(",");
-        if (status && c[3] !== status) continue;
-        const unpaid = Number(c[16]) - Number(c[17]);
-        if (filter === "rebate" ? unpaid === 0 : filter && c[7] !== filter)
+        if (status && c[field.status] !== status) continue;
+        const unpaid = Number(c[field.earned]) - Number(c[field.received]);
+        if (filter === "rebate" ? unpaid === 0 : filter && c[field.group] !== filter)
           continue;
         rows.push(line);
-        total += Number(c[19]);
-        fills += c[3] === "Paid" ? 1 : c[3] === "Reversal" ? -1 : 0;
-        bridge += filter === "rebate" ? unpaid : Number(c[19]) - unpaid;
+        total += Number(c[field.net]);
+        fills += c[field.status] === "Paid" ? 1 : c[field.status] === "Reversal" ? -1 : 0;
+        bridge += filter === "rebate" ? unpaid : Number(c[field.net]) - unpaid;
       }
     return { rows, total, fills, bridge };
   }, [raw, filter, month, query, status]);
@@ -315,53 +308,7 @@ export function Experience() {
             </a>
           ))}
         </nav>
-        <section className="exp-dark">
-          <div className="exp-stats">
-            {[
-              ["2024 net plan cost", compactMoney(b.net / 100)],
-              ["Plan PMPM", usd(b.net / b.lives)],
-              ["PMPM change", trend(a.net / a.lives, b.net / b.lives)],
-              ["2024 net fills", count(b.fills)],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <small>{k}</small>
-                <strong
-                  className={
-                    k === "PMPM change"
-                      ? direction(b.net / b.lives - a.net / a.lives)
-                      : undefined
-                  }
-                >
-                  {v}
-                </strong>
-              </div>
-            ))}
-          </div>
-          <div className="exp-bars">
-            {months.map((m, i) => (
-              <button
-                key={m.month}
-                aria-label={m.month + " " + usd(m.net)}
-                title={m.month + " · " + usd(m.net)}
-                onClick={() => choose(m.month)}
-                style={{
-                  height: (100 * m.net) / maximum + "%",
-                  background:
-                    month === m.month
-                      ? "#ffc371"
-                      : i < 12
-                        ? "#7398f0"
-                        : "#51d4cd",
-                }}
-              />
-            ))}
-          </div>
-          <div className="exp-line">
-            <span>2023</span>
-            <span>Monthly net cost · select a bar to inspect</span>
-            <span>2024</span>
-          </div>
-        </section>
+        <ReportPulse month={month} choose={choose} />
         <div className="exp-pair" id="cost">
           <section>
             <small>Financial reconciliation · USD</small>
@@ -699,7 +646,7 @@ export function Experience() {
                     .map((line) => {
                       const c = line.split(",");
                       return (
-                        <tr key={c[0]}>
+                        <tr key={c[field.id]}>
                           <td>
                             <button
                               onClick={() => {
@@ -713,14 +660,14 @@ export function Experience() {
                                 );
                               }}
                             >
-                              {c[0]} +
+                              {c[field.id]} +
                             </button>
                           </td>
                           <td>
                             <button
                               onClick={() => {
                                 setHistory([]);
-                                setMember(c[1]);
+                                setMember(c[field.member]);
                                 setDetail(line);
                                 requestAnimationFrame(() =>
                                   document
@@ -729,13 +676,13 @@ export function Experience() {
                                 );
                               }}
                             >
-                              {c[1]} ↗
+                              {c[field.member]} ↗
                             </button>
                           </td>
-                          <td>{c[2]}</td>
-                          <td>{c[5]}</td>
-                          <td>{c[3]}</td>
-                          <td>{usd(+c[19])}</td>
+                          <td>{c[field.date]}</td>
+                          <td>{c[field.drug]}</td>
+                          <td>{c[field.status]}</td>
+                          <td>{usd(+c[field.net])}</td>
                         </tr>
                       );
                     })}
@@ -764,7 +711,7 @@ export function Experience() {
                   {detail.split(",").map((v, i) => (
                     <div key={i}>
                       <small>{raw.lines[0].split(",")[i]}</small>
-                      <b>{i >= 12 && i <= 19 ? usd(+v) : v || "—"}</b>
+                      <b>{i >= field.ingredient && i <= field.net ? usd(+v) : v || "—"}</b>
                     </div>
                   ))}
                 </div>
@@ -773,7 +720,7 @@ export function Experience() {
                 <div>
                   <h3>{member} · all 24 months</h3>
                   {!history.length ? (
-                    "Scanning monthly files…"
+                    "Loading member history…"
                   ) : history[0] === "error" ? (
                     "Could not load full history."
                   ) : (
@@ -782,7 +729,7 @@ export function Experience() {
                         {history.length} transactions ·{" "}
                         {usd(
                           history.reduce(
-                            (n, l) => n + Number(l.split(",")[19]),
+                            (n, l) => n + Number(l.split(",")[field.net]),
                             0,
                           ),
                         )}{" "}
@@ -804,8 +751,8 @@ export function Experience() {
                 </div>
               )}
               <p>
-                Select a transaction for its cost breakdown. A member link scans
-                all 24 monthly files on this device. Reversed payments cancel
+                Select a transaction for its cost breakdown. A member link loads indexed
+                synthetic history across all 24 months. Reversed payments cancel
                 the original. Rejected attempts have zero financial impact.
               </p>
             </>

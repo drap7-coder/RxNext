@@ -79,3 +79,39 @@ These are workflow references, not tests of authenticated competitor software.
 - [RxSense RxIQ](https://www.rxsense.com/rxiq-business-intelligence) describes drilldowns, alerts and historical repricing. RxNext supports investigation but does not run carrier repricing or monitor live feeds.
 - [Rightway](https://www.rightwayhealthcare.com/resources/blog/pbm-reporting-and-analytics) describes recurring employer reviews. RxNext can present recommendations but cannot verify actual intervention outcomes.
 - [PSG](https://www.psgconsults.com/solutions/artemetrx/extend/) illustrates saved reports and drug lookup. [Power BI](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-drillthrough) and [Tableau](https://help.tableau.com/current/pro/desktop/en-gb/actions_dashboards.htm) illustrate carrying context into a drilldown. Test this by saving a filtered claims view and returning to it.
+
+## Synthetic member history
+
+Generation also builds 256 public CSV partitions from the monthly files.
+A lookup fetches one partition and filters by exact member ID. This duplicates
+roughly 159 MiB of static data to reduce transfer per lookup. Each file contains
+multiple fictional members. Partitioning provides no access control.
+Run node scripts/check-history.mjs after generation with Node 24 to check every
+indexed event and exercise a single-request lookup.
+
+The strict parser in src/lib/claims/synthetic.mjs accepts only the generator's
+unquoted schema. Keep real files out of this workflow. A private implementation
+of ClaimsReader must authenticate and authorize each request on the server,
+return only permitted records, and replace public monthly and export paths too.
+
+## Claims intake walkthrough
+
+Open /intake. Alex can run the duplicate, eligibility and net-cost failures,
+then validate the balanced two-event sample. Switch to Sam to approve it.
+Jo can only view Summit intake. Change employers to see independent activity.
+A reload restores the history for the selected advisory employer, defaulting
+to Summit for unknown names. The intake selector changes only this page.
+These examples have no effect on analytical claims or report totals.
+
+Run node scripts/check-intake.mjs to exercise the policy, validation, replay,
+stale-write and employer checks. The sample policy is confined to intake.
+All roles can be selected by anyone. Browser storage is editable and local.
+The intake log is a demo history, unsuitable as security audit evidence.
+Opportunity notes, candidate and gate now persist together in the existing
+scenario-specific case. Old unscoped decision records are deliberately ignored
+because their owner cannot be determined.
+
+Before private use, derive identity and employer grants from a verified
+server session, enforce them on every read, write and export, and replace
+the browser store with transactional tenant-scoped records, immutable audit
+events and tested restore procedures. Never pass real records to the demo.

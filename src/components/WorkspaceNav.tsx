@@ -91,6 +91,7 @@ export function WorkspaceNav({
     ["Outcomes", overview("outcomes"), "Outcomes"],
     ["Client brief", overview("brief"), "Brief"],
     ["Firm pilot", overview("pilot"), "Pilot"],
+    ["Claims intake", "/intake", "Intake"],
   ];
   const extra = summit
     ? [
@@ -140,7 +141,7 @@ export function WorkspaceNav({
             {i === 0 && <small>Client advisory</small>}
             {i === 6 && <small>Present &amp; share</small>}
             <a href={url} aria-current={active === v ? "page" : undefined}>
-              <Icon id={i} />
+              <Icon id={v === "Intake" ? 2 : i} />
               {label}
             </a>
           </div>

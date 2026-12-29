@@ -17,3 +17,5 @@ jobs:
       - run: python3 pbm-foundry/scripts/validate_starter.py
       - run: python3 -m unittest discover pbm-foundry/tests
       - run: npm run build
+      - run: node scripts/check-history.mjs
+      - run: node scripts/check-intake.mjs

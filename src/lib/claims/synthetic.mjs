@@ -1,0 +1,36 @@
+// Strict contract for the generator's unquoted CSV only. Never accept uploads here.
+export const header = "id,member,date,status,original,drug,class,group,channel,network,quantity,days,ingredient,fee,memberPaid,plan,earned,received,admin,net,refill,reason,type,pharmacy,rx";
+const columns = header.split(",");
+export const field = Object.fromEntries(columns.map((name, i) => [name, i]));
+
+export function bucket(member) {
+  if (!/^M\d{5}$/.test(member) || +member.slice(1) < 1 || +member.slice(1) > 50000)
+    throw Error("Invalid synthetic member");
+  return +member.slice(1) % 256;
+}
+
+/** @param {string} text @param {string} [expectedMonth] @returns {string[]} */
+export function parseFile(text, expectedMonth) {
+  const lines = text.replaceAll("\r\n", "\n").replace(/\n$/, "").split("\n");
+  if (lines.shift() !== header || !lines.length) throw Error("Unexpected synthetic schema");
+  const ids = new Set();
+  for (const line of lines) {
+    const c = line.split(",");
+    const [id, member, date, status] = c;
+    const cents = c.slice(field.ingredient, field.net + 1);
+    const [ingredient, fee, paid, plan, , received, admin, net] = cents.map(Number);
+    if (c.length !== columns.length || /["\r]/.test(line) ||
+        !/^R[1-9]\d*$/.test(id) || ids.has(id) ||
+        !/^202[34]-\d\d-\d\d$/.test(date) ||
+        !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date ||
+        (expectedMonth && date.slice(0,7) !== expectedMonth) ||
+        !["Paid", "Rejected", "Reversal"].includes(status) ||
+        cents.some(x => !/^-?\d+$/.test(x) || !Number.isSafeInteger(+x)) ||
+        (status === "Rejected" && cents.some(x => +x !== 0)) ||
+        ingredient + fee - paid !== plan || plan - received + admin !== net)
+      throw Error("Invalid synthetic event");
+    bucket(member);
+    ids.add(id);
+  }
+  return lines;
+}

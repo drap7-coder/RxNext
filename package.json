@@ -9,13 +9,13 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prebuild": "node scripts/employer.mjs --check && node scripts/audit-experience.mjs && node scripts/pressure-test.mjs --check",
-    "stress":"node scripts/stress.mjs",
-    "predev": "node scripts/employer.mjs --check",
-    "experience": "node scripts/employer.mjs && node scripts/audit-experience.mjs && node scripts/pressure-test.mjs"
+    "prebuild": "node scripts/employer.mjs --check && node scripts/audit-experience.mjs && node scripts/pressure-test.mjs --check && node scripts/index-demo.mjs",
+    "stress": "node scripts/stress.mjs",
+    "predev": "node scripts/employer.mjs --check && node scripts/index-demo.mjs",
+    "experience": "node scripts/employer.mjs && node scripts/audit-experience.mjs && node scripts/pressure-test.mjs && node scripts/index-demo.mjs"
   },
   "dependencies": {
-    "next": "16.4.3",
+    "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
@@ -25,7 +25,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.4.6",
+    "playwright": "1.66.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^3.2.4"
