@@ -2,7 +2,9 @@ import {
   defaultProjectionInputs as base,
   type DemoProjectionInputs,
 } from "./claims";
+import { employer } from "./employer";
 export const clients: DemoProjectionInputs[] = [
+  employer,
   base,
   {
     planName: "Harborline Foods",
@@ -21,7 +23,7 @@ export const clients: DemoProjectionInputs[] = [
     pressurePoint: "rebates",
   },
 ];
-export const projectionKey = "rxnext-demo-projection";
+export const projectionKey = "rxnext-client-v2";
 export const steps = ["Validate", "Client review", "Pilot", "Measure"];
 export const recommendations: Record<string, [string, string, string]> = {
   glp1: [
@@ -103,3 +105,22 @@ export function economics(annual: number, c: Case) {
     simulated: (gross * c.progress) / 100 - c.cost,
   };
 }
+
+export const historicalReviews: typeof recommendations = {
+  ...recommendations,
+  specialty: [
+    "Review specialty utilization",
+    "Compare drug mix, days supplied and unit costs in the specialty channel excluding adalimumab. Validate high-cost outliers with the account team.",
+    "Track net cost per treated member and gaps in therapy.",
+  ],
+  rebate: [
+    "Reconcile unpaid rebates",
+    "Compare claim-level contractual credits with receipts. Verify settlement deadlines before classifying a balance as recoverable.",
+    "Track the unpaid balance and validate any recovery against remittances.",
+  ],
+  biosimilar: [
+    "Review adalimumab switching",
+    "Compare Humira and Hyrimoz fills after modeled rebates. A fall in spend is not a new savings opportunity.",
+    "Monitor changes in net cost per fill and access.",
+  ],
+};

@@ -82,7 +82,7 @@ export function detectOpportunityGaps(
     ];
   }
 
-  if (/biosimilar|formulary|reference.product/.test(text)) {
+  if (/biosimilar|adalimumab|formulary|reference.product/.test(text)) {
     return [
       {
         id: "preferred-use",

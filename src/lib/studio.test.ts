@@ -6,16 +6,16 @@ import {
   economics,
   recommendations,
 } from "./studio";
-import { buildProjectionSnapshot } from "./claims";
+import { clientSnapshot } from "./employer";
 
 it("keeps every employer, driver and assumption set separate", () => {
   const keys = clients.flatMap((plan) =>
-    buildProjectionSnapshot(plan).drivers.map((d) => {
+    clientSnapshot(plan).drivers.map((d) => {
       expect(recommendations[d.id]).toHaveLength(3);
       return caseKey(plan, d.id);
     }),
   );
-  expect(new Set(keys).size).toBe(12);
+  expect(new Set(keys).size).toBe(16);
   expect(keys).not.toContain(
     caseKey({ ...clients[0], annualSpend: 1e6 }, "glp1"),
   );

@@ -18,35 +18,14 @@ async function runViewport(browser, label, size) {
   const log = (msg) => results.push(`[${label}] ${msg}`);
 
   await page.goto(`${BASE}/reports`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: "Overview" }).waitFor();
-  log("Reports Overview loaded");
-
-  // Lineage + driver selection
-  await page
-    .getByRole("button", { name: /Specialty site of care/ })
-    .first()
-    .click();
-  await page
-    .getByRole("heading", { name: "Specialty site of care", exact: true })
-    .waitFor();
-  const lineage = await page.locator(".report-lineage tbody tr").count();
-  if (lineage < 2) throw new Error(`Expected lineage rows, got ${lineage}`);
-  log(`Lineage rows for specialty: ${lineage}`);
-
+  await page.getByRole("heading", { name: "Employer experience" }).waitFor();
+  await page.getByLabel("Driver", { exact: true }).selectOption("glp1");
+  await page.locator("#ledger tbody tr").first().waitFor();
+  await page.getByLabel("Claim search").fill("Ozempic");
+  await page.locator("#ledger tbody tr").first().waitFor();
   await shot(page, `${label}-reports`);
-  await page.getByRole("button", { name: /Review opportunity/ }).click();
-  await page
-    .getByRole("heading", { name: /Specialty site-of-care optimization/ })
-    .waitFor();
-  await page.getByRole("button", { name: "Back to portfolio" }).click();
-  await page.getByRole("heading", { name: "Opportunity pipeline" }).waitFor();
-
-  await page
-    .getByRole("button", { name: /GLP-1 cost and access strategy/ })
-    .click();
-  await page
-    .getByRole("heading", { name: "GLP-1 cost and access strategy" })
-    .waitFor();
+  await page.goto(`${BASE}/solutions?opp=glp1`);
+  await page.getByRole("heading", { name: "GLP-1 therapies review" }).waitFor();
   log("Opened GLP-1 workspace");
 
   await page.getByRole("button", { name: /Candidates/ }).click();

@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prebuild": "node scripts/employer.mjs --check && node scripts/audit-experience.mjs",
+    "predev": "node scripts/employer.mjs --check",
+    "experience": "node scripts/employer.mjs && node scripts/audit-experience.mjs"
   },
   "dependencies": {
     "next": "16.4.3",

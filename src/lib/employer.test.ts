@@ -1,0 +1,47 @@
+import { expect, it } from "vitest";
+import {
+  current,
+  prior,
+  months,
+  employer,
+  historical,
+  clientSnapshot,
+  annualDelta,
+} from "./employer";
+import { sanitizeProjectionInputs } from "./claims";
+
+it("uses the identical experience after saving and reopening Summit", () => {
+  expect(
+    historical(sanitizeProjectionInputs(JSON.parse(JSON.stringify(employer)))),
+  ).toBe(true);
+  expect(historical({ ...employer, lives: 50000 })).toBe(false);
+  expect(months).toHaveLength(24);
+  expect(months.every((m) => m.lives === 46000)).toBe(true);
+});
+it("reconciles the year-over-year bridge including negative offsets", () => {
+  const s = clientSnapshot(employer);
+  expect(s.count).toBe(current.events + prior.events);
+  const sum = s.drivers.reduce((n, d) => n + d.dollars, s.balance);
+  expect(Math.round(sum * 1200)).toBe(current.net - prior.net);
+  expect(annualDelta("biosimilar")).toBeLessThan(0);
+  expect(s.opportunities.find((o) => o.id === "biosimilar")?.annual).toBe(0);
+  expect(s.opportunities.find((o) => o.id === "rebate")?.annual).toBe(
+    (current.earned - current.received) / 100,
+  );
+});
+it("ties cost, enrollment and channel totals to each calendar year", () => {
+  for (const [index, y] of [prior, current].entries()) {
+    const yearMonths = months.slice(index * 12, index * 12 + 12);
+    expect(yearMonths.reduce((s, m) => s + m.net, 0)).toBe(y.net);
+    expect(yearMonths.reduce((s, m) => s + m.lives, 0)).toBe(y.lives);
+    expect(y.net).toBe(
+      y.ingredient + y.fee - y.memberPaid + y.admin - y.received,
+    );
+    expect(Object.values(y.channels).reduce((s, c) => s + c.net, 0)).toBe(
+      y.net,
+    );
+    expect(Object.values(y.drugs).reduce((s, c) => s + c.fills, 0)).toBe(
+      y.fills,
+    );
+  }
+});

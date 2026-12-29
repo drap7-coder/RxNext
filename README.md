@@ -1,51 +1,65 @@
-# RxNext
+# RxNext · Summit Industries
 
-Synthetic pharmacy benefit intelligence demo. Use fictional plan names only.
-Home, Reports and Opportunities share one model. Edit assumptions in Reports.
-The browser stores assumptions locally. There is no authenticated backend.
+Open /reports for the default fictional employer. The other clients in the
+selector are separate assumption-driven scenarios and do not have claim histories.
+No confidential or real member data belongs in this public demonstration.
 
-## Reconcile a scenario
+## Reproduce the files
 
-In Reports, select a cost driver to see its events. Choose All events and clear
-the search to compare the ledger with the projected monthly spend. Download CSV
-exports every matching event, including rows beyond the visible page.
-Print / PDF prints the current view, including the visible ledger page.
+Use Node 24. After npm ci, run npm run experience to regenerate monthly CSVs,
+annual gzip files, the eligibility roster and src/lib/experience.json. Commit
+the generator and JSON together. npm run build regenerates the files, fails
+on summary drift, then reads back the exports before building the site.
+npm run dev also generates files. No external data connection is needed for
+the generator. npm test and npm run lint check the application. With Playwright
+and Chromium available, run node scripts/review-smoke.mjs against BASE_URL.
 
-The model rounds annual spend divided by 12 to cents, applies trend, and
-allocates 91.8% of monthly variance using pressure weights and specialty share.
-The remainder is an explicit balance. The generator models cost allocations,
-not actual drug unit prices or utilization. Original payments cancel against
-reversals, rejected events contribute zero, and settlement lines represent
-modeled cost exposure. IDs are stable within this fictional scenario.
+## Scope
 
-Opportunity exposure uses only positive monthly variance multiplied by 12
-for the annual case. Existing browser-created opportunities from older versions
-remain in storage and are excluded from scenario totals. Rankings, confidence,
-deadlines and secondary clinical metrics are illustrative. Savings ranges
-are sensitivities, not validated outcomes. Actions are a prototype.
+2023–24, one seeded commercial population. Exactly 50,000 IDs across both
+years. Entries replace exits, keeping 46,000 enrolled each month. Mixed
+household roles, generated ages, sex, maintenance fills, acute seasonality,
+mail supply, variable refill gaps, GLP-1 starts, adalimumab switching,
+specialty outliers and failed/reversed adjudications. Clinical indications,
+full formularies, NDCs, accumulators, coordination of benefits, medical claims
+and actual remittances are out of scope. The geography, family structures,
+therapy mix, price schedule, flat copays and contract terms are illustrative.
+Do not use to predict a real employer or for member-level clinical analysis.
 
 ## Verification
 
-Use Node 24 and npm ci, then npm test, npm run lint and npm run build.
-Run python3 -m unittest discover pbm-foundry/tests and
-python3 pbm-foundry/scripts/validate_starter.py for the standalone starter.
-With Playwright and Chromium available, run node scripts/review-smoke.mjs
-against a running app using BASE_URL. See .github/workflows/verify.yml.
+scripts/audit-experience.mjs checks month-level eligibility, sequential unique
+event IDs, reversal links, zero rejected dollars, signed components, net fill
+counts and dollar totals, annual archives versus monthly files, product,
+channel and group aggregates, users, concentration and lipid coverage.
+CSV amounts are integer cents. Paid records add one fill, reversals subtract
+one and rejections count zero. Apply that sign to raw quantity and days;
+financial columns already have signs. Service months use inclusive eligibility.
+The rx field is a member/product grouping, not a real prescription number.
 
-Leave CLAIMS_DATA and NEXT_PUBLIC_CLAIMS_DATA unset or set to demo at build.
-Other modes are blocked. Never supply real claims. Foundry is separate.
-HANDOFF.md documents a historical iteration.
+Net employer cost = ingredient + dispensing fee − member payment + administration
+− received rebates. The variance bridge deducts earned rebates then adds unpaid
+rebates once. Net change for each driver is divided by 12 for the monthly view.
+Positive changes feed the opportunity list. Declines offset total trend.
+The financial intervention assumptions, solution scores, decisions and outcome
+simulations are hypothetical and are not measured savings.
 
-## Consulting meeting
+## Published context
 
-Open /?present=1 for the six-screen leadership walkthrough. Arrow keys
-navigate and Escape exits. Speaker notes are visible to everyone on screen.
-Choose a fictional employer on the overview before presenting. Select a
-driver and inspect the ledger, compare solutions and save a candidate to
-the action plan. Open Outcomes to simulate attainment and Client brief to
-print the recommendation. The Firm pilot page is for internal discussion.
+[Navitus 2024 commercial snapshot](https://navitus.com/drug-trend-reports/2024-snapshot/)
+provides the non-specialty generic rate, net total PMPM trend, utilization
+and cost-per-day comparisons. The comparison adds back member payments and
+excludes administration. Manufacturer fees are not separately modeled.
+[MedOne 2024 report](https://medone-rx.com/news/medone-releases-2024-drug-trend-report)
+provides directional net and specialty PMPM comparisons. Neither represents a
+matched national population. These publications informed scenario calibration;
+agreement is not out-of-sample validation. No third-party claim rows were used.
 
-The action plan is browser-local and scoped to the complete plan scenario
-and driver. Changing assumptions creates a separate record. Reset scenario
-clears the selected scenario's plans and returns to ACME. The guided
-question box uses keyword rules only. No client information belongs here.
+## Meeting
+
+Open /?present=1 for a six-screen walkthrough. Use arrow keys and Escape.
+Speaker notes are visible on screen. The overview links to transactions,
+the action plan and a printable client brief. Case information stays in
+this browser and is scoped to the scenario. Ask RxNext uses keyword rules.
+The Foundry starter is separate. Leave CLAIMS_DATA and NEXT_PUBLIC_CLAIMS_DATA
+unset or set to demo. HANDOFF.md describes an earlier version.

@@ -1,5 +1,8 @@
 "use client";
 
+import { Experience } from "@/components/Experience";
+import { historical, employer } from "@/lib/employer";
+import { projectionKey } from "@/lib/studio";
 import { Ledger } from "@/components/Ledger";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -23,9 +26,23 @@ import { buildReportViewModel } from "@/lib/report-view";
 import "../product.css";
 
 const railIcons = ["◫", "⌁", "⌇", "◇", "≡", "↙"];
-const projectionStorageKey = "rxnext-demo-projection";
+const projectionStorageKey = projectionKey;
 
-export default function Home() {
+export default function Reports() {
+  const [historyMode, setHistoryMode] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        const p =
+          JSON.parse(localStorage.getItem(projectionKey) || "null") || employer;
+        setHistoryMode(historical(p));
+      } catch {}
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+  return historyMode ? <Experience /> : <Scenario />;
+}
+function Scenario() {
   const router = useRouter();
   const [projection, setProjection] = useState(defaultProjectionInputs);
   const [draft, setDraft] = useState(defaultProjectionInputs);
@@ -87,7 +104,10 @@ export default function Home() {
   function resetProjection() {
     setProjection(defaultProjectionInputs);
     setDraft(defaultProjectionInputs);
-    localStorage.removeItem(projectionStorageKey);
+    localStorage.setItem(
+      projectionStorageKey,
+      JSON.stringify(defaultProjectionInputs),
+    );
     setSetupOpen(true);
   }
 

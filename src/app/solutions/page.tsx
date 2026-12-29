@@ -1,13 +1,18 @@
 "use client";
 
-import { caseKey, readCase } from "@/lib/studio";
+import {
+  clientSnapshot,
+  employer,
+  historical,
+  annualDelta,
+  type Group,
+} from "@/lib/employer";
+import { caseKey, readCase, projectionKey } from "@/lib/studio";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import {
-  buildProjectionSnapshot,
-  defaultProjectionInputs,
   sanitizeProjectionInputs,
   type DemoProjectionInputs,
 } from "@/lib/claims";
@@ -119,18 +124,18 @@ const gates = [
 
 function readProjectionInputs(): DemoProjectionInputs {
   try {
-    const raw = localStorage.getItem("rxnext-demo-projection");
+    const raw = localStorage.getItem(projectionKey);
     return raw
       ? sanitizeProjectionInputs(JSON.parse(raw) as DemoProjectionInputs)
-      : defaultProjectionInputs;
+      : employer;
   } catch {
-    return defaultProjectionInputs;
+    return employer;
   }
 }
 
 export default function Solutions() {
   const [scenario, setScenario] = useState({
-    inputs: defaultProjectionInputs,
+    inputs: employer,
     id: "",
   });
   useEffect(() => {
@@ -162,11 +167,12 @@ function Pipeline({
 }) {
   const opportunities = useMemo(
     () =>
-      buildProjectionSnapshot(projectionInputs).opportunities.sort(
+      clientSnapshot(projectionInputs).opportunities.sort(
         (a, b) => b.value - a.value,
       ),
     [projectionInputs],
   );
+  const historyMode = historical(projectionInputs);
   const portfolioTotals = summarize(opportunities);
   const [opportunityId, setOpportunityId] = useState<string | null>(
     initial || null,
@@ -358,7 +364,7 @@ function Pipeline({
       contextRight={
         <>
           <i className="warn" />
-          Synthetic scenario · illustrative rankings
+          Synthetic scenario · hypothetical vendor evidence
         </>
       }
     >
@@ -368,7 +374,7 @@ function Pipeline({
             <span>
               {opportunity
                 ? `DECISION WORKSPACE · ${opportunity.code}`
-                : "PORTFOLIO DECISIONS · OCTOBER 2026"}
+                : "SYNTHETIC PORTFOLIO"}
             </span>
             <h1>{opportunity ? opportunity.name : "Opportunity pipeline"}</h1>
             <p>
@@ -448,26 +454,43 @@ function Pipeline({
           >
             <header>
               <div>
-                <span>BENCHMARK DIFF</span>
-                <h2>Why this opportunity exists</h2>
+                <span>REVIEW BASIS</span>
+                <h2>Basis for review</h2>
               </div>
-              <b>{gapSignals.length} material gaps</b>
+              {!historyMode && <b>{gapSignals.length} material gaps</b>}
             </header>
             <div>
-              {gapSignals.map((gap) => (
-                <article key={gap.id}>
-                  <span>{gap.label}</span>
-                  <strong>{gap.difference}</strong>
-                  <small>{gap.observed}</small>
-                  <i>Target: {gap.target}</i>
+              {historyMode ? (
+                <article>
+                  <span>2024 vs 2023</span>
+                  <strong>
+                    {money(annualDelta(opportunity.id as Group), 2)}
+                  </strong>
+                  <small>
+                    {opportunity.id === "rebate"
+                      ? "Increase in outstanding earned credits"
+                      : "Annual net change after earned credits, before shortfalls"}
+                  </small>
+                  <Link href={"/reports?driver=" + opportunity.id + "#ledger"}>
+                    Trace to transactions →
+                  </Link>
                 </article>
-              ))}
+              ) : (
+                gapSignals.map((gap) => (
+                  <article key={gap.id}>
+                    <span>{gap.label}</span>
+                    <strong>{gap.difference}</strong>
+                    <small>{gap.observed}</small>
+                    <i>Target: {gap.target}</i>
+                  </article>
+                ))
+              )}
               <article className="match-method">
                 <span>Matching method</span>
                 <strong>Gap → capability → fit</strong>
                 <small>
-                  Candidate ranking uses the capabilities implied by these
-                  differences.
+                  Candidate ranking uses illustrative capability tags. Verify
+                  vendor evidence independently.
                 </small>
                 <i>Illustrative recommendation logic</i>
               </article>
@@ -489,12 +512,12 @@ function Pipeline({
               <article>
                 <span>Annualized exposure</span>
                 <strong>{compactMoney(portfolioTotals.annualExposure)}</strong>
-                <small>Before intervention</small>
+                <small>Positive changes only</small>
               </article>
               <article>
                 <span>In decision</span>
                 <strong>{portfolioTotals.inDecision}</strong>
-                <small>One item in monitoring</small>
+                <small>Illustrative workflow</small>
               </article>
               <article>
                 <span>Next deadline</span>
@@ -528,7 +551,11 @@ function Pipeline({
                   <strong>{money(item.value)}</strong>
                   <span>{item.owner}</span>
                   <em>{item.stage}</em>
-                  <small>{item.confidence}% confidence</small>
+                  <small>
+                    {historyMode
+                      ? "Synthetic"
+                      : item.confidence + "% confidence"}
+                  </small>
                   <u>Open →</u>
                 </button>
               ))}

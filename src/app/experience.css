@@ -1,0 +1,232 @@
+.exp {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px 4% 90px;
+  font-size: 14px;
+  color: #112342;
+}
+.exp header,
+.exp nav,
+.exp-controls,
+.exp-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.exp header,
+.exp-line {
+  justify-content: space-between;
+}
+.exp h1,
+.exp h2,
+.exp h3 {
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  margin: 6px 0 14px;
+  line-height: 1.18;
+}
+.exp h1 {
+  font-size: clamp(32px, 4vw, 50px);
+}
+.exp h2 {
+  font-size: clamp(22px, 2.1vw, 32px);
+}
+.exp h3 {
+  font-size: 20px;
+  margin-top: 24px;
+}
+.exp small {
+  font:
+    600 11px/1.6 var(--font-geist-mono),
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #526684;
+}
+.exp p {
+  font-size: 14px;
+  color: #526481;
+  line-height: 1.65;
+  margin: 14px 0;
+}
+.exp nav,
+.exp-controls {
+  margin: 16px 0;
+}
+.exp a,
+.exp button,
+.exp summary {
+  color: #1c52c4;
+  font-weight: 700;
+  cursor: pointer;
+}
+.exp button,
+.exp input,
+.exp select,
+.exp nav a,
+.exp-controls a {
+  border: 1px solid #d5e1f1;
+  border-radius: 8px;
+  background: white;
+  padding: 9px 12px;
+  font-size: 13px;
+  max-width: 100%;
+}
+.exp button:hover,
+.exp a:hover {
+  background: #eaf2ff;
+}
+.exp button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.exp section {
+  background: white;
+  border: 1px solid #dce5f0;
+  border-radius: 18px;
+  padding: clamp(16px, 2vw, 30px);
+  margin: 18px 0;
+  overflow: auto;
+  scroll-margin-top: 85px;
+}
+.exp .exp-dark {
+  background:
+    radial-gradient(ellipse at 80% 120%, #204884, transparent 70%), #0e203e;
+  color: white;
+}
+.exp-dark small,
+.exp-line {
+  color: #b8d4fb;
+}
+.exp-stats,
+.exp-detail {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.exp-stats strong {
+  display: block;
+  font-size: clamp(21px, 2.6vw, 38px);
+  letter-spacing: -0.04em;
+}
+.exp-bars {
+  display: flex;
+  align-items: end;
+  gap: 0.7%;
+  height: 174px;
+  margin: 28px 0 10px;
+  border-bottom: 1px solid #617999;
+}
+.exp-bars button {
+  flex: 1;
+  border: none;
+  padding: 0;
+  border-radius: 5px 5px 0 0;
+  transition: filter 0.2s;
+}
+.exp-bars button:hover {
+  filter: brightness(1.3);
+}
+.exp-line {
+  font-size: 12px;
+}
+.exp-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.exp-pair section {
+  margin: 0;
+  min-width: 0;
+}
+.exp table {
+  min-width: 100%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+.exp th,
+.exp td {
+  padding: 10px 6px;
+  text-align: right;
+  border-bottom: 1px solid #e6edf5;
+  white-space: nowrap;
+}
+.exp th {
+  color: #405276;
+  background: #f5f8fd;
+  font-weight: 750;
+}
+.exp th:first-child,
+.exp td:first-child {
+  text-align: left;
+  white-space: normal;
+}
+.exp td button {
+  padding: 4px 8px;
+  border: none;
+}
+.exp tbody tr:hover,
+.exp tr:hover button {
+  background: #f2f8ff;
+}
+.exp .credit {
+  color: #047562;
+}
+.exp .debit {
+  color: #b43e32;
+}
+.exp-detail {
+  padding: 18px;
+  background: #f4f8ff;
+  border-radius: 12px;
+}
+.exp-detail b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1120px) {
+  .exp-pair {
+    grid-template-columns: 1fr;
+  }
+  .exp-stats,
+  .exp-detail {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 630px) {
+  .exp section {
+    padding: 12px;
+  }
+  .exp td,
+  .exp th {
+    font-size: 11px;
+    padding: 8px 4px;
+  }
+  .exp-line {
+    font-size: 10px;
+  }
+  .exp-controls {
+    gap: 6px;
+  }
+}
+@media print {
+  .exp nav,
+  .exp button:not(.exp-bars button),
+  .exp-controls,
+  #ledger,
+  #files {
+    display: none;
+  }
+  .exp section {
+    break-inside: avoid;
+    overflow: visible;
+  }
+  .exp .exp-dark {
+    print-color-adjust: exact;
+  }
+  .exp {
+    padding: 0;
+  }
+}

@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
 import {
-  buildProjectionSnapshot,
   sanitizeProjectionInputs,
   type DemoProjectionInputs,
 } from "@/lib/claims";
@@ -17,6 +16,13 @@ import {
   type Case,
 } from "@/lib/studio";
 import "./studio.css";
+import {
+  historical,
+  clientSnapshot,
+  current as latest,
+  months,
+} from "@/lib/employer";
+import { historicalReviews } from "@/lib/studio";
 
 const views = ["Overview", "Actions", "Outcomes", "Brief", "Pilot"];
 const colors = ["#5fe3e0", "#9688ff", "#ffac65", "#70a7ff", "#67778e"];
@@ -134,7 +140,8 @@ export default function Studio() {
   const [answer, setAnswer] = useState("");
   const [notes, setNotes] = useState(false);
   const [message, setMessage] = useState("");
-  const data = useMemo(() => buildProjectionSnapshot(plan), [plan]);
+  const historyMode = historical(plan);
+  const data = useMemo(() => clientSnapshot(plan), [plan]);
   const drivers = [...data.drivers].sort(
     (a, b) => Math.abs(b.dollars) - Math.abs(a.dollars),
   );
@@ -153,9 +160,11 @@ export default function Studio() {
     notes: "",
   };
   const { net, gross, simulated } = economics(annual, current);
-  const [title, next, measure] = recommendations[d.id];
-  const delta = data.kpis[0].delta;
-  const balance = data.ledger.at(-1)!.delta;
+  const [title, next, measure] = (
+    historyMode ? historicalReviews : recommendations
+  )[d.id];
+  const delta = data.delta;
+  const balance = data.balance;
   const values = [...drivers.map((x) => x.dollars), balance];
   const share = delta ? Math.round((d.dollars / delta) * 100) : 0;
   function load(p: DemoProjectionInputs) {
@@ -225,13 +234,20 @@ export default function Studio() {
     switchPlan(clients[0]);
   }
   const annualChange = money(delta * 12);
-  const finding =
-    d.name +
-    " accounts for " +
-    share +
-    "% of the modeled monthly change (" +
-    money(d.dollars, 2) +
-    ").";
+  const finding = historyMode
+    ? d.name +
+      " " +
+      (d.dollars < 0 ? "offset " : "contributed ") +
+      Math.abs(share) +
+      "% of the annual increase (" +
+      money(d.dollars * 12, 2) +
+      ")."
+    : d.name +
+      " accounts for " +
+      share +
+      "% of the modeled monthly change (" +
+      money(d.dollars, 2) +
+      ").";
   const businessCase = annual
     ? money(annual) +
       " annual exposure × " +
@@ -269,10 +285,12 @@ export default function Studio() {
       "Start with the client question. Where should the benefits team focus its next hour?",
     ],
     [
-      "Plan outlook",
+      historyMode ? "2024 versus 2023 · net plan cost" : "Plan outlook",
       annualChange + " annual change",
       finding,
-      "The projection applies the plan trend to annual spend. Select Reports after the walkthrough to trace the underlying events.",
+      historyMode
+        ? "Net cost is plan payments plus administration less received rebates. Offsetting declines appear as negative values."
+        : "The projection applies the plan trend to annual spend. Select Reports after the walkthrough to trace the underlying events.",
     ],
     [
       "Client recommendation",
@@ -328,11 +346,20 @@ export default function Studio() {
   const kpis = (
     <div className="s-kpis">
       {[
-        ["Covered lives", plan.lives.toLocaleString("en-US")],
-        ["Annual baseline", compact(plan.annualSpend)],
-        ["Projected trend", plan.trendPercent + "%"],
         [
-          "Projected PMPM",
+          historyMode ? "Average lives" : "Covered lives",
+          plan.lives.toLocaleString("en-US"),
+        ],
+        [
+          historyMode ? "2023 net plan cost" : "Annual baseline",
+          compact(plan.annualSpend),
+        ],
+        [
+          historyMode ? "Net PMPM trend" : "Projected trend",
+          plan.trendPercent.toFixed(1) + "%",
+        ],
+        [
+          historyMode ? "2024 net PMPM" : "Projected PMPM",
           money((plan.annualSpend / 12 + delta) / plan.lives, 2),
         ],
       ].map(([label, n]) => (
@@ -362,7 +389,7 @@ export default function Studio() {
               <>
                 {chart}
                 <p>
-                  Monthly variance · {money(delta)}
+                  Average monthly variance · {money(delta)}
                   <br />
                   {drivers[0].name} leads at {money(drivers[0].dollars)}
                 </p>
@@ -475,12 +502,16 @@ export default function Studio() {
             ) && <option value="-1">{plan.planName} · custom</option>}
             {clients.map((c, i) => (
               <option key={c.planName} value={i}>
-                {c.planName}
+                {c.planName} {i === 0 ? "· 24 months" : "· scenario"}
               </option>
             ))}
           </select>
           <em>Synthetic demo</em>
-          <a href="/reports?edit=1">Edit assumptions</a>
+          {historyMode ? (
+            <a href="/reports">24-month experience ↗</a>
+          ) : (
+            <a href="/reports?edit=1">Edit assumptions</a>
+          )}
           <button
             className="s-primary"
             onClick={() => {
@@ -522,32 +553,89 @@ export default function Studio() {
             <>
               <div className="s-hero">
                 <div>
-                  <small>Projected annual change</small>
+                  <small>
+                    {historyMode
+                      ? "2024 vs 2023 · net plan change"
+                      : "Projected annual change"}
+                  </small>
                   <h2>{compact(delta * 12)}</h2>
                   <p>{finding}</p>
                   <a href={"/reports?driver=" + d.id + "#ledger"}>
-                    Inspect {d.lineage.length} events ↗
+                    {d.events
+                      ? "Explore " +
+                        d.events.toLocaleString("en-US") +
+                        " events"
+                      : "Inspect unpaid rebates"}{" "}
+                    ↗
                   </a>
                 </div>
                 <div>{chart}</div>
                 <div>
-                  {[...drivers.map((x) => x.name), "Unallocated"].map(
-                    (label, i) => (
-                      <button
-                        key={label}
-                        disabled={i === 4}
-                        onClick={() => go("Overview", drivers[i].id)}
-                      >
-                        <i style={{ background: colors[i] }} />
-                        {label}
-                        <b>{money(values[i])}</b>
-                      </button>
-                    ),
-                  )}
-                  <small>Monthly change · {money(delta)}</small>
+                  {[
+                    ...drivers.map((x) => x.name),
+                    historyMode ? "Other traditional" : "Unallocated",
+                  ].map((label, i) => (
+                    <button
+                      key={label}
+                      disabled={i === 4}
+                      onClick={() => go("Overview", drivers[i].id)}
+                    >
+                      <i style={{ background: colors[i] }} />
+                      {label}
+                      <b>{money(values[i])}</b>
+                    </button>
+                  ))}
+                  <small>
+                    {historyMode ? "Avg monthly change" : "Monthly change"} ·{" "}
+                    {money(delta)}
+                  </small>
                 </div>
               </div>
               {kpis}
+              {historyMode && (
+                <article className="experience-strip">
+                  <small>
+                    50,000 distinct members ·{" "}
+                    {data.count.toLocaleString("en-US")} transactions · Jan 2023
+                    – Dec 2024
+                  </small>
+                  <h2>{money(latest.net / 100)} in 2024 net plan cost</h2>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "end",
+                      gap: "0.65%",
+                      height: 88,
+                    }}
+                  >
+                    {months.map((m, i) => (
+                      <a
+                        key={m.month}
+                        style={{
+                          flex: 1,
+                          background: i < 12 ? "#97acde" : "#2460d9",
+                          borderRadius: "4px 4px 0 0",
+                          height:
+                            (m.net / Math.max(...months.map((x) => x.net))) *
+                              100 +
+                            "%",
+                        }}
+                        href={"/reports?month=" + m.month}
+                        aria-label={m.month + " " + money(m.net / 100)}
+                        title={m.month + " · " + money(m.net / 100)}
+                      />
+                    ))}
+                  </div>
+                  <div className="s-links">
+                    <a href="/reports">Compare years &amp; benchmarks →</a>
+                    <a href="/reports#ledger">Explore claims →</a>
+                  </div>
+                  <p>
+                    Bar height shows net plan cost by month. The flow above uses
+                    absolute widths. Negative amounts offset increases.
+                  </p>
+                </article>
+              )}
               <div className="s-grid">
                 <article>
                   <small>Recommended review</small>
@@ -758,10 +846,12 @@ export default function Studio() {
                 <p>{current.notes}</p>
                 <hr />
                 <p>
-                  Source: synthetic plan assumptions and {data.ledger.length}{" "}
-                  generated events. Four drivers receive 91.8% of the modeled
-                  change. Exposure is positive monthly variance annualized. No
-                  savings or vendor performance are guaranteed.
+                  {historyMode
+                    ? "Source: " +
+                      data.count.toLocaleString("en-US") +
+                      " synthetic transactions, 2023–24. Exposure is the positive annual net change by category, with unpaid rebates separated."
+                    : "Scenario assumptions allocate 91.8% of modeled change to four drivers."}{" "}
+                  Intervention results are hypothetical.
                 </p>
               </article>
             </>
