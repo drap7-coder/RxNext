@@ -134,6 +134,7 @@ function readProjectionInputs(): DemoProjectionInputs {
 }
 
 export default function Solutions() {
+  const [revision, bump] = useState(0);
   const [scenario, setScenario] = useState({
     inputs: employer,
     id: "",
@@ -147,11 +148,22 @@ export default function Solutions() {
         }),
       0,
     );
-    return () => clearTimeout(timer);
+    const restore = () => {
+      bump((v) => v + 1);
+      setScenario({
+        inputs: readProjectionInputs(),
+        id: new URLSearchParams(location.search).get("opp") || "",
+      });
+    };
+    window.addEventListener("popstate", restore);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("popstate", restore);
+    };
   }, []);
   return (
     <Pipeline
-      key={JSON.stringify(scenario)}
+      key={revision + JSON.stringify(scenario)}
       projectionInputs={scenario.inputs}
       initial={scenario.id}
     />
@@ -328,7 +340,7 @@ function Pipeline({
     setImplementation(Math.min(20000, stored.cost));
     setNote("");
     setOpportunityId(id);
-    history.replaceState(null, "", "/solutions?opp=" + id);
+    history.pushState(null, "", "/solutions?opp=" + id);
     const selectedOpportunity = opportunities.find((item) => item.id === id);
     if (selectedOpportunity) {
       const [first] = rankSolutionsForGaps(
@@ -351,6 +363,7 @@ function Pipeline({
   return (
     <AppShell
       active="solutions"
+      driver={opportunity?.id}
       organizationName={projectionInputs.planName}
       contextLeft={
         <>
@@ -390,7 +403,7 @@ function Pipeline({
                   type="button"
                   onClick={() => {
                     setOpportunityId(null);
-                    history.replaceState(null, "", "/solutions");
+                    history.pushState(null, "", "/solutions");
                   }}
                 >
                   Back to portfolio

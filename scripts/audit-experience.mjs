@@ -120,7 +120,7 @@ for (const [i, y] of years.entries()) {
       if (sign === 1 && !rows[r + 1]?.includes(",Reversal," + id + ",")) {
         users.add(member);
         if (group === "glp1") glp.add(member);
-        if (cls === "Lipids") {
+        if (cls === "Lipids" && row[22]==="Generic") {
           if (!lipid.has(member)) lipid.set(member, []);
           lipid.get(member).push([Date.parse(date) / 86400000, supply]);
         }

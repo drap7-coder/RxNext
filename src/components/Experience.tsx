@@ -1,6 +1,9 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { Calibration } from "./Calibration";
+import { comparison } from "@/lib/validation";
+import { savedKey, savedViews, type Pin } from "./WorkspaceNav";
 import { AppShell } from "./AppShell";
 import { getPbmClaimsData } from "@/lib/claims";
 import {
@@ -59,11 +62,15 @@ const utilization = [
     "Outside preferred network · fill share",
     (y: typeof a) => pct(y.nonpreferred / y.fills),
   ],
-  ["Lipid therapy days covered", (y: typeof a) => pct(y.pdcDays / y.pdcWindow)],
+  [
+    "Generic lipid therapy days covered",
+    (y: typeof a) => pct(y.pdcDays / y.pdcWindow),
+  ],
   ["Earned rebate credit", (y: typeof a) => usd(y.earned)],
   ["Outstanding credit", (y: typeof a) => usd(y.rebate)],
 ] as const;
 const benchmarks = [
+  ...comparison,
   [
     "Net total PMPM trend",
     trend(basis(a), basis(b)),
@@ -114,18 +121,69 @@ export function Experience() {
   const [detail, setDetail] = useState("");
   const [member, setMember] = useState("");
   const [history, setHistory] = useState<string[]>([]);
+  const [pins, setPins] = useState<Pin[]>([]);
+  const [feedback, setFeedback] = useState("");
+  const [section, setSection] = useState("");
   useEffect(() => {
-    const t = setTimeout(() => {
+    function restore() {
       const params = new URLSearchParams(location.search);
       const id = params.get("driver") as Group;
-      if (groups.includes(id)) setFilter(id);
+      setFilter(groups.includes(id) ? id : "");
       const m = params.get("month");
-      if (m && months.some((x) => x.month === m)) setMonth(m);
-      if (m || location.hash === "#ledger")
-        document.getElementById("ledger")?.scrollIntoView();
-    }, 0);
-    return () => clearTimeout(t);
+      setMonth(months.find((x) => x.month === m)?.month || "2024-12");
+      setQuery(params.get("q") || "");
+      const status = params.get("status") || "";
+      setStatus(
+        ["Paid", "Rejected", "Reversal"].includes(status) ? status : "",
+      );
+      setPage(0);
+      setDetail("");
+      setMember("");
+      setHistory([]);
+      setPins(savedViews());
+      if (location.hash)
+        document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
+    const t = setTimeout(restore, 0);
+    window.addEventListener("popstate", restore);
+    const observer = new IntersectionObserver(
+      (items) => {
+        for (const item of items)
+          if (item.isIntersecting) setSection(item.target.id);
+      },
+      { rootMargin: "-18% 0px -65% 0px" },
+    );
+    document
+      .querySelectorAll(".exp [id]")
+      .forEach((node) => observer.observe(node));
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("popstate", restore);
+      observer.disconnect();
+    };
   }, []);
+  function link(m = month, id = filter, term = query, kind = status) {
+    const params = new URLSearchParams({ month: m });
+    if (id) params.set("driver", id);
+    if (term) params.set("q", term);
+    if (kind) params.set("status", kind);
+    return "/reports?" + params + "#ledger";
+  }
+  function pin() {
+    const href = link();
+    const name = [month, names[filter as Group], status, query]
+      .filter(Boolean)
+      .join(" · ");
+    const list = pins.some((p) => p.href === href)
+      ? pins.filter((p) => p.href !== href)
+      : [{ name, href }, ...pins].slice(0, 8);
+    try {
+      localStorage.setItem(savedKey, JSON.stringify(list));
+      setPins(list);
+    } catch {
+      setFeedback("Storage unavailable");
+    }
+  }
   useEffect(() => {
     const controller = new AbortController();
     fetch(base + month + ".csv", { signal: controller.signal })
@@ -185,16 +243,21 @@ export function Experience() {
       }
     return { rows, total, fills, bridge };
   }, [raw, filter, month, query, status]);
-  function choose(m: string, id = "", term = "") {
+  function choose(m: string, id = "", term = "", kind = "", scroll = true) {
+    const url = link(m, id, term, kind);
+    if (location.pathname + location.search + location.hash !== url)
+      window.history.pushState(null, "", url);
+    setFeedback("");
     setMonth(m);
     setPage(0);
     setFilter(id);
     setQuery(term);
-    setStatus("");
+    setStatus(kind);
     setDetail("");
     setMember("");
     setHistory([]);
-    document.getElementById("ledger")?.scrollIntoView({ behavior: "smooth" });
+    if (scroll)
+      document.getElementById("ledger")?.scrollIntoView({ behavior: "smooth" });
   }
   function exportRows(lines: string[]) {
     const link = document.createElement("a");
@@ -212,8 +275,10 @@ export function Experience() {
   return (
     <AppShell
       active="reports"
+      driver={filter}
+      claims={section === "ledger"}
       organizationName={employer.planName}
-      contextLeft={<strong>Summit Industries / Pharmacy claims</strong>}
+      contextLeft={<strong>Pharmacy claims</strong>}
       contextRight={<Link href="/">Client overview →</Link>}
     >
       <div className="exp">
@@ -228,13 +293,25 @@ export function Experience() {
           </div>
           <button onClick={() => window.print()}>Print / PDF</button>
         </header>
-        <nav>
-          <a href="#cost">Financials</a>
-          <a href="#bridge">Drivers</a>
-          <a href="#bench">Benchmarks</a>
-          <a href="#drugs">Drug mix</a>
-          <a href="#ledger">Claims</a>
-          <a href="#files">Downloads</a>
+        <nav className="report-jump" aria-label="Report sections">
+          {Object.entries({
+            cost: "Financials",
+            bridge: "Drivers",
+            bench: "Benchmarks",
+            mix: "Members",
+            contract: "Rebates",
+            drugs: "Drug mix",
+            ledger: "Claims",
+            files: "Downloads",
+          }).map(([id, label]) => (
+            <a
+              key={id}
+              href={"#" + id}
+              aria-current={section === id ? "location" : undefined}
+            >
+              {label}
+            </a>
+          ))}
         </nav>
         <section className="exp-dark">
           <div className="exp-stats">
@@ -391,7 +468,7 @@ export function Experience() {
           </p>
         </section>
         <section id="bench">
-          <small>Published 2024 reference points</small>
+          <small>Commercial reference points · source years shown</small>
           <h2>How does Summit compare?</h2>
           <table>
             <thead>
@@ -418,15 +495,22 @@ export function Experience() {
             </tbody>
           </table>
           <p>
-            Navitus reports a commercial book of 3.4 million members. Our
-            comparison includes plan and member payments less received rebates,
-            excluding our administration fee. Days reflect net supplied days.
-            Manufacturer fees are not separately modeled. MedOne’s reported
-            spend is directional only. Its mix, pricing and accounting may
-            differ. These are individual PBM books, not national norms or an
-            independent validation.
+            Compare like periods where possible. KFF list prices are context for
+            synthetic ingredient costs, not negotiated rates. ProAct brand and
+            generic rows exclude specialty. CVS figures use the employer column,
+            not the university plan. Historical KFF thresholds use plan plus
+            member cost before rebates, with different years, coverage and
+            product mix. Summit has more high spenders than the older sample and
+            a concentrated formulary. Navitus reports a commercial book of 3.4
+            million members. Our comparison includes plan and member payments
+            less received rebates, excluding our administration fee. Days
+            reflect net supplied days. Manufacturer fees are not separately
+            modeled. MedOne’s reported spend is directional only. Its mix,
+            pricing and accounting may differ. These are individual PBM books,
+            not national norms or an independent validation.
           </p>
         </section>
+        <Calibration />
         <section id="drugs">
           <small>2024 · after received rebates</small>
           <h2>Drug spend and volume</h2>
@@ -469,7 +553,9 @@ export function Experience() {
             <select
               aria-label="Service month"
               value={month}
-              onChange={(e) => choose(e.target.value, filter, query)}
+              onChange={(e) =>
+                choose(e.target.value, filter, query, status, false)
+              }
             >
               {months.map((m) => (
                 <option key={m.month}>{m.month}</option>
@@ -478,7 +564,9 @@ export function Experience() {
             <select
               aria-label="Driver"
               value={filter}
-              onChange={(e) => choose(month, e.target.value)}
+              onChange={(e) =>
+                choose(month, e.target.value, query, status, false)
+              }
             >
               <option value="">All components</option>
               {groups.map((x) => (
@@ -491,9 +579,7 @@ export function Experience() {
               aria-label="Status"
               value={status}
               onChange={(e) => {
-                setPage(0);
-                setStatus(e.target.value);
-                setDetail("");
+                choose(month, filter, query, e.target.value, false);
               }}
             >
               <option value="">All statuses</option>
@@ -508,11 +594,55 @@ export function Experience() {
               onChange={(e) => {
                 setPage(0);
                 setQuery(e.target.value);
+                setFeedback("");
                 setDetail("");
+                setMember("");
+                setHistory([]);
+                window.history.replaceState(
+                  null,
+                  "",
+                  link(month, filter, e.target.value),
+                );
               }}
             />
             <button onClick={() => choose(month)}>Clear</button>
           </div>
+          <div className="exp-controls view-tools">
+            <button onClick={pin}>
+              {pins.some((p) => p.href === link())
+                ? "★ Remove saved view"
+                : "☆ Save view"}
+            </button>
+            <button
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(location.origin + link());
+                  setFeedback("Link copied");
+                } catch {
+                  setFeedback("Copy the address from your browser");
+                }
+              }}
+            >
+              Copy link
+            </button>
+            {filter && filter !== "other" && (
+              <>
+                <a href={"/solutions?opp=" + filter}>Compare options</a>
+                <a href={"/?view=actions&driver=" + filter}>Action plan →</a>
+              </>
+            )}
+            <span role="status">{feedback}</span>
+          </div>
+          {pins.length > 0 && (
+            <div className="exp-controls">
+              <small>Saved on this device</small>
+              {pins.map((p) => (
+                <a key={p.href} href={p.href}>
+                  {p.name}
+                </a>
+              ))}
+            </div>
+          )}
           {raw.month !== month ? (
             <p>Loading transactions…</p>
           ) : raw.error ? (
@@ -547,7 +677,18 @@ export function Experience() {
                       return (
                         <tr key={c[0]}>
                           <td>
-                            <button onClick={() => setDetail(line)}>
+                            <button
+                              onClick={() => {
+                                setMember("");
+                                setHistory([]);
+                                setDetail(line);
+                                requestAnimationFrame(() =>
+                                  document
+                                    .querySelector(".exp-detail")
+                                    ?.scrollIntoView({ block: "center" }),
+                                );
+                              }}
+                            >
                               {c[0]} +
                             </button>
                           </td>
@@ -557,6 +698,11 @@ export function Experience() {
                                 setHistory([]);
                                 setMember(c[1]);
                                 setDetail(line);
+                                requestAnimationFrame(() =>
+                                  document
+                                    .querySelector(".exp-detail")
+                                    ?.scrollIntoView({ block: "center" }),
+                                );
                               }}
                             >
                               {c[1]} ↗
@@ -678,8 +824,8 @@ export function Experience() {
               is a reconciliation flag rather than proof of breach.
             </p>
             <p>
-              Lipid coverage pools covered days from first annual fill to
-              eligibility end or year-end for members with at least two fills
+              Generic lipid coverage pools covered days from first annual fill
+              to eligibility end or year-end for members with at least two fills
               and 90 days of follow-up. Overlap carries forward within the year
               only. Top 1% uses annual net spend ranked over all eligible
               members, rounded up. Neither measure is risk adjusted.

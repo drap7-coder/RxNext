@@ -63,3 +63,19 @@ the action plan and a printable client brief. Case information stays in
 this browser and is scoped to the scenario. Ask RxNext uses keyword rules.
 The Foundry starter is separate. Leave CLAIMS_DATA and NEXT_PUBLIC_CLAIMS_DATA
 unset or set to demo. HANDOFF.md describes an earlier version.
+
+### Advisor workflow and validation
+
+Use Find or jump (⌘/Ctrl K) to navigate. Guided questions answer immediately. Ask submits typed questions using local keyword rules. The answer number confirms repeated submissions. Reports connects the ledger to benchmark definitions and an editable rebate floor example. Contract scenarios do not change claims.
+
+Run `npm run experience` to regenerate the synthetic experience and read it back. Run `npm run stress` to refresh ten seeded replications and `npm run stress -- --check` to compare them with the committed results. This measures model sensitivity, not accuracy for a particular employer. Public benchmarks are directional. No client contract, eligibility file or actual rebate invoice was used.
+
+### Public product comparisons
+
+These are workflow references, not tests of authenticated competitor software.
+
+- [Innovu for advisors](https://www.innovu.com/solutions/advisors-copy) and [pharmacy analysis](https://www.innovu.com/product-information/pharmacy-program-analysis-ppa) connect high-level reporting with detailed investigation and plan design. For a consulting firm, the next step is a cross-client review queue with credible peer cohorts.
+- [Optum Rx](https://business.optum.com/en/pharmacy-benefit-management/pbm-experience/plan-management.html) ties claims and eligibility to service cases. RxNext action plans are browser-local and lack shared ownership and access controls.
+- [RxSense RxIQ](https://www.rxsense.com/rxiq-business-intelligence) describes drilldowns, alerts and historical repricing. RxNext supports investigation but does not run carrier repricing or monitor live feeds.
+- [Rightway](https://www.rightwayhealthcare.com/resources/blog/pbm-reporting-and-analytics) describes recurring employer reviews. RxNext can present recommendations but cannot verify actual intervention outcomes.
+- [PSG](https://www.psgconsults.com/solutions/artemetrx/extend/) illustrates saved reports and drug lookup. [Power BI](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-drillthrough) and [Tableau](https://help.tableau.com/current/pro/desktop/en-gb/actions_dashboards.htm) illustrate carrying context into a drilldown. Test this by saving a filtered claims view and returning to it.

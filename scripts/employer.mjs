@@ -8,7 +8,10 @@ import {
 import { gzipSync } from "node:zlib";
 const dir = "public/experience/";
 mkdirSync(dir, { recursive: true });
-let seed = 437291;
+// Replicate mode exercises population sensitivity without replacing the demo.
+const replicate = process.argv.includes("--replicate");
+let seed = replicate ? Number(process.argv.at(-1)) : 437291;
+if (!Number.isSafeInteger(seed)) throw Error("Supply an integer seed");
 function random() {
   seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
   return seed / 4294967296;
@@ -66,7 +69,7 @@ const members = [
   "member,family,relationship,ageAtEntry,sex,firstMonth,lastMonth",
 ];
 const files = months.map((m) => dir + m.month + ".csv");
-files.forEach((f) => writeFileSync(f, header + "\n"));
+if (!replicate) files.forEach((f) => writeFileSync(f, header + "\n"));
 const buffers = months.map(() => []);
 // name, class, type, package price in dollars, rebate fraction, quantity, days
 const chronic = [
@@ -90,6 +93,30 @@ const chronic = [
   ["ezetimibe 10mg", "Lipids"],
   ["fluoxetine 20mg", "Mental health"],
   ["topiramate 50mg", "Neurology", 19, 60],
+  ["pravastatin 40mg", "Lipids", 13],
+  ["simvastatin 20mg", "Lipids", 11],
+  ["metoprolol ER 50mg", "Blood pressure", 16],
+  ["valsartan 80mg", "Blood pressure", 21],
+  ["venlafaxine ER 75mg", "Mental health", 20],
+  ["buspirone 10mg", "Mental health", 14, 60],
+  ["glipizide ER 5mg", "Diabetes", 12],
+  ["pioglitazone 15mg", "Diabetes", 15],
+  ["pantoprazole 40mg", "GI", 14],
+  ["famotidine 20mg", "GI", 12],
+  ["meloxicam 15mg", "Pain", 11],
+  ["celecoxib 100mg", "Pain", 32, 60],
+  ["lamotrigine 100mg", "Neurology", 23],
+  ["pregabalin 75mg", "Neurology", 41, 60],
+  ["allopurinol 100mg", "Gout", 12],
+  ["hydroxychloroquine 200mg", "Inflammation", 35, 60],
+  ["valacyclovir 500mg", "Antiviral", 26],
+  ["fexofenadine 180mg", "Allergy", 19],
+  ["methylphenidate ER 18mg", "ADHD", 78],
+  ["atomoxetine 40mg", "ADHD", 45],
+  ["latanoprost 0.005%", "Ophthalmic", 23, 1],
+  ["dorzolamide 2%", "Ophthalmic", 38, 1],
+  ["sumatriptan 50mg", "Migraine", 19, 9],
+  ["oxybutynin ER 5mg", "Urology", 16],
 ];
 const brand = [
   ["Jardiance 10mg", "Diabetes", 568],
@@ -100,6 +127,16 @@ const brand = [
   ["Linzess 145mcg", "GI", 503],
   ["Januvia 100mg", "Diabetes", 518],
   ["Nurtec ODT 75mg", "Migraine", 941, 8],
+  ["Xarelto 20mg", "Cardiology", 545],
+  ["Entresto 49/51mg", "Cardiology", 640, 60],
+  ["Aimovig 140mg", "Migraine", 690, 1],
+  ["Ubrelvy 100mg", "Migraine", 945, 10],
+  ["Myrbetriq 50mg", "Urology", 435],
+  ["Restasis 0.05%", "Ophthalmic", 590, 60],
+  ["Symbicort 160/4.5mcg", "Respiratory", 315, 1],
+  ["Breztri Aerosphere", "Respiratory", 595, 1],
+  ["Trintellix 10mg", "Mental health", 485],
+  ["Vraylar 1.5mg", "Mental health", 1350],
 ];
 const acute = [
   ["amoxicillin 500mg", "Infection", 11, 21, 7],
@@ -124,7 +161,33 @@ const special = [
   ["Rinvoq 15mg", "Inflammation", 5960, 30],
   ["Ibrance 125mg", "Oncology", 13600, 21],
   ["Trikafta combination", "Cystic fibrosis", 25800, 84],
+  ["Skyrizi 150mg", "Dermatology", 18800, 1, 84, 0.31],
+  ["Stelara 90mg", "Inflammation", 23100, 1, 56, 0.37],
+  ["Cosentyx 300mg", "Dermatology", 6730, 2, 28, 0.32],
+  ["Taltz 80mg", "Dermatology", 6770, 1, 28, 0.34],
+  ["Kesimpta 20mg", "Neurology", 7500, 1, 28, 0.22],
+  ["Tecfidera 240mg", "Neurology", 7200, 60, 30, 0.36],
+  ["Xolair 150mg", "Respiratory", 2750, 2, 28, 0.14],
+  ["Fasenra 30mg", "Respiratory", 5280, 1, 56, 0.17],
+  ["Dovato 50/300mg", "HIV", 2760, 30, 30, 0.08],
+  ["Genvoya combination", "HIV", 3600, 30, 30, 0.12],
+  ["Tagrisso 80mg", "Oncology", 16000, 30, 30, 0.04],
+  ["Verzenio 150mg", "Oncology", 14200, 56, 28, 0.07],
+  ["Repatha 140mg", "Lipids", 550, 2, 28, 0.27],
+  ["Praluent 75mg", "Lipids", 560, 2, 28, 0.24],
+  ["Xeljanz XR 11mg", "Inflammation", 5420, 30, 30, 0.25],
 ];
+// Product economics are synthetic. Avoid a uniform discount for all brands.
+const discounts = [
+  0.49, 0.25, 0.48, 0.49, 0.46, 0.39, 0.55, 0.32, 0.31, 0.35, 0.49, 0.29, 0.34,
+  0.44, 0.54, 0.42, 0.36, 0.24,
+];
+const specialtyWeights = [
+  15, 7, 6, 7, 7, 2, 1, 7, 6, 6, 4, 3, 1, 5, 3, 3, 2, 1, 1, 6, 3, 4,
+];
+const specialtyPool = special.flatMap((row, j) =>
+  Array(2 * specialtyWeights[j] - (j === 6 ? 1 : 0)).fill(row),
+);
 const start = Date.UTC(2023, 0, 1);
 const date = (i) => new Date(start + i * 86400000).toISOString().slice(0, 10);
 const dates = Array.from({ length: 731 }, (_, i) => date(i));
@@ -137,11 +200,20 @@ function flush(m) {
   appendFileSync(files[m], buffers[m].join(""));
   buffers[m] = [];
 }
+let parent = 0;
 for (let i = 0; i < 50000; i++) {
   const id = "M" + String(i + 1).padStart(5, "0");
   const family = Math.floor(i / 4);
   const role = ["Employee", "Employee", "Spouse", "Dependent"][i % 4];
-  const age = role === "Dependent" ? n(26) : 22 + n(43);
+  if (i % 4 === 1) parent = 23 + n(42);
+  const age =
+    role === "Dependent"
+      ? n(Math.min(24, parent - 17))
+      : role === "Spouse"
+        ? Math.min(64, Math.max(20, parent + n(15) - 7))
+        : i % 4 === 1
+          ? parent
+          : 22 + n(43);
   const sex = chance(0.51) ? "F" : "M";
   const entry = i >= 46000 ? 1 + (Math.floor((i - 46000) / 4) % 23) : 0;
   const exit = i < 4000 ? 1 + (family % 23) : 24;
@@ -169,11 +241,13 @@ for (let i = 0; i < 50000; i++) {
   const network = chance(0.093) ? "Outside preferred" : "Preferred";
   const scripts = [];
   const risk = random();
+  const acuteRate =
+    (adult ? 0.139 : 0.177) * (risk < 0.35 ? 0.12 : risk < 0.7 ? 0.85 : 1.94);
   const number = adult
     ? Math.min(
         6,
         Math.floor(
-          (age < 35 ? 0.75 : age < 50 ? 1.22 : 2.08) * -Math.log(1 - risk) +
+          (age < 35 ? 0.79 : age < 50 ? 1.34 : 2.28) * -Math.log(1 - risk) +
             0.3,
         ),
       )
@@ -189,36 +263,70 @@ for (let i = 0; i < 50000; i++) {
   }
   if (!adult && age >= 6 && chance(0.23))
     scripts.push(["montelukast 5mg", "Respiratory", "Generic", 14, 0, 30, 30]);
-  if (adult && chance(0.1 + (age > 50 ? 0.05 : 0))) {
+  if (adult && chance((0.103 + (age > 50 ? 0.048 : 0)) * (0.35 + 1.3 * risk))) {
     const [name, cls, price, qty = 30] = pick(brand);
-    scripts.push([name, cls, "Brand", price, 0.34, qty, 30]);
+    scripts.push([
+      name,
+      cls,
+      "Brand",
+      price,
+      discounts[brand.findIndex((row) => row[0] === name)],
+      qty,
+      30,
+    ]);
   }
-  if (adult && chance(0.057)) {
+  if (
+    adult &&
+    !scripts.some((d) => d[0].startsWith("Januvia")) &&
+    chance(0.061 * (0.45 + 1.1 * risk))
+  ) {
     const weight = chance(0.36);
     scripts.push([
-      weight ? "Wegovy 2.4mg" : pick(["Ozempic 1mg", "Trulicity 1.5mg"]),
+      weight
+        ? "Wegovy 2.4mg"
+        : pick([
+            "Ozempic 1mg",
+            "Trulicity 1.5mg",
+            "Ozempic 1mg",
+            "Mounjaro 5mg",
+          ]),
       "GLP-1",
       "Brand",
-      weight ? 1275 : 938,
-      0.34,
+      weight ? 1290 : 924,
+      weight ? 0.4 : 0.46,
       weight ? 4 : 1,
       28,
     ]);
   }
-  if (adult && chance(0.013)) {
-    const [name, cls, price, qty] = pick([
-      ...special.slice(0, 5),
-      ...special.slice(0, 4),
-      ...special.slice(0, 3),
-      ...special.slice(0, 3),
-      ...special.slice(0, 3),
-      ...special,
+  if (adult && chance(0.0138)) {
+    const [name, cls, price, qty, days = 28, rate] = pick(specialtyPool);
+    const fallback = [0.16, 0.09, 0.29, 0.4, 0.28, 0.04, 0.01];
+    scripts.push([
+      name,
+      cls,
+      "Specialty",
+      price,
+      rate ?? fallback[special.findIndex((row) => row[0] === name)],
+      qty,
+      days,
     ]);
-    scripts.push([name, cls, "Specialty", price, 0.18, qty, 28]);
-  } else if (adult && chance(0.0055))
-    scripts.push(["Humira 40mg", "Adalimumab", "Specialty", 6750, 0.49, 2, 28]);
+  } else if (adult && chance(0.0037))
+    scripts.push(["Humira 40mg", "Adalimumab", "Specialty", 6750, 0.54, 2, 28]);
+  function extendedSupply(channel, days, qty, cls) {
+    return (
+      channel === "Mail" ||
+      (channel === "Retail" &&
+        days === 30 &&
+        qty >= 30 &&
+        cls !== "ADHD" &&
+        i % 10 === 0)
+    );
+  }
   function fill(day, drug, channel, refill) {
-    const [name, cls, type, price, discount, qty, days] = drug;
+    const [name, cls, type, base, discount, quantity, days] = drug;
+    const price = name === "Mounjaro 5mg" ? 1005 : base;
+    const qty =
+      name === "Trulicity 1.5mg" || name === "Mounjaro 5mg" ? 4 : quantity;
     const m = +dates[day].slice(5, 7) - 1 + (day >= 365 ? 12 : 0);
     const y = +(m >= 12);
     const group =
@@ -229,7 +337,7 @@ for (let i = 0; i < 50000; i++) {
           : type === "Specialty"
             ? "specialty"
             : "other";
-    const multiplier = channel === "Mail" ? 3 : 1;
+    const multiplier = extendedSupply(channel, days, qty, cls) ? 3 : 1;
     const ingredient = cents(
       price *
         100 *
@@ -237,13 +345,19 @@ for (let i = 0; i < 50000; i++) {
         (0.94 + 0.12 * random()) *
         (network === "Preferred" ? 1 : 1.065) *
         (channel === "Mail" ? 0.945 : 1) *
-        (y ? (type === "Generic" ? 0.985 : 1.032) : 1),
+        (y
+          ? type === "Generic"
+            ? 0.985
+            : type === "Brand"
+              ? 1.05
+              : 1.032
+          : 1),
     );
     const fee = channel === "Mail" ? 50 : type === "Specialty" ? 350 : 135;
     const memberPaid = Math.min(
       ingredient + fee,
       (type === "Generic" ? 900 : type === "Brand" ? 4200 : 12500) *
-        (channel === "Mail" ? 2 : 1),
+        (multiplier === 3 ? 2.5 : 1),
     );
     const plan = ingredient + fee - memberPaid;
     const earned = cents(ingredient * discount);
@@ -264,32 +378,33 @@ for (let i = 0; i < 50000; i++) {
         admin,
         net,
       ].map((x) => x * sign);
-      buffers[m].push(
-        [
-          key,
-          id,
-          dates[day],
-          status,
-          original,
-          name,
-          cls,
-          group,
-          channel,
-          network,
-          qty * multiplier,
-          days * multiplier,
-          ...amounts,
-          refill,
-          reason,
-          type,
-          channel === "Mail"
-            ? "MAIL01"
-            : channel === "Specialty"
-              ? "SP" + (i % 4)
-              : "RX" + (i % 192),
-          id + "-" + name.split(" ")[0],
-        ].join(",") + "\n",
-      );
+      if (!replicate)
+        buffers[m].push(
+          [
+            key,
+            id,
+            dates[day],
+            status,
+            original,
+            name,
+            cls,
+            group,
+            channel,
+            network,
+            qty * multiplier,
+            days * multiplier,
+            ...amounts,
+            refill,
+            reason,
+            type,
+            channel === "Mail"
+              ? "MAIL01"
+              : channel === "Specialty"
+                ? "SP" + (i % 4)
+                : "RX" + (i % 192),
+            id + "-" + name.split(" ")[0],
+          ].join(",") + "\n",
+        );
       if (buffers[m].length >= 5000) flush(m);
       for (const t of [months[m], years[y]]) {
         t.events++;
@@ -344,14 +459,20 @@ for (let i = 0; i < 50000; i++) {
     event("Paid");
     used[y] = true;
     if (group === "glp1") glpUsed[y] = true;
-    if (cls === "Lipids") coverage[y].push([day, days * multiplier]);
+    if (cls === "Lipids" && type === "Generic")
+      coverage[y].push([day, days * multiplier]);
   }
   for (const drug of scripts) {
     const glp = drug[1] === "GLP-1";
-    const mail = drug[6] === 30 && chance(0.22);
+    const mail =
+      drug[2] !== "Specialty" &&
+      drug[6] === 30 &&
+      drug[1] !== "ADHD" &&
+      chance(0.19);
     const channel =
       drug[2] === "Specialty" ? "Specialty" : mail ? "Mail" : "Retail";
-    let day = cutoffs[entry] + n(drug[6]) + (mail ? n(60) : 0);
+    const extended = extendedSupply(channel, drug[6], drug[5], drug[1]);
+    let day = cutoffs[entry] + n(drug[6] * (extended ? 3 : 1));
     if (!glp && entry === 0 && chance(0.051)) day += 100 + n(530);
     if (glp && chance(0.47)) day += 152 + n(518);
     const switchDay = chance(0.55) ? 456 + n(150) : Infinity;
@@ -367,15 +488,17 @@ for (let i = 0; i < 50000; i++) {
         refill++,
       );
       day +=
-        drug[6] * (mail ? 3 : 1) + n(4) + (chance(adherence) ? 0 : 7 + n(40));
-      if (glp && chance(0.019)) break;
+        drug[6] * (extended ? 3 : 1) +
+        n(4) +
+        (chance(adherence) ? 0 : 7 + n(40));
+      if (glp && chance(0.024)) break;
     }
   }
   for (let m = entry; m < exit; m++) {
     const season = [
       1.5, 1.35, 1.15, 1, 0.89, 0.72, 0.69, 0.78, 0.99, 1.12, 1.28, 1.48,
     ][m % 12];
-    if (chance(season * (adult ? 0.146 : 0.195))) {
+    if (chance(season * acuteRate)) {
       const [name, cls, price, qty, days] = pick(adult ? acute : pediatric);
       fill(
         cutoffs[m] + n(cutoffs[m + 1] - cutoffs[m]),
@@ -405,34 +528,39 @@ for (let i = 0; i < 50000; i++) {
     if (entry < (y + 1) * 12 && exit > y * 12) costs[y].push(spend[y]);
   }
 }
-months.forEach((_, i) => flush(i));
-writeFileSync(dir + "members.csv", members.join("\n") + "\n");
+if (!replicate) months.forEach((_, i) => flush(i));
+if (!replicate) writeFileSync(dir + "members.csv", members.join("\n") + "\n");
 for (const [i, y] of years.entries()) {
   y.top1 = costs[i]
     .sort((a, b) => b - a)
     .slice(0, Math.ceil(costs[i].length / 100))
     .reduce((a, b) => a + b, 0);
   y.eligible = costs[i].length;
-  console.log(
-    i + 2023,
-    y.events,
-    y.fills,
-    y.users,
-    "plan PMPM",
-    y.net / y.lives / 100,
-    "total",
-    (y.plan + y.memberPaid - y.received) / y.lives / 100,
-    "GDR",
-    y.generic / y.traditional,
-    "spec",
-    (y.specialty + y.biosimilar) / y.net,
-    "glp",
-    y.glp1 / 100,
-    "rebate",
-    y.rebate / 100,
-    "days",
-    y.days,
-  );
+  if (!replicate)
+    console.log(
+      i + 2023,
+      y.events,
+      y.fills,
+      y.users,
+      "plan PMPM",
+      y.net / y.lives / 100,
+      "total",
+      (y.plan + y.memberPaid - y.received) / y.lives / 100,
+      "GDR",
+      y.generic / y.traditional,
+      "spec",
+      (y.specialty + y.biosimilar) / y.net,
+      "glp",
+      y.glp1 / 100,
+      "rebate",
+      y.rebate / 100,
+      "days",
+      y.days,
+    );
+}
+if (replicate) {
+  console.log(JSON.stringify(years));
+  process.exit(0);
 }
 const result = JSON.stringify({ months, years }, null, 2) + "\n";
 if (

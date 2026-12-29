@@ -1,0 +1,125 @@
+// Read the released CSV schema, independent of the simulation's running totals.
+import { readFileSync, writeFileSync } from "node:fs";
+import assert from "node:assert/strict";
+const { years, months } = JSON.parse(readFileSync("src/lib/experience.json"));
+const read = (f) =>
+  readFileSync("public/experience/" + f + ".csv", "utf8")
+    .trimEnd()
+    .split("\n")
+    .slice(1);
+const members = read("members").map((line) => line.split(","));
+const results = years.map((y, index) => {
+  const year = String(2023 + index);
+  const people = new Map(
+    members
+      .filter((r) => r[5].slice(0, 4) <= year && r[6].slice(0, 4) >= year)
+      .map((r) => [r[0], { gross: 0, net: 0, fills: 0, special: 0, rare: 0 }]),
+  );
+  const pools = {},
+    classes = {},
+    prices = {};
+  let specialtyMonths = 0,
+    brandDays = 0,
+    brandCost = 0;
+  for (const m of months.filter((x) => x.month.startsWith(year))) {
+    const active = new Map();
+    for (const line of read(m.month)) {
+      const r = line.split(",");
+      const sign = { Paid: 1, Reversal: -1, Rejected: 0 }[r[3]];
+      if (!sign) continue;
+      const person = people.get(r[1]);
+      const gross = Number(r[12]) + Number(r[13]);
+      const type = r[22],
+        drug = r[5];
+      person.gross += gross;
+      person.net += Number(r[19]);
+      person.fills += sign;
+      if (type === "Specialty") {
+        person.special += sign;
+        active.set(r[1], (active.get(r[1]) || 0) + sign);
+      }
+      if (drug.startsWith("Trikafta")) person.rare += sign;
+      if (type !== "Generic") {
+        brandDays += sign * Number(r[11]);
+        brandCost += gross;
+        const bucket =
+          r[8] === "Retail" && Number(r[11]) >= 84 ? "Retail90" : r[8];
+        const pool = (pools[bucket] ??= { fills: 0, earned: 0, received: 0 });
+        pool.fills += sign;
+        pool.earned += Number(r[16]);
+        pool.received += Number(r[17]);
+      }
+      const t = (classes[type] ??= { fills: 0, ingredient: 0, gross: 0 });
+      t.fills += sign;
+      t.ingredient += Number(r[12]);
+      t.gross += gross;
+      const price = (prices[drug] ??= {
+        fills: 0,
+        ingredient: 0,
+        days: 0,
+        gross: 0,
+      });
+      price.fills += sign;
+      price.ingredient += Number(r[12]);
+      price.days += sign * Number(r[11]);
+      price.gross += gross;
+    }
+    specialtyMonths += [...active.values()].filter((n) => n > 0).length;
+  }
+  const population = [...people.values()];
+  const sum = (table, key) =>
+    Object.values(table).reduce((n, x) => n + x[key], 0);
+  assert.equal(population.length, y.eligible);
+  assert.equal(sum(classes, "gross"), y.ingredient + y.fee);
+  assert.equal(sum(prices, "fills"), y.fills);
+  assert.equal(sum(pools, "earned"), y.earned);
+  assert.equal(sum(pools, "received"), y.received);
+  assert.equal(classes.Specialty.fills, y.channels.Specialty.fills);
+  assert.equal(population.filter((p) => p.fills > 0).length, y.users);
+  assert.equal(sum(population, "net"), y.net);
+  const net = population.map((p) => p.net).sort((a, b) => b - a);
+  const top = (percent) =>
+    net
+      .slice(0, Math.ceil((net.length * percent) / 100))
+      .reduce((s, n) => s + n, 0);
+  assert.equal(top(1), y.top1);
+  const thresholds = [1000, 2000, 5000, 10000].map(
+    (t) => population.filter((p) => p.gross >= 100 * t).length,
+  );
+  const distribution = [0, 1, 5, 12, 24, 52].map(
+    (lo, i, a) =>
+      population.filter(
+        (p) => p.fills >= lo && p.fills < (a[i + 1] ?? Infinity),
+      ).length,
+  );
+  const topFiveGross = Object.values(prices)
+    .sort((a, b) => b.gross - a.gross)
+    .slice(0, 5)
+    .reduce((s, t) => s + t.gross, 0);
+  const out = {
+    specialtyMonths,
+    specialtyUsers: population.filter((p) => p.special > 0).length,
+    rareUsers: population.filter((p) => p.rare > 0).length,
+    brandDays,
+    brandCost,
+    topFiveGross,
+    top5: top(5),
+    top10: top(10),
+    thresholds,
+    distribution,
+    pools,
+    classes,
+    prices,
+  };
+  console.log(year, JSON.stringify({ ...out, prices: undefined }));
+  return out;
+});
+const path = "src/lib/pressure.json",
+  output = JSON.stringify(results, null, 2) + "\n";
+if (process.argv.includes("--check"))
+  assert.equal(
+    readFileSync(path, "utf8") === output,
+    true,
+    "Pressure metrics changed. Run npm run experience.",
+  );
+else writeFileSync(path, output);

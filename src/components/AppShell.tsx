@@ -1,9 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import { WorkspaceNav } from "./WorkspaceNav";
 import type { ReactNode } from "react";
 
 type AppShellProps = {
+  driver?: string;
+  claims?: boolean;
   active: "home" | "reports" | "solutions";
   contextLeft: ReactNode;
   contextRight?: ReactNode;
@@ -14,6 +16,8 @@ type AppShellProps = {
 
 export function AppShell({
   active,
+  driver,
+  claims,
   contextLeft,
   contextRight,
   children,
@@ -21,65 +25,23 @@ export function AppShell({
   organizationName = "ACME Holdings",
 }: AppShellProps) {
   return (
-    <main className={`beta-app ${className}`.trim()}>
-      <header className="beta-top">
-        <Link className="beta-logo" href="/">
-          <b>RxNext</b>
-          <span>Benefit intelligence</span>
-        </Link>
-        <nav aria-label="Primary">
-          <Link className={active === "home" ? "active" : undefined} href="/">
-            Home
-          </Link>
-          <Link
-            className={active === "reports" ? "active" : undefined}
-            href="/reports"
-          >
-            Reports
-          </Link>
-          <Link
-            className={active === "solutions" ? "active" : undefined}
-            href="/solutions"
-          >
-            Opportunities
-          </Link>
-          <Link href="/?view=actions">Actions</Link>
-        </nav>
-        <div className="beta-org">
-          <span>{organizationName}</span>
-          <i>Illustrative demo</i>
-          <b>{organizationName.slice(0, 2).toUpperCase()}</b>
+    <main className={`beta-app work-shell ${className}`.trim()}>
+      <WorkspaceNav
+        active={
+          claims ? "Claims" : active === "reports" ? "Reports" : "Opportunities"
+        }
+        driver={driver}
+        summit={organizationName === "Summit Industries"}
+      />
+      <div>
+        <div className="beta-context">
+          <div>
+            <strong>{organizationName}</strong> / {contextLeft}
+          </div>
+          <div>{contextRight}</div>
         </div>
-      </header>
-      <div className="beta-context">
-        <div>{contextLeft}</div>
-        <div>{contextRight}</div>
+        {children}
       </div>
-      {children}
-      <nav className="beta-bottom-nav" aria-label="Mobile primary">
-        <Link className={active === "home" ? "active" : undefined} href="/">
-          <i>⌂</i>
-          <span>Home</span>
-        </Link>
-        <Link
-          className={active === "reports" ? "active" : undefined}
-          href="/reports"
-        >
-          <i>⌁</i>
-          <span>Reports</span>
-        </Link>
-        <Link
-          className={active === "solutions" ? "active" : undefined}
-          href="/solutions"
-        >
-          <i>◇</i>
-          <span>Opportunities</span>
-        </Link>
-        <Link href="/?view=actions">
-          <i>↗</i>
-          <span>Actions</span>
-        </Link>
-      </nav>
     </main>
   );
 }

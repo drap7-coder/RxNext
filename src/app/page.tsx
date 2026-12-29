@@ -16,6 +16,7 @@ import {
   type Case,
 } from "@/lib/studio";
 import "./studio.css";
+import { WorkspaceNav } from "@/components/WorkspaceNav";
 import {
   historical,
   clientSnapshot,
@@ -137,6 +138,8 @@ export default function Studio() {
   const [records, setRecords] = useState<Record<string, Case>>({});
   const [slide, setSlide] = useState(-1);
   const [prompt, setPrompt] = useState("");
+  const [asked, setAsked] = useState("");
+  const [count, setCount] = useState(0);
   const [answer, setAnswer] = useState("");
   const [notes, setNotes] = useState(false);
   const [message, setMessage] = useState("");
@@ -194,7 +197,19 @@ export default function Studio() {
       setView(views.find((v) => v.toLowerCase() === q.get("view")) || views[0]);
       if (q.has("present")) setSlide(0);
     }, 0);
-    return () => clearTimeout(t);
+    function restore() {
+      setAnswer("");
+      setPrompt("");
+      const q = new URLSearchParams(location.search);
+      setSelected(q.get("driver") || "");
+      setView(views.find((v) => v.toLowerCase() === q.get("view")) || views[0]);
+      setSlide(q.has("present") ? 0 : -1);
+    }
+    window.addEventListener("popstate", restore);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("popstate", restore);
+    };
     // Initial hydration reads the browser's saved fictional scenario.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -211,11 +226,7 @@ export default function Studio() {
     setPrompt("");
     setMessage("");
     setSlide(-1);
-    history.replaceState(
-      null,
-      "",
-      "/?view=" + v.toLowerCase() + "&driver=" + id,
-    );
+    history.pushState(null, "", "/?view=" + v.toLowerCase() + "&driver=" + id);
     window.scrollTo(0, 0);
   }
   function switchPlan(p: DemoProjectionInputs) {
@@ -266,14 +277,33 @@ export default function Studio() {
     "What should we validate?",
   ];
   function ask(q: string) {
-    setPrompt(q);
+    if (!q.trim()) return;
+    setAsked(q.trim());
+    setCount((n) => n + 1);
+    setPrompt("");
+    requestAnimationFrame(() =>
+      document
+        .getElementById("guided-result")
+        ?.scrollIntoView({ block: "nearest" }),
+    );
     setAnswer(
       /valid|risk|next|action|check/i.test(q)
         ? next + " " + measure
         : /sav|net|return|roi|cost/i.test(q)
           ? businessCase
           : /chang|trend|driver|spend|why|pressure/i.test(q)
-            ? finding + " Total annual change is " + annualChange + "."
+            ? finding +
+              (historyMode
+                ? " In 2024 versus 2023, total net plan cost rose by " +
+                  money(delta * 12, 2) +
+                  ". Share of change = " +
+                  money(d.dollars * 12, 2) +
+                  " ÷ " +
+                  money(delta * 12, 2) +
+                  " ≈ " +
+                  share +
+                  "%."
+                : " Total annual change is " + annualChange + ".")
             : "Try asking about spend, potential savings or validation for the selected driver.",
     );
   }
@@ -434,60 +464,12 @@ export default function Studio() {
     );
   return (
     <main className="studio s-shell">
-      <nav>
-        <button onClick={() => go("Overview")} className="s-brand">
-          <i />
-          RxNext
-        </button>
-        <small>Client advisory</small>
-        {[
-          "Overview",
-          "Intelligence",
-          "Opportunities",
-          "Actions",
-          "Outcomes",
-          "Brief",
-          "Pilot",
-        ].map((v, i) => {
-          const label = [
-            "Overview",
-            "Intelligence",
-            "Opportunities",
-            "Action plan",
-            "Outcomes",
-            "Client brief",
-            "Firm pilot",
-          ][i];
-          const icon = (
-            <span aria-hidden>{["◫", "⌁", "◇", "☷", "◎", "▤", "◈"][i]}</span>
-          );
-          return i === 1 || i === 2 ? (
-            <a
-              key={v}
-              href={i === 1 ? "/reports?driver=" + d.id : "/solutions"}
-            >
-              {icon}
-              {label}
-            </a>
-          ) : (
-            <button
-              key={v}
-              className={v === view ? "chosen" : ""}
-              onClick={() => go(v)}
-            >
-              {icon}
-              {label}
-            </button>
-          );
-        })}
-        <small>Demo controls</small>
-        <button onClick={reset}>↻ Reset scenario</button>
-        <p>
-          Fictional clients only
-          <br />
-          Saved on this device
-        </p>
-      </nav>
+      <WorkspaceNav
+        active={view}
+        driver={d.id}
+        summit={historyMode}
+        reset={reset}
+      />
       <div className="s-body">
         <header>
           <select
@@ -651,8 +633,17 @@ export default function Studio() {
                 <article>
                   <small>Ask RxNext · guided answers</small>
                   <h2>{d.name}</h2>
+                  <p>
+                    Pick a question for an instant answer or type your own. Uses
+                    local formulas and keywords.
+                  </p>
                   {questions.map((q) => (
-                    <button key={q} className="s-chip" onClick={() => ask(q)}>
+                    <button
+                      key={q}
+                      aria-pressed={!!answer && asked === q}
+                      className="s-chip"
+                      onClick={() => ask(q)}
+                    >
                       {q}
                     </button>
                   ))}
@@ -668,12 +659,23 @@ export default function Studio() {
                       onChange={(e) => setPrompt(e.target.value)}
                       placeholder="Ask about this model"
                     />
-                    <button>Ask →</button>
+                    <button disabled={!prompt.trim()}>Ask →</button>
                   </form>
-                  <p aria-live="polite">
-                    {answer ||
-                      "Answers use local formulas and keywords. No external AI service."}
-                  </p>
+                  <div id="guided-result" role="status" aria-atomic="true">
+                    {answer && (
+                      <div key={count} className="guided-response">
+                        <small>
+                          Answer {count} · {asked}
+                        </small>
+                        <p>{answer}</p>
+                        {historyMode && (
+                          <a href={"/reports?driver=" + d.id + "#ledger"}>
+                            Inspect claims for {d.name} →
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </article>
               </div>
             </>

@@ -454,3 +454,8 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+.studio .s-chip[aria-pressed="true"] {background:#214ca4;color:white}
+.studio form button:disabled {opacity:.5;cursor:default}
+.guided-response {margin-top:16px;padding:16px;border-left:4px solid #2658bb;background:#eff6ff;border-radius:8px;overflow-wrap:anywhere}
+.guided-response a {color:#204ea3;font-weight:650}
+#guided-result {scroll-margin-bottom:32px}

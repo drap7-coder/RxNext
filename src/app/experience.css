@@ -230,3 +230,47 @@
     padding: 0;
   }
 }
+@media screen {
+  .exp .report-jump {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    background: #f3f6fb;
+    padding: 9px 0;
+    gap: 6px;
+    scrollbar-width: thin;
+  }
+  .exp .report-jump a {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  .exp .report-jump [aria-current] {
+    color: white;
+    background: #194fc8;
+    border-color: #194fc8;
+  }
+  .exp .view-tools {
+    padding: 12px;
+    background: #edf4ff;
+    border-radius: 12px;
+  }
+  .exp .view-tools a {
+    color: #1346af;
+  }
+  .exp #cost {
+    scroll-margin-top: 86px;
+  }
+}
+@media screen and (max-width: 1120px) {
+  .exp .report-jump {
+    top: 60px;
+  }
+  .exp section[id],
+  .exp #cost {
+    scroll-margin-top: 135px;
+  }
+}

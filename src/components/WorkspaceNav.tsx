@@ -1,0 +1,220 @@
+"use client";
+import { useEffect, useState, useRef } from "react";
+import { current, names } from "@/lib/employer";
+import "./workspace.css";
+
+export const savedKey = "summit-claims-v1";
+export type Pin = { name: string; href: string };
+export function savedViews(): Pin[] {
+  try {
+    return JSON.parse(localStorage.getItem(savedKey) || "[]").filter(
+      (p: Pin) => typeof p.name === "string" && p.href.startsWith("/reports?"),
+    );
+  } catch {
+    return [];
+  }
+}
+const icons = [
+  "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  "M3 20V4m0 16h18M7 15l4-5 4 2 6-8",
+  "M5 3h14v18H5zM9 8h6M9 12h6M9 16h4",
+  "M12 2l10 10-10 10L2 12zM9 12h6m-3-3v6",
+  "M4 5l2 2 4-4M13 6h8M4 13l2 2 4-4M13 14h8M4 21h17",
+  "M12 3a9 9 0 1 0 9 9h-9zM15 2v7h7a9 9 0 0 0-7-7z",
+  "M4 4h16v16H4zM8 8h8M8 12h8M8 16h4",
+  "M3 21V9l9-6 9 6v12H3zM9 21v-9h6v9",
+  "M10 3a7 7 0 1 1 0 14 7 7 0 1 1 0-14M15 15l6 6",
+];
+function Icon({ id }: { id: number }) {
+  return (
+    <svg
+      aria-hidden
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={icons[id]} />
+    </svg>
+  );
+}
+export function WorkspaceNav({
+  active,
+  driver = "",
+  summit = true,
+  reset,
+}: {
+  active: string;
+  driver?: string;
+  summit?: boolean;
+  reset?: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const [term, setTerm] = useState("");
+  const [pins, setPins] = useState<Pin[]>([]);
+  const [position, setPosition] = useState(0);
+  function open() {
+    setPins(savedViews());
+    setTerm("");
+    setPosition(0);
+    dialog.current?.showModal();
+    field.current?.focus();
+  }
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        open();
+      }
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  const context =
+    driver && driver !== "other" ? "&driver=" + encodeURIComponent(driver) : "";
+  const overview = (v: string) => "/?view=" + v + context;
+  const pages = [
+    ["Overview", overview("overview"), "Overview"],
+    ["Reports", "/reports", "Reports"],
+    [
+      "Claims",
+      "/reports?driver=" + encodeURIComponent(driver) + "#ledger",
+      "Claims",
+    ],
+    ["Opportunities", "/solutions", "Opportunities"],
+    ["Action plan", overview("actions"), "Actions"],
+    ["Outcomes", overview("outcomes"), "Outcomes"],
+    ["Client brief", overview("brief"), "Brief"],
+    ["Firm pilot", overview("pilot"), "Pilot"],
+  ];
+  const extra = summit
+    ? [
+        ["Financial reconciliation", "/reports#cost"],
+        ["Cost drivers", "/reports#bridge"],
+        ["Benchmarks", "/reports#bench"],
+        ["Rebate guarantees", "/reports#contract"],
+        ["Drug mix", "/reports#drugs"],
+        ["Downloads", "/reports#files"],
+        ...Object.entries(names).map(([id, label]) => [
+          label,
+          "/reports?driver=" + id + "#ledger",
+        ]),
+        ...pins.map((p) => ["Saved · " + p.name, p.href]),
+      ]
+    : [];
+  const q = term.trim().toLowerCase();
+  const results = [
+    ...pages,
+    ...extra,
+    ["Present", "/?present=1" + context],
+    ...(q && summit
+      ? Object.keys(current.drugs).map((drug) => [
+          drug,
+          "/reports?q=" + encodeURIComponent(drug) + "#ledger",
+        ])
+      : []),
+  ].filter(([label]) => label.toLowerCase().includes(q));
+  if (q && summit)
+    results.push([
+      "Search December claims for “" + term + "”",
+      "/reports?q=" + encodeURIComponent(term.trim()) + "#ledger",
+    ]);
+  return (
+    <aside className="work-nav">
+      <a href={overview("overview")} className="work-logo">
+        <i />
+        RxNext
+      </a>
+      <button className="jump" onClick={open}>
+        <Icon id={8} />
+        Find or jump<kbd>⌘ K</kbd>
+      </button>
+      <div className="work-list">
+        {pages.map(([label, url, v], i) => (
+          <div key={label}>
+            {i === 0 && <small>Client advisory</small>}
+            {i === 6 && <small>Present &amp; share</small>}
+            <a href={url} aria-current={active === v ? "page" : undefined}>
+              <Icon id={i} />
+              {label}
+            </a>
+          </div>
+        ))}
+        {reset && <button onClick={reset}>↻ Reset scenario</button>}
+        <p>
+          Synthetic data only
+          <br />
+          Saved on this device
+        </p>
+      </div>
+      <dialog
+        className="jump-box"
+        ref={dialog}
+        aria-label="Search workspaces and drugs"
+        onKeyDown={(e) => {
+          if (
+            e.target === field.current &&
+            e.key === "Enter" &&
+            results[position]
+          ) {
+            e.preventDefault();
+            dialog.current?.querySelectorAll("a")[position]?.click();
+          }
+          if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+            e.preventDefault();
+            const i = Math.max(
+              0,
+              Math.min(
+                results.length - 1,
+                position + (e.key === "ArrowDown" ? 1 : -1),
+              ),
+            );
+            setPosition(i);
+            dialog.current
+              ?.querySelectorAll("a")
+              [i]?.scrollIntoView({ block: "nearest" });
+          }
+        }}
+      >
+        <div className="jump-input">
+          <Icon id={8} />
+          <input
+            ref={field}
+            aria-label="Find a destination"
+            placeholder={
+              summit
+                ? "Search pages, drugs or saved views"
+                : "Search workspaces"
+            }
+            value={term}
+            onChange={(e) => {
+              setTerm(e.target.value);
+              setPosition(0);
+            }}
+          />
+          <button onClick={() => dialog.current?.close()}>Esc</button>
+        </div>
+        <div className="jump-results">
+          {results.map(([label, url], i) => (
+            <a
+              key={label + url}
+              className={position === i ? "highlight" : ""}
+              href={url}
+              onFocus={() => setPosition(i)}
+              onClick={() => dialog.current?.close()}
+            >
+              {label}
+              <span>↗</span>
+            </a>
+          ))}
+          {!results.length && <p>No results</p>}
+        </div>
+      </dialog>
+    </aside>
+  );
+}
