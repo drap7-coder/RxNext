@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { baseline, replay, floorKeys, type Terms } from "@/lib/claims/contract";
-import { current } from "@/lib/employer";
+import { current, employer } from "@/lib/employer";
 import { compactMoney, money, pct, roundedChange } from "@/lib/format";
 import { mix } from "@/lib/validation";
 import { Highlights, type Inspect } from "./MixReport";
@@ -105,7 +105,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
     <section className="cb-summary">
       <small>Fictional agreement · CB-23 · Jan 2023 – Dec 2024</small>
       <h2>Summit Industries × Clear Brook Rx</h2>
-      <p>Commercial pharmacy benefit · pass-through pricing · 46,000 active members each month</p>
+      <p>Commercial pharmacy benefit · pass-through pricing · {employer.lives.toLocaleString("en-US")} active members each month</p>
       <div className="cb-clauses">
         <div><strong>Pharmacy pricing</strong>Lower of the synthetic price ceiling or AWP less 82% generic, 18% brand or 16% specialty. Mail adds 3 discount points. Outside preferred subtracts 1.5 points.</div>
         <div><strong>Member cost sharing</strong>$75 individual Rx deductible except generics. $9 / $42 / $75 copays, 2.5× for 90 days. Specialty costs 20% up to $125. Annual member limit $2,000.</div>

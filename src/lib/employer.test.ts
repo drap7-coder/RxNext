@@ -5,6 +5,8 @@ import {
   months,
   employer,
   historical,
+  priorLargeSummit,
+  restoreEmployer,
   clientSnapshot,
   annualDelta,
 } from "./employer";
@@ -14,9 +16,11 @@ it("uses the identical experience after saving and reopening Summit", () => {
   expect(
     historical(sanitizeProjectionInputs(JSON.parse(JSON.stringify(employer)))),
   ).toBe(true);
-  expect(historical({ ...employer, lives: 50000 })).toBe(false);
+  expect(historical({ ...employer, lives: 25000 })).toBe(false);
+  expect(restoreEmployer(sanitizeProjectionInputs(priorLargeSummit))).toEqual(employer);
+  expect(historical({...priorLargeSummit,annualSpend:1e6})).toBe(false);
   expect(months).toHaveLength(24);
-  expect(months.every((m) => m.lives === 46000)).toBe(true);
+  expect(months.every((m) => m.lives === 23000)).toBe(true);
 });
 it("reconciles the year-over-year bridge including negative offsets", () => {
   const s = clientSnapshot(employer);

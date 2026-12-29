@@ -2,7 +2,7 @@ import {
   defaultProjectionInputs as base,
   type DemoProjectionInputs,
 } from "./claims";
-import { employer, previousSummit } from "./employer";
+import { employer, restoreEmployer } from "./employer";
 export const clients: DemoProjectionInputs[] = [
   employer,
   base,
@@ -60,7 +60,8 @@ export type Case = {
   notes: string;
 };
 export function caseKey(plan: DemoProjectionInputs, id: string) {
-  if (JSON.stringify(plan) === JSON.stringify(employer)) plan = previousSummit;
+  // Keep decisions based on a different population in their original browser keys.
+  plan = restoreEmployer(plan);
   return (
     "rxnext-review-v1:" +
     JSON.stringify([

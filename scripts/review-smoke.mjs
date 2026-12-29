@@ -1,11 +1,13 @@
 import { chromium } from "playwright";
-import { mkdirSync } from "fs";
+import { mkdirSync, readFileSync } from "fs";
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:3000";
 const OUT = process.env.OUT || "/tmp/rxnext-review";
 mkdirSync(OUT, { recursive: true });
 
 const results = [];
+const {years:[prior,current]}=JSON.parse(readFileSync(new URL("../src/lib/experience.json",import.meta.url),"utf8"));
+const savings = rate => "$"+Math.round(current.fills*rate/1000)+"k";
 
 async function shot(page, name) {
   const path = `${OUT}/review-${name}.png`;
@@ -40,6 +42,9 @@ async function runViewport(browser, label, size) {
   await page.getByText("Explore analytics →").click();
   await page.getByRole("heading",{name:"Other specialty"}).first().waitFor();
   await checkView("Analytics");
+  const heading=await page.locator(".analytics-head").innerText();
+  for(const text of ["25,000 distinct members","23,000 active each month",(prior.events+current.events).toLocaleString("en-US")+" transactions"])
+    if(!heading.includes(text))throw Error("Population mismatch "+text);
   await page.getByText("Compare opportunities →").click();
   await page.waitForURL(/opp=specialty/);
   await page.getByRole("link",{name:"Overview",exact:true}).click();
@@ -103,13 +108,13 @@ async function runViewport(browser, label, size) {
   const baseline=await model.innerText();
   await page.getByLabel("Preview administration fee").press("ArrowRight");
   await page.locator(".fee-preview button").click();
-  if(!((await model.innerText()).includes("$465k")))throw Error("Fee preview mismatch");
+  if(!((await model.innerText()).includes(savings(.95))))throw Error("Fee preview mismatch");
   await page.getByRole("button",{name:"Restore contract"}).click();
   await page.getByText("Fees · $ per fill",{exact:true}).click();
   await page.getByLabel("Administration",{exact:true}).fill("0.75");
   await runModel.click();
   const changed=await model.innerText();
-  if(!changed.includes("$489k"))throw Error("Expected $1 per net fill. Got "+changed);
+  if(!changed.includes(savings(1)))throw Error("Expected $1 per net fill. Got "+changed);
   await page.reload({waitUntil:"networkidle"});
   await model.waitFor({timeout:30000});
   if(await model.innerText()!==changed)throw Error("Scenario did not restore");

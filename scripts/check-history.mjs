@@ -21,6 +21,8 @@ for (const [key, rows] of expected.entries()) {
   assert.equal(actual.length, rows.length);
   assert(actual.every((row, i) => row === rows[i]), "Index row mismatch");
 }
+assert.equal(bucket("M25000"), 25000 % 256);
+assert.throws(() => bucket("M25001"));
 const sample = expected[0][0];
 const member = sample.split(",")[field.member];
 const csv = header + "\n" + sample;

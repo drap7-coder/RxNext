@@ -1,6 +1,6 @@
 "use client";
 import { demoReader } from "@/lib/claims/history";
-import { dimension, field, header, parseFile } from "@/lib/claims/synthetic.mjs";
+import { population, replacements, dimension, field, header, parseFile } from "@/lib/claims/synthetic.mjs";
 import { Composition, Channels, Classes, Calendar } from "./AnalyticsVisuals";
 import { DrugMix, Ranking, Highlights, type Facet } from "./MixReport";
 import { ContractModel } from "./ContractModel";
@@ -299,7 +299,7 @@ export function Experience() {
             <small>Synthetic commercial plan · Jan 2023 – Dec 2024</small>
             <h1>Analytics</h1>
             <p>
-              50,000 distinct members · 46,000 active each month ·{" "}
+              {count(population.distinct)} distinct members · {count(population.monthly)} active each month ·{" "}
               {count(a.events + b.events)} transactions
             </p>
           </div>
@@ -772,8 +772,8 @@ export function Experience() {
           <details>
             <summary>Model assumptions and limitations</summary>
             <p>
-              Seeded simulation with 50,000 distinct people, 4,000 exits matched
-              by 4,000 entries and a fixed 46,000 active lives. Coverage, age,
+              Seeded simulation with {count(population.distinct)} distinct people, {count(replacements)} exits matched
+              by {count(replacements)} entries and a fixed {count(population.monthly)} active lives. Coverage, age,
               family, therapy selection, adherence, seasonality, channel,
               pricing and settlement terms are fictional. This limited product
               list is not a complete formulary. No actual NDCs, medical claims,

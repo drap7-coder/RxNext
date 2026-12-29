@@ -12,7 +12,10 @@ No confidential or real member data belongs in this public demonstration.
 ## Reproduce the files
 
 Use Node 24. After npm ci, run npm run experience to regenerate monthly CSVs,
-annual gzip files, the eligibility roster and src/lib/experience.json. Commit
+annual gzip files, the eligibility roster, pricing tape and src/lib/experience.json.
+The same command refreshes analytics and history. After changing the simulation,
+run node scripts/stress.mjs to refresh the ten replications.
+Verify with node scripts/audit-experience.mjs and node scripts/check-history.mjs. Commit
 the generator and JSON together. npm run build regenerates the files, fails
 on summary drift, then reads back the exports before building the site.
 npm run dev also generates files. No external data connection is needed for
@@ -21,8 +24,8 @@ and Chromium available, run node scripts/review-smoke.mjs against BASE_URL.
 
 ## Scope
 
-2023–24, one seeded commercial population. Exactly 50,000 IDs across both
-years. Entries replace exits, keeping 46,000 enrolled each month. Mixed
+2023–24, one seeded commercial population. Exactly 25,000 IDs across both
+years. 2,000 entries replace 2,000 exits, keeping 23,000 enrolled each month. Mixed
 household roles, generated ages, sex, maintenance fills, acute seasonality,
 mail supply, variable refill gaps, GLP-1 starts, adalimumab switching,
 specialty outliers and failed/reversed adjudications. Clinical indications,
@@ -95,7 +98,7 @@ These are workflow references, not tests of authenticated competitor software.
 
 Generation also builds 256 public CSV partitions from the monthly files.
 A lookup fetches one partition and filters by exact member ID. This duplicates
-roughly 159 MiB of static data to reduce transfer per lookup. Each file contains
+roughly 93 MiB of static data to reduce transfer per lookup. Each file contains
 multiple fictional members. Partitioning provides no access control.
 Run node scripts/check-history.mjs after generation with Node 24 to check every
 indexed event and exercise a single-request lookup.

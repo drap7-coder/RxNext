@@ -24,6 +24,7 @@ import { signedPercent } from "@/lib/metric-tone";
 import { TrendChart } from "@/components/TrendChart";
 import { WorkspaceNav } from "@/components/WorkspaceNav";
 import { restoreEmployer, historical, clientSnapshot, current as latest } from "@/lib/employer";
+import { population } from "@/lib/claims/synthetic.mjs";
 import { historicalReviews } from "@/lib/studio";
 
 const views = ["Overview", "Actions", "Outcomes", "Brief", "Pilot"];
@@ -537,7 +538,7 @@ export default function Studio() {
                   <details className="review-more"><summary>Monthly trends and claim volume</summary>
                   <TrendChart driver={d.id} />
                   <div className="trend-note">
-                    50,000 distinct members ·{" "}
+                    {population.distinct.toLocaleString("en-US")} distinct members ·{" "}
                     {data.count.toLocaleString("en-US")} transactions ·{" "}
                     {compact(latest.net / 100)} in 2024 net plan cost
                   </div></details>

@@ -1,4 +1,4 @@
-import { header } from "../src/lib/claims/synthetic.mjs";
+import { header, population, replacements } from "../src/lib/claims/synthetic.mjs";
 import { baseline, price as adjudicate, rejectReason, tiers, accumulator, replay } from "../src/lib/claims/contract.ts";
 import assert from "node:assert/strict";
 const tape = [];
@@ -202,8 +202,10 @@ function flush(m) {
   appendFileSync(files[m], buffers[m].join(""));
   buffers[m] = [];
 }
+assert.equal(population.monthly % 4, 0);
+assert.equal(replacements % 4, 0);
 let parent = 0;
-for (let i = 0; i < 50000; i++) {
+for (let i = 0; i < population.distinct; i++) {
   const id = "M" + String(i + 1).padStart(5, "0");
   const family = Math.floor(i / 4);
   const role = ["Employee", "Employee", "Spouse", "Dependent"][i % 4];
@@ -217,8 +219,8 @@ for (let i = 0; i < 50000; i++) {
           ? parent
           : 22 + n(43);
   const sex = chance(0.51) ? "F" : "M";
-  const entry = i >= 46000 ? 1 + (Math.floor((i - 46000) / 4) % 23) : 0;
-  const exit = i < 4000 ? 1 + (family % 23) : 24;
+  const entry = i >= population.monthly ? 1 + (Math.floor((i - population.monthly) / 4) % 23) : 0;
+  const exit = i < replacements ? 1 + (family % 23) : 24;
   members.push(
     [
       id,
@@ -542,6 +544,7 @@ for (let i = 0; i < 50000; i++) {
   }
 }
 if (!replicate) months.forEach((_, i) => flush(i));
+assert(months.every(m => m.lives === population.monthly));
 if (!replicate) writeFileSync(dir + "members.csv", members.join("\n") + "\n");
 for (const [i, y] of years.entries()) {
   y.top1 = costs[i]

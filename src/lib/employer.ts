@@ -17,11 +17,14 @@ export const employer: DemoProjectionInputs = {
   specialtySharePercent: (100 * current.channels.Specialty.net) / current.net,
   pressurePoint: "glp1",
 };
-// Recognize the prior seed only. Custom plans with the same name remain scenarios.
-export const previousSummit = {...employer, annualSpend:54328346.68,
+// Migrate only exact, previously published demo selections. Leave custom plans alone.
+export const previousSummit = {...employer, lives:46000, annualSpend:54328346.68,
   trendPercent:7.048732575198624,specialtySharePercent:44.841107887346894};
+export const priorLargeSummit = {...employer, lives:46000, annualSpend:53619951.82,
+  trendPercent:7.116938677622264,specialtySharePercent:45.52268508322485};
 export function restoreEmployer(p: DemoProjectionInputs) {
-  return JSON.stringify(p) === JSON.stringify(previousSummit) ? employer : p;
+  return [previousSummit, priorLargeSummit].some(seed =>
+    JSON.stringify(p) === JSON.stringify(seed)) ? employer : p;
 }
 export const historical = (p: DemoProjectionInputs) =>
   JSON.stringify(restoreEmployer(p)) === JSON.stringify(employer);

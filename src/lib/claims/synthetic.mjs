@@ -1,10 +1,13 @@
 // Strict contract for the generator's unquoted CSV only. Never accept uploads here.
+// Two-year roster. Each exiting family is replaced in the same month.
+export const population = Object.freeze({distinct: 25000, monthly: 23000});
+export const replacements = population.distinct - population.monthly;
 export const header = "id,member,date,status,original,drug,class,group,channel,network,quantity,days,ingredient,fee,memberPaid,plan,earned,received,admin,net,refill,reason,type,pharmacy,rx,tier,awp,ceiling,deductible,pa,rebateBps";
 const columns = header.split(",");
 export const field = Object.fromEntries(columns.map((name, i) => [name, i]));
 
 export function bucket(member) {
-  if (!/^M\d{5}$/.test(member) || +member.slice(1) < 1 || +member.slice(1) > 50000)
+  if (!/^M\d{5}$/.test(member) || +member.slice(1) < 1 || +member.slice(1) > population.distinct)
     throw Error("Invalid synthetic member");
   return +member.slice(1) % 256;
 }

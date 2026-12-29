@@ -13,7 +13,12 @@ for (const line of csv("members.csv").slice(1)) {
   assert(start <= end && !eligibility.has(member));
   eligibility.set(member, [start, end]);
 }
-assert.equal(eligibility.size, 50000);
+assert.equal(eligibility.size, 25000);
+const roster = [...eligibility.values()];
+assert.equal(roster.filter(([start])=>start !== "2023-01").length, 2000);
+assert.equal(roster.filter(([,end])=>end !== "2024-12").length, 2000);
+const withTransactions = new Set();
+let eventCount = 0;
 const ids = new Uint8Array(1 + years[0].events + years[1].events);
 const fields = [
   "ingredient",
@@ -52,6 +57,7 @@ for (const [i, y] of years.entries()) {
         totals.lives++;
         if (!costs.has(member)) costs.set(member, 0);
       }
+    assert.equal(totals.lives, 23000);
     let previous;
     for (let r = 1; r < rows.length; r++) {
       const row = rows[r].split(",");
@@ -70,6 +76,8 @@ for (const [i, y] of years.entries()) {
       const key = Number(id.slice(1));
       assert(key > 0 && ids[key] === 0);
       ids[key] = 1;
+      eventCount++;
+      withTransactions.add(member);
       const [start, end] = eligibility.get(member);
       assert(
         date.startsWith(month.month) &&
@@ -214,3 +222,7 @@ for (const [i, y] of years.entries()) {
   console.log(year, y.events, "events verified · net cents", y.net);
 }
 assert.equal(ids.indexOf(0, 1), -1);
+
+assert.equal(eventCount, ids.length - 1);
+console.log("Distinct eligible", eligibility.size, "with events", withTransactions.size,
+  "without events", eligibility.size - withTransactions.size, "transactions",eventCount);

@@ -1,4 +1,5 @@
 // Fixed, adjacent seeds. Replications skip all writes and exercise the same generator.
+import { population } from "../src/lib/claims/synthetic.mjs";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -21,7 +22,7 @@ for (let seed = 437291; seed <= 437300; seed++) {
       y.net,
       y.specialty + y.biosimilar + y.other + y.glp1 + y.rebate,
     );
-    assert.equal(y.lives, 552000);
+    assert.equal(y.lives, 12 * population.monthly);
   }
   const net = (y) => (y.plan + y.memberPaid - y.received) / y.lives;
   results.push({
