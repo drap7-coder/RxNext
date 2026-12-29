@@ -6,10 +6,9 @@ const tape = [];
 import {
   mkdirSync,
   writeFileSync,
-  appendFileSync,
   readFileSync,
 } from "node:fs";
-import { gzipSync } from "node:zlib";
+import { gzipSync, gunzipSync } from "node:zlib";
 const dir = "public/experience/";
 mkdirSync(dir, { recursive: true });
 // Replicate mode exercises population sensitivity without replacing the demo.
@@ -70,8 +69,9 @@ const costs = [[], []];
 const members = [
   "member,family,relationship,ageAtEntry,sex,firstMonth,lastMonth",
 ];
-const files = months.map((m) => dir + m.month + ".csv");
-if (!replicate) files.forEach((f) => writeFileSync(f, header + "\n"));
+const files = months.map((m) => dir + m.month + ".csv.gz");
+// Keep raw chunks out of public, even during generation.
+const chunks = months.map(() => [Buffer.from(header + "\n")]);
 const buffers = months.map(() => []);
 // name, class, type, package price in dollars, rebate fraction, quantity, days
 const chronic = [
@@ -199,7 +199,7 @@ const cutoffs = Array.from(
 );
 let sequence = 0;
 function flush(m) {
-  appendFileSync(files[m], buffers[m].join(""));
+  chunks[m].push(Buffer.from(buffers[m].join("")));
   buffers[m] = [];
 }
 assert.equal(population.monthly % 4, 0);
@@ -543,7 +543,11 @@ for (let i = 0; i < population.distinct; i++) {
     if (entry < (y + 1) * 12 && exit > y * 12) costs[y].push(spend[y]);
   }
 }
-if (!replicate) months.forEach((_, i) => flush(i));
+if (!replicate) files.forEach((file, i) => {
+  flush(i);
+  writeFileSync(file, gzipSync(Buffer.concat(chunks[i])));
+  chunks[i] = [];
+});
 assert(months.every(m => m.lives === population.monthly));
 if (!replicate) writeFileSync(dir + "members.csv", members.join("\n") + "\n");
 for (const [i, y] of years.entries()) {
@@ -594,7 +598,7 @@ writeFileSync("src/lib/experience.json", result);
 for (const year of [2023, 2024]) {
   const csv = files
     .filter((f) => f.includes(String(year)))
-    .map((f, i) => readFileSync(f, "utf8").slice(i ? header.length + 1 : 0))
+    .map((f, i) => gunzipSync(readFileSync(f)).toString("utf8").slice(i ? header.length + 1 : 0))
     .join("");
   writeFileSync(dir + year + ".csv.gz", gzipSync(csv, { level: 3 }));
 }

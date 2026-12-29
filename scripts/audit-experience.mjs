@@ -4,7 +4,9 @@ import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 const { years, months } = JSON.parse(readFileSync("src/lib/experience.json"));
 const csv = (file) =>
-  readFileSync("public/experience/" + file, "utf8")
+  (file === "members.csv"
+    ? readFileSync("public/experience/" + file, "utf8")
+    : gunzipSync(readFileSync("public/experience/" + file + ".gz")).toString())
     .trimEnd()
     .split("\n");
 const eligibility = new Map();

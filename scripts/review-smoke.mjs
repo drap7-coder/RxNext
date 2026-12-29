@@ -1,3 +1,5 @@
+import { gunzipSync } from "node:zlib";
+import { bucket, header } from "../src/lib/claims/synthetic.mjs";
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "fs";
 
@@ -21,6 +23,12 @@ async function runViewport(browser, label, size) {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   const log = (msg) => results.push(`[${label}] ${msg}`);
+
+  async function download(control, filename) {
+    const [file] = await Promise.all([page.waitForEvent("download"), control.click()]);
+    if (file.suggestedFilename() !== filename) throw Error("Unexpected filename for " + filename);
+    return readFileSync(await file.path());
+  }
 
   async function checkView(name) {
     const nav = page.getByRole("navigation", {name:"Client review"});
@@ -64,7 +72,11 @@ async function runViewport(browser, label, size) {
   await page.locator(".pulse-months button").first().click();
   await page.waitForURL(/month=2023-01/);
   await page.locator("#ledger tbody tr button").nth(1).click();
-  await page.getByText(/Download member history/).waitFor();
+  const member = (await page.locator("#ledger tbody tr button").nth(1).innerText()).split(" ")[0];
+  const history = await download(page.getByText(/Download member history/),"Summit-"+member+".csv");
+  const part = gunzipSync(readFileSync("public/experience/history/"+bucket(member)+".csv.gz"));
+  const matching = part.toString().split("\n").filter(line=>line.split(",")[1]===member);
+  if(!matching.length || history.toString()!==[header,...matching,""].join("\n"))throw Error("Member CSV mismatch");
   const tabs = page.getByRole("navigation",{name:"Analytics sections"});
   const tab = async name => {
     await tabs.getByRole("link",{name,exact:true}).click();
@@ -137,6 +149,10 @@ async function runViewport(browser, label, size) {
   await page.locator("#ledger tbody tr").first().waitFor();
   await page.getByLabel("Claim search").fill("Ozempic");
   await page.locator("#ledger tbody tr").first().waitFor();
+  const m = await page.getByLabel("Service month").inputValue();
+  const filtered = await download(page.getByText(/Filtered CSV/),"Summit-"+m+".csv");
+  const rows = filtered.toString().trimEnd().split("\n");
+  if(rows.shift()!==header || !rows.length || rows.some(r=>!r.includes("Ozempic")))throw Error("Filtered CSV mismatch");
   await shot(page, `${label}-reports`);
   await page.getByText("Compare options",{exact:true}).click();
   await page.getByRole("heading", { name: "GLP-1 therapies review" }).waitFor();
@@ -233,6 +249,15 @@ async function runViewport(browser, label, size) {
   await tab("Claims explorer");
   await page.getByText("Downloads & methodology",{exact:true}).click();
   await page.locator("#files[open]").waitFor();
+  const monthly = (await page.getByLabel("Service month").inputValue())+".csv";
+  for(const file of [monthly,"members.csv","2023.csv.gz","2024.csv.gz"]){
+    const saved = await download(page.locator('#files a[download]').filter({hasText:file}),file);
+    const raw = readFileSync("public/experience/"+file+(file===monthly?".gz":""));
+    const archive = file.endsWith(".gz");
+    if(!(archive?gunzipSync(saved):saved).equals(archive||file===monthly?gunzipSync(raw):raw))
+      throw Error("Downloaded contents mismatch "+file);
+  }
+  log("Monthly, annual, eligibility, filtered and member downloads passed");
   await page.getByRole("link",{name:"Overview",exact:true}).click();
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Client", {exact:true}).selectOption("2");

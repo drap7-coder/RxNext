@@ -1,4 +1,5 @@
 // Only run after generation. Keep the independent reconciliation audit separate.
+import { gzipSync, gunzipSync } from "node:zlib";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { bucket, field, header, parseFile } from "../src/lib/claims/synthetic.mjs";
 
@@ -6,7 +7,7 @@ const root = "public/experience";
 const { months } = JSON.parse(readFileSync("src/lib/experience.json", "utf8"));
 const parts = new Map();
 for (const { month, events } of months) {
-  const rows = parseFile(readFileSync(root + "/" + month + ".csv", "utf8"), month);
+  const rows = parseFile(gunzipSync(readFileSync(root + "/" + month + ".csv.gz")).toString(), month);
   if (rows.length !== events) throw Error("Unexpected event count for " + month);
   for (const row of rows) {
     const key = bucket(row.split(",")[field.member]);
@@ -16,5 +17,5 @@ for (const { month, events } of months) {
 }
 mkdirSync(root + "/history", { recursive: true });
 for (const [key, rows] of parts)
-  writeFileSync(root + "/history/" + key + ".csv", [header, ...rows].join("\n") + "\n");
+  writeFileSync(root + "/history/" + key + ".csv.gz", gzipSync([header, ...rows].join("\n") + "\n"));
 console.log("Generated", parts.size, "synthetic history partitions");

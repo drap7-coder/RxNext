@@ -1,10 +1,11 @@
 // Run after generation. Uses only the synthetic demo and Node built-ins.
 import assert from "node:assert/strict";
+import { gunzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import { demoReader } from "../src/lib/claims/history.ts";
 import { bucket, field, header, parseFile } from "../src/lib/claims/synthetic.mjs";
 
-const read = path => readFileSync("public/experience/" + path + ".csv", "utf8");
+const read = path => gunzipSync(readFileSync("public/experience/" + path + ".csv.gz")).toString();
 const { months } = JSON.parse(readFileSync("src/lib/experience.json", "utf8"));
 const expected = Array.from({ length: 256 }, () => []);
 for (const { month } of months) {

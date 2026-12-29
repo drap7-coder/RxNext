@@ -94,14 +94,29 @@ These are workflow references, not tests of authenticated competitor software.
 - [Rightway](https://www.rightwayhealthcare.com/resources/blog/pbm-reporting-and-analytics) describes recurring employer reviews. RxNext can present recommendations but cannot verify actual intervention outcomes.
 - [PSG](https://www.psgconsults.com/solutions/artemetrx/extend/) illustrates saved reports and drug lookup. [Power BI](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-drillthrough) and [Tableau](https://help.tableau.com/current/pro/desktop/en-gb/actions_dashboards.htm) illustrate carrying context into a drilldown. Test this by saving a filtered claims view and returning to it.
 
-## Synthetic member history
+## Synthetic downloads and member history
 
-Generation also builds 256 public CSV partitions from the monthly files.
-A lookup fetches one partition and filters by exact member ID. This duplicates
-roughly 93 MiB of static data to reduce transfer per lookup. Each file contains
-multiple fictional members. Partitioning provides no access control.
-Run node scripts/check-history.mjs after generation with Node 24 to check every
-indexed event and exercise a single-request lookup.
+The 24 monthly CSVs and 256 member history partitions are stored as gzip
+files. Next.js rewrites their original .csv URLs and sends Content-Encoding
+gzip so browsers receive plain CSV. Serve with Next.js and verify these
+headers on a preview before release. A bare static file server will not
+apply these rules. The eligibility roster and contract tape stay unchanged.
+The annual .csv.gz downloads remain compressed archives.
+
+When upgrading an existing checkout, move the old generated public/experience
+directory outside public before regeneration. Raw CSVs would otherwise take
+precedence over rewritten paths. The generator checks the expected 284 files
+and a 64,000,000-byte dataset budget. At 25,000 lives the local build uses
+about 56 MB, including about 15 MB for the history index. This excludes
+framework output and hosting overhead.
+
+Each history lookup fetches one partition and filters by exact member ID.
+Each file contains multiple fictional members. Partitioning provides no
+access control. Run node scripts/check-history.mjs after generation to
+verify every indexed event. With the server running, use
+`BASE_URL=http://127.0.0.1:3000 node scripts/check-assets.mjs --served`
+to compare all browser-facing file contents with the local build. The
+browser walkthrough also verifies filenames and downloaded contents.
 
 The strict parser in src/lib/claims/synthetic.mjs accepts only the generator's
 unquoted schema. Keep real files out of this workflow. A private implementation

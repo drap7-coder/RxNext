@@ -1,10 +1,13 @@
 // Read the released CSV schema, independent of the simulation's running totals.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dimension } from "../src/lib/claims/synthetic.mjs";
+import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 const { years, months } = JSON.parse(readFileSync("src/lib/experience.json"));
 const read = (f) =>
-  readFileSync("public/experience/" + f + ".csv", "utf8")
+  (f === "members"
+    ? readFileSync("public/experience/members.csv", "utf8")
+    : gunzipSync(readFileSync("public/experience/" + f + ".csv.gz")).toString())
     .trimEnd()
     .split("\n")
     .slice(1);
