@@ -16,17 +16,13 @@ import {
   type Case,
 } from "@/lib/studio";
 import "./studio.css";
+import { TrendChart } from "@/components/TrendChart";
 import { WorkspaceNav } from "@/components/WorkspaceNav";
-import {
-  historical,
-  clientSnapshot,
-  current as latest,
-  months,
-} from "@/lib/employer";
+import { historical, clientSnapshot, current as latest } from "@/lib/employer";
 import { historicalReviews } from "@/lib/studio";
 
 const views = ["Overview", "Actions", "Outcomes", "Brief", "Pilot"];
-const colors = ["#5fe3e0", "#9688ff", "#ffac65", "#70a7ff", "#67778e"];
+const colors = ["#5fe3e0", "#9688ff", "#ffac65", "#70a7ff", "#91a4c1"];
 function Flow({ values }: { values: number[] }) {
   const total = values.reduce((s, v) => s + Math.abs(v), 0);
   return (
@@ -169,6 +165,7 @@ export default function Studio() {
   const delta = data.delta;
   const balance = data.balance;
   const values = [...drivers.map((x) => x.dollars), balance];
+  const magnitude = values.reduce((sum, v) => sum + Math.abs(v), 0) || 1;
   const share = delta ? Math.round((d.dollars / delta) * 100) : 0;
   function load(p: DemoProjectionInputs) {
     setPlan(p);
@@ -392,8 +389,29 @@ export default function Studio() {
           historyMode ? "2024 net PMPM" : "Projected PMPM",
           money((plan.annualSpend / 12 + delta) / plan.lives, 2),
         ],
-      ].map(([label, n]) => (
+      ].map(([label, n], i) => (
         <div key={label}>
+          <svg
+            className="metric-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d={
+                [
+                  "M15 21v-2a6 5 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 4 0 7 M18 15q4 1 3 6",
+                  "M3 6h18v14H3z M3 6l14-4v4 M21 11h-6v4h6",
+                  "M3 17l7-7 4 4 7-9 M14 5h7v7",
+                  "M12 2a10 10 0 1 0 .01 0 M15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9 M12 6v2m0 8v2",
+                ][i]
+              }
+            />
+          </svg>
           <small>{label}</small>
           <b>{n}</b>
         </div>
@@ -551,7 +569,84 @@ export default function Studio() {
                     ↗
                   </a>
                 </div>
-                <div>{chart}</div>
+                <div className="variance">
+                  <svg
+                    viewBox="0 0 260 260"
+                    role="img"
+                    aria-label="Monthly change by driver. Arc lengths show absolute amounts. Negative values offset increases."
+                  >
+                    <circle
+                      cx="130"
+                      cy="130"
+                      r="123"
+                      fill="none"
+                      stroke="#a5ceff"
+                      opacity=".5"
+                      strokeWidth="5"
+                      strokeDasharray="1 5.44"
+                    />
+                    <circle
+                      cx="130"
+                      cy="130"
+                      r="84"
+                      fill="#071b36"
+                      stroke="#ffffff26"
+                    />
+                    {values.map((v, i) => {
+                      const size = (Math.abs(v) / magnitude) * 100;
+                      const start =
+                        (values
+                          .slice(0, i)
+                          .reduce((a, b) => a + Math.abs(b), 0) /
+                          magnitude) *
+                        100;
+                      const active = drivers[i]?.id === d.id;
+                      return (
+                        <circle
+                          key={i}
+                          transform="rotate(-90 130 130)"
+                          cx="130"
+                          cy="130"
+                          r="101"
+                          pathLength="100"
+                          fill="none"
+                          stroke={colors[i]}
+                          strokeWidth={active ? 28 : 18}
+                          opacity={active ? 1 : 0.8}
+                          strokeDasharray={
+                            Math.max(size * 0.8, size - 0.9) + " 100"
+                          }
+                          strokeDashoffset={-start}
+                          style={{
+                            filter: active
+                              ? "drop-shadow(0 0 6px " + colors[i] + "66)"
+                              : undefined,
+                          }}
+                        />
+                      );
+                    })}
+                    <text
+                      x="130"
+                      y="120"
+                      textAnchor="middle"
+                      fill="#b7cee9"
+                      fontSize="11"
+                      letterSpacing="1.8"
+                    >
+                      NET / MONTH
+                    </text>
+                    <text
+                      x="130"
+                      y="151"
+                      textAnchor="middle"
+                      fill="white"
+                      fontSize="25"
+                      fontWeight="750"
+                    >
+                      {money(delta)}
+                    </text>
+                  </svg>
+                </div>
                 <div>
                   {[
                     ...drivers.map((x) => x.name),
@@ -559,6 +654,7 @@ export default function Studio() {
                   ].map((label, i) => (
                     <button
                       key={label}
+                      aria-pressed={drivers[i]?.id === d.id}
                       disabled={i === 4}
                       onClick={() => go("Overview", drivers[i].id)}
                     >
@@ -567,56 +663,19 @@ export default function Studio() {
                       <b>{money(values[i])}</b>
                     </button>
                   ))}
-                  <small>
-                    {historyMode ? "Avg monthly change" : "Monthly change"} ·{" "}
-                    {money(delta)}
-                  </small>
+                  <small>Arc size = absolute monthly change</small>
                 </div>
               </div>
               {kpis}
               {historyMode && (
-                <article className="experience-strip">
-                  <small>
+                <>
+                  <TrendChart />
+                  <div className="trend-note">
                     50,000 distinct members ·{" "}
-                    {data.count.toLocaleString("en-US")} transactions · Jan 2023
-                    – Dec 2024
-                  </small>
-                  <h2>{money(latest.net / 100)} in 2024 net plan cost</h2>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "end",
-                      gap: "0.65%",
-                      height: 88,
-                    }}
-                  >
-                    {months.map((m, i) => (
-                      <a
-                        key={m.month}
-                        style={{
-                          flex: 1,
-                          background: i < 12 ? "#97acde" : "#2460d9",
-                          borderRadius: "4px 4px 0 0",
-                          height:
-                            (m.net / Math.max(...months.map((x) => x.net))) *
-                              100 +
-                            "%",
-                        }}
-                        href={"/reports?month=" + m.month}
-                        aria-label={m.month + " " + money(m.net / 100)}
-                        title={m.month + " · " + money(m.net / 100)}
-                      />
-                    ))}
+                    {data.count.toLocaleString("en-US")} transactions ·{" "}
+                    {money(latest.net / 100)} in 2024 net plan cost
                   </div>
-                  <div className="s-links">
-                    <a href="/reports">Compare years &amp; benchmarks →</a>
-                    <a href="/reports#ledger">Explore claims →</a>
-                  </div>
-                  <p>
-                    Bar height shows net plan cost by month. The flow above uses
-                    absolute widths. Negative amounts offset increases.
-                  </p>
-                </article>
+                </>
               )}
               <div className="s-grid">
                 <article>

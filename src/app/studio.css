@@ -454,8 +454,310 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
-.studio .s-chip[aria-pressed="true"] {background:#214ca4;color:white}
-.studio form button:disabled {opacity:.5;cursor:default}
-.guided-response {margin-top:16px;padding:16px;border-left:4px solid #2658bb;background:#eff6ff;border-radius:8px;overflow-wrap:anywhere}
-.guided-response a {color:#204ea3;font-weight:650}
-#guided-result {scroll-margin-bottom:32px}
+.studio .s-chip[aria-pressed="true"] {
+  background: #214ca4;
+  color: white;
+}
+.studio form button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.guided-response {
+  margin-top: 16px;
+  padding: 16px;
+  border-left: 4px solid #2658bb;
+  background: #eff6ff;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.guided-response a {
+  color: #204ea3;
+  font-weight: 650;
+}
+#guided-result {
+  scroll-margin-bottom: 32px;
+}
+.studio.s-shell {
+  background: linear-gradient(155deg, #eaf1fe, #f6f9fe 50%);
+}
+.s-hero,
+.studio.s-show {
+  background:
+    radial-gradient(ellipse at 48% 30%, #17498088, transparent 55%),
+    radial-gradient(circle at 0 110%, #007f893d, transparent 39%),
+    linear-gradient(120deg, #091d43, #0d2246 48%, #071831);
+  box-shadow: 0 16px 34px #13275420;
+}
+.s-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.s-hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#b6eaff42 0.85px, transparent 1px) 0 0 / 13px 13px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 12%,
+    black 50%,
+    transparent 82%
+  );
+  z-index: -1;
+}
+.s-hero a {
+  display: inline-block;
+  border: 1px solid #70e5dc55;
+  background: #54f5eb0f;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.s-hero a:hover {
+  background: #54f5eb24;
+}
+.variance svg {
+  width: 100%;
+  max-width: 270px;
+  display: block;
+  margin: auto;
+  overflow: visible;
+}
+.s-hero button {
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  gap: 8px;
+}
+.s-hero button[aria-pressed="true"] {
+  background: #ffffff13;
+  border-color: #bbdfff40;
+}
+.s-hero button i {
+  flex: none;
+}
+.s-hero button + small {
+  font-size: 10px;
+  color: #b3c7e3;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.s-kpis {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  gap: 14px;
+  align-items: stretch;
+}
+.studio .s-kpis > div {
+  border: 1px solid #dbe4f2;
+  box-shadow: 0 4px 14px #23446e08;
+  background: white;
+  padding: 18px;
+  border-radius: 16px;
+  min-width: 0;
+}
+.metric-icon {
+  width: 34px;
+  padding: 7px;
+  background: #edf3ff;
+  color: #2459dc;
+  border-radius: 10px;
+  float: right;
+}
+.s-kpis > div:nth-child(2) svg {
+  background: #efedff;
+  color: #7053c8;
+}
+.s-kpis > div:nth-child(3) svg {
+  background: #fff2df;
+  color: #b86500;
+}
+.s-kpis > div:last-child svg {
+  background: #dcf8f5;
+  color: #007d79;
+}
+.s-kpis small {
+  letter-spacing: 0.04em;
+}
+.trend-top,
+.trend-summary,
+.trend-switch,
+.trend-summary span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.trend-top {
+  justify-content: space-between;
+  gap: 8px;
+}
+.trend-switch {
+  background: #edf2fa;
+  padding: 4px;
+  border-radius: 10px;
+}
+.trend-switch button {
+  padding: 7px 15px;
+  font-size: 13px;
+  color: #536683;
+}
+.trend-switch button[aria-pressed="true"] {
+  background: white;
+  color: #164cd6;
+  border-radius: 7px;
+  box-shadow: 0 2px 5px #10234a20;
+}
+.trend-summary {
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+  margin: 14px 0 32px;
+}
+.trend-summary span {
+  gap: 6px;
+  color: #536683;
+}
+.trend-summary i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.trend-summary b {
+  color: #112342;
+}
+.trend-summary strong {
+  background: #e8efff;
+  color: #164bc3;
+  padding: 3px 9px;
+  border-radius: 8px;
+}
+.trend-plot {
+  position: relative;
+  height: 190px;
+  margin: 0 18px 54px 56px;
+}
+.trend-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.trend-rule {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed #dfe7f3;
+}
+.trend-rule span,
+.trend-month button {
+  font-size: 12px;
+  color: #536683;
+  position: absolute;
+}
+.trend-rule span {
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+}
+.trend-month {
+  position: absolute;
+  height: 100%;
+  width: 9%;
+  transform: translateX(-50%);
+}
+.trend-month.picked:before {
+  content: "";
+  height: 100%;
+  position: absolute;
+  left: 50%;
+  border-left: 1px dashed #517ae3;
+}
+.trend-month button {
+  top: 104%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 0;
+  width: 100%;
+}
+.trend-month.picked button {
+  color: #124de0;
+}
+.trend-month a {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 10px;
+  width: 10px;
+  border: 2px solid white;
+  background: #8399bc;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #8399bc;
+}
+.trend-month a:last-child {
+  background: #225bea;
+  box-shadow: 0 0 0 1px #225bea;
+}
+.trend-month.picked a {
+  height: 14px;
+  width: 14px;
+}
+.trend-note {
+  text-align: center;
+  font-size: 12px;
+  color: #566886;
+  margin: -5px auto 18px;
+}
+@media (min-width: 1121px) {
+  .s-hero {
+    grid-template-columns: 1fr 0.95fr 1.15fr;
+  }
+}
+@media (max-width: 1240px) {
+  .studio .s-kpis > div {
+    padding: 13px;
+  }
+  .metric-icon {
+    float: none;
+    margin-bottom: 6px;
+  }
+  .s-kpis {
+    gap: 9px;
+  }
+}
+@media (max-width: 730px) {
+  .s-hero .variance svg {
+    max-height: 200px;
+  }
+  .trend-month button {
+    font-size: 10px;
+  }
+  .trend-summary {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .trend-plot {
+    margin-left: 41px;
+    margin-right: 6px;
+  }
+  .trend-rule span {
+    font-size: 10px;
+    right: calc(100% + 6px);
+  }
+  .trend-switch button {
+    padding: 7px 11px;
+  }
+  .s-kpis small {
+    font-size: 10px;
+  }
+  .studio header select {
+    max-width: 100%;
+  }
+  .trend-month a {
+    width: 8px;
+    height: 8px;
+  }
+  .trend-month.picked a {
+    width: 10px;
+    height: 10px;
+  }
+}
