@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { channels, mix, settlement, floors } from "./validation";
-import { current } from "./employer";
+import { channels, mix, oldMix, settlement, floors } from "./validation";
+import { current, prior } from "./employer";
 import reps from "./replicates.json";
 it("keeps floor protection separate from unpaid earned credits", () => {
   const example = { fills: 2, earned: 50000, received: 45000 };
@@ -32,4 +32,14 @@ it("reproduces Summit as the first of ten populations", () => {
   expect(new Set(reps.map((r) => r.seed)).size).toBe(10);
   expect(reps[0].pmpm).toBe(current.net / current.lives / 100);
   expect(reps[0].top1).toBe(current.top1 / current.net);
+});
+
+it("ties the gross-to-net report to both years of synthetic plan activity", () => {
+  for (const [year, report] of [[prior, oldMix], [current, mix]] as const) {
+    const { Brand, Generic, Specialty } = report.breakdown.type;
+    expect(year.plan).toBe(year.ingredient + year.fee - year.memberPaid);
+    expect(year.net).toBe(year.plan + year.admin - year.received);
+    expect(year.net).toBe(Brand.net + Generic.net + Specialty.net);
+    expect(year.lives).toBe(12 * 23000);
+  }
 });

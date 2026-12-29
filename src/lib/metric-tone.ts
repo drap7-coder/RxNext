@@ -1,6 +1,8 @@
+import { money, visibleValue } from "./format";
+
 /**
  * Semantic tone for pharmacy metrics.
- * Cost/variance-up is adverse; savings / opportunity value / positive ROI is favorable.
+ * Increased costs are adverse. Increased savings are favorable.
  */
 export type MetricTone = "adverse" | "favorable" | "neutral";
 
@@ -24,22 +26,26 @@ export function toneClass(tone: MetricTone, prefix = "delta"): string {
   return `${prefix}--${tone}`;
 }
 
-/** Signed currency for deltas, e.g. +$740,320 / -$12,000 */
-export function signedMoney(n: number, digits = 0): string {
-  const abs = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: digits,
-  }).format(Math.abs(n));
-  if (n > 0) return `+${abs}`;
-  if (n < 0) return `-${abs}`;
-  return abs;
+/** The sign describes direction. The metric determines whether that direction helps. */
+export function changeClass(value: number, kind: "cost" | "savings" | "neutral", digits = 2) {
+  if (kind === "neutral") return toneClass("neutral");
+  return toneClass(metricTone(visibleValue(value, digits), { higherIsWorse: kind === "cost" }));
 }
 
-/** Signed percent chip, e.g. +18.4% */
-export function signedPercent(n: number, digits = 1): string {
-  const body = `${Math.abs(n).toFixed(digits)}%`;
-  if (n > 0) return `+${body}`;
-  if (n < 0) return `-${body}`;
-  return body;
+export function netLabel(value: number) {
+  if (!Number.isFinite(value)) return "Unavailable";
+  const shown = visibleValue(value, 0);
+  return shown > 0 ? "Net savings" : shown < 0 ? "Net loss" : "Break-even";
+}
+
+/** Year-one results are outcomes, not changes from last year. Always render the label with the amount. */
+export function netResult(value: number) {
+  const label = netLabel(value);
+  const amount = money(Math.abs(value));
+  return {
+    label,
+    amount,
+    summary: visibleValue(value, 0) ? label + " of " + amount : label,
+    className: changeClass(value, "savings", 0),
+  };
 }

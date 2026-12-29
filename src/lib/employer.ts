@@ -39,6 +39,11 @@ export type Group = keyof typeof names;
 export function annualDelta(group: Group) {
   return (current[group] - prior[group]) / 100;
 }
+/** Contribution to overall net PMPM trend in percentage points, using prior total PMPM as the base. */
+export function trendImpact(group: Group) {
+  const change = current[group] / current.lives - prior[group] / prior.lives;
+  return 100 * change / (prior.net / prior.lives);
+}
 export function clientSnapshot(plan: DemoProjectionInputs) {
   getPbmClaimsData();
   if (!historical(plan)) {

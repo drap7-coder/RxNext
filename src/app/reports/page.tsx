@@ -15,12 +15,8 @@ import {
   type DemoProjectionInputs,
 } from "@/lib/claims";
 import { money } from "@/lib/format";
-import {
-  metricTone,
-  signedMoney,
-  signedPercent,
-  toneClass,
-} from "@/lib/metric-tone";
+import { Change } from "@/components/Change";
+import { toneClass } from "@/lib/metric-tone";
 import { reportViews, type ReportView } from "@/lib/report-data";
 import { buildReportViewModel } from "@/lib/report-view";
 import "../product.css";
@@ -213,7 +209,7 @@ function Scenario() {
               <span>
                 Based on {projection.lives.toLocaleString()} lives,{" "}
                 {money(projection.annualSpend)} current annual spend, and{" "}
-                {projection.trendPercent.toFixed(1)}% expected trend.
+                <Change value={projection.trendPercent} format="percent" /> expected cost trend.
               </span>
             </div>
             <button type="button" onClick={() => setSetupOpen(true)}>
@@ -243,33 +239,21 @@ function Scenario() {
 
           <div className="report-kpis">
             {viewModel.kpis.map((kpi) => {
-              const metric = metricTone(kpi.delta, {
-                higherIsWorse: kpi.higherIsWorse,
-              });
-              const chip =
-                kpi.chipTone ??
-                (kpi.percent != null
-                  ? metricTone(kpi.percent, {
-                      higherIsWorse: kpi.higherIsWorse,
-                    })
-                  : metric);
+              const kind = kpi.higherIsWorse == null ? "neutral" : kpi.higherIsWorse ? "cost" : "savings";
               return (
                 <article key={kpi.id}>
                   <span>{kpi.label}</span>
                   <strong>{kpi.valueLabel}</strong>
                   <p>
-                    <b className={toneClass(metric)}>
-                      {kpi.deltaValueLabel ??
-                        signedMoney(kpi.delta, kpi.deltaDigits ?? 0)}
-                    </b>{" "}
+                    {kpi.deltaFormat !== "absolute" && (
+                      <Change as="b" value={kpi.delta} kind={kind} format={kpi.deltaFormat ?? "money"} digits={kpi.deltaDigits} />
+                    )}{" "}
                     {kpi.deltaLabel}
                   </p>
                   {kpi.chipLabel ? (
-                    <small className={toneClass(chip)}>{kpi.chipLabel}</small>
+                    <small className={toneClass(kpi.chipTone ?? "neutral")}>{kpi.chipLabel}</small>
                   ) : kpi.percent != null ? (
-                    <small className={toneClass(chip)}>
-                      {signedPercent(kpi.percent)}
-                    </small>
+                    <Change as="small" value={kpi.percent} kind={kind} format="percent" />
                   ) : null}
                 </article>
               );
@@ -303,7 +287,7 @@ function Scenario() {
                 </div>
                 <div>
                   <span>Change</span>
-                  <b>{signedPercent(projection.trendPercent)}</b>
+                  <Change as="b" value={projection.trendPercent} format="percent" />
                 </div>
                 <i>
                   <b />
@@ -340,7 +324,7 @@ function Scenario() {
                 </g>
                 <circle cx="735" cy={y} r="5" />
                 <text className="chart-callout" x="633" y={y - 10}>
-                  {signedPercent(projection.trendPercent)}
+                  <Change as="tspan" value={projection.trendPercent} format="percent" />
                 </text>
               </svg>
             </section>
@@ -365,13 +349,7 @@ function Scenario() {
                     <b>{d.name}</b>
                     <span>{d.detail}</span>
                   </div>
-                  <strong
-                    className={toneClass(
-                      metricTone(d.dollars, { higherIsWorse: true }),
-                    )}
-                  >
-                    {signedMoney(d.dollars)}
-                  </strong>
+                  <Change as="strong" value={d.dollars} format="money" />
                   <em>{d.confidence}%</em>
                 </button>
               ))}
@@ -410,20 +388,8 @@ function Scenario() {
                       {d.claims ? `${d.claims} claims` : "financial event"}
                     </span>
                   </div>
-                  <strong
-                    className={toneClass(
-                      metricTone(d.dollars, { higherIsWorse: true }),
-                    )}
-                  >
-                    {signedMoney(d.dollars)}
-                  </strong>
-                  <em
-                    className={toneClass(
-                      metricTone(d.pmpm, { higherIsWorse: true }),
-                    )}
-                  >
-                    {signedMoney(d.pmpm, 2)}
-                  </em>
+                  <Change as="strong" value={d.dollars} format="money" />
+                  <Change as="em" value={d.pmpm} format="money" digits={2} />
                   <i>{d.confidence}%</i>
                 </button>
               ))}
@@ -439,20 +405,8 @@ function Scenario() {
               </header>
               <div className="evidence-value">
                 <span>Attributed variance</span>
-                <strong
-                  className={toneClass(
-                    metricTone(active.dollars, { higherIsWorse: true }),
-                  )}
-                >
-                  {signedMoney(active.dollars)}
-                </strong>
-                <b
-                  className={toneClass(
-                    metricTone(active.pmpm, { higherIsWorse: true }),
-                  )}
-                >
-                  {signedMoney(active.pmpm, 2)} PMPM
-                </b>
+                <Change as="strong" value={active.dollars} format="money" />
+                <b><Change value={active.pmpm} format="money" digits={2} /> PMPM</b>
               </div>
               <section>
                 <span>Finding</span>

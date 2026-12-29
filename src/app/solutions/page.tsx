@@ -18,7 +18,8 @@ import {
   type DemoProjectionInputs,
 } from "@/lib/claims";
 import { compactMoney, money } from "@/lib/format";
-import { metricTone, toneClass } from "@/lib/metric-tone";
+import { netResult } from "@/lib/metric-tone";
+import { Change } from "@/components/Change";
 import { summarize } from "@/lib/opportunities";
 import { solutions, type Solution } from "@/lib/solutions";
 import {
@@ -271,11 +272,12 @@ function Pipeline({
       .sort((a, b) => b.fit - a.fit || b.e.score - a.e.score);
   }, [query, modelFilter, matchById]);
 
-  const gross = annualBase * (adoption / 100) * (reduction / 100);
+  const gross = (annualBase * adoption * reduction) / 10000;
   const totalCost = fee + implementation;
   const net = gross - totalCost;
-  const low = Math.round(gross * 0.68 - totalCost);
-  const high = Math.round(gross * 1.31 - totalCost);
+  const modeled = netResult(net);
+  const low = netResult(gross * 0.68 - totalCost);
+  const high = netResult(gross * 1.31 - totalCost);
   const activeEvidence = active ? (evidence[active.id] ?? defaults) : defaults;
 
   function changeModelFilter(next: ModelFilter) {
@@ -472,9 +474,9 @@ function Pipeline({
               <small>Illustrative match</small>
             </div>
             <div>
-              <span>Modeled year-one net</span>
-              <strong>{money(net)}</strong>
-              <small>After program costs</small>
+              <span>Year one · {modeled.label}</span>
+              <strong className={modeled.className}>{modeled.amount}</strong>
+              <small>Modeled after program costs</small>
             </div>
             <div>
               <span>Decision owner</span>
@@ -517,12 +519,10 @@ function Pipeline({
               {historyMode ? (
                 <article>
                   <span>2024 vs 2023</span>
-                  <strong>
-                    {money(annualDelta(opportunity.id as Group), 2)}
-                  </strong>
+                  <Change as="strong" value={annualDelta(opportunity.id as Group)} format="money" digits={2} />
                   <small>
                     {opportunity.id === "rebate"
-                      ? "Increase in outstanding earned credits"
+                      ? "Change in outstanding earned credits"
                       : "Annual net change after earned credits, before shortfalls"}
                   </small>
                   <Link href={"/reports?driver=" + opportunity.id + "#ledger"}>
@@ -533,7 +533,9 @@ function Pipeline({
                 gapSignals.map((gap) => (
                   <article key={gap.id}>
                     <span>{gap.label}</span>
-                    <strong>{gap.difference}</strong>
+                    <strong>{typeof gap.difference === "number"
+                      ? <Change value={gap.difference} format="points" kind={gap.id === "preferred-use" ? "savings" : gap.id === "specialty-share" ? "neutral" : "cost"} />
+                      : gap.difference}</strong>
                     <small>{gap.observed}</small>
                     <i>Target: {gap.target}</i>
                   </article>
@@ -904,45 +906,17 @@ function Pipeline({
                     </label>
                   </div>
                   <div className="scenario-results">
-                    <div>
-                      <span>Low</span>
-                      <strong
-                        className={toneClass(
-                          metricTone(low, { higherIsWorse: false }),
-                        )}
-                      >
-                        {money(low)}
-                      </strong>
-                      <small>Net year-one value</small>
-                    </div>
-                    <div className="base">
-                      <span>Base</span>
-                      <strong
-                        className={toneClass(
-                          metricTone(Math.round(net), { higherIsWorse: false }),
-                        )}
-                      >
-                        {money(Math.round(net))}
-                      </strong>
-                      <small>
-                        {totalCost === 0
-                          ? "No modeled cost"
-                          : net > 0
+                    {[low, modeled, high].map((result, i) => (
+                      <div key={i} className={i === 1 ? "base" : undefined}>
+                        <span>{["Low", "Base", "High"][i]} · {result.label}</span>
+                        <strong className={result.className}>{result.amount}</strong>
+                        <small>
+                          {i === 1 && totalCost > 0 && net >= 0.5
                             ? `${(net / totalCost).toFixed(1)}× return on investment`
-                            : "Negative year-one value"}
-                      </small>
-                    </div>
-                    <div>
-                      <span>High</span>
-                      <strong
-                        className={toneClass(
-                          metricTone(high, { higherIsWorse: false }),
-                        )}
-                      >
-                        {money(high)}
-                      </strong>
-                      <small>Net year-one value</small>
-                    </div>
+                            : ["68%", "100%", "131%"][i] + " of gross savings less costs"}
+                        </small>
+                      </div>
+                    ))}
                     <footer>
                       <span>Gross savings</span>
                       <b>{money(Math.round(gross))}</b>

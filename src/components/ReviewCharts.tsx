@@ -1,7 +1,9 @@
 import {useState} from "react";
 import {months, type Group} from "@/lib/employer";
-import {money,roundedChange,compactMoney} from "@/lib/format";
+import {money,changeDisplay,compactMoney} from "@/lib/format";
 import {economics,steps,type Case} from "@/lib/studio";
+import {Change} from "./Change";
+import {changeClass, netResult} from "@/lib/metric-tone";
 import "./review-charts.css";
 
 const labels="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
@@ -17,18 +19,20 @@ export function DriverMonths({driver,name}:{driver:Group;name:string}){
   const i=Math.max(0,index);
   return <div className="review-chart month-story">
     <div>
-      <small>{name} · 2024 vs 2023</small>
-      <h2 aria-live="polite">{labels[i]} {roundedChange(deltas[i])}</h2>
-      <p>{driver==="rebate"?"Unpaid credits":"Cost before rebate shortfall"} moved from {money(months[i][driver]/100)} to {money(months[i+12][driver]/100)}.</p>
+      <small>{name} · {driver==="rebate"?"Unpaid credits":"Cost after earned rebates"}</small>
+      <div aria-live="polite">
+        <h2>{labels[i]} 2024 · {money(months[i+12][driver]/100)}</h2>
+        <p><Change as="strong" value={deltas[i]} /> vs {labels[i]} 2023 · <b>{money(months[i][driver]/100)}</b></p>
+      </div>
       {driver==="rebate" && !months[i+12].rebate ? <a href="/reports?driver=rebate#contract">Review rebate terms →</a> : <a href={"/reports?driver="+driver+"&month="+months[i+12].month+"#ledger"}>Open {labels[i]} claims →</a>}
     </div>
     <div>
-      <small>Monthly change · Select a month</small>
+      <small>Cost change vs same month in 2023</small>
       <div className="driver-months">{deltas.map((n,k)=>
-        <button key={k} aria-label={labels[k]+" "+roundedChange(n)} aria-pressed={i===k} onClick={()=>pick(k)}>
+        <button key={k} aria-label={labels[k]+" · "+changeDisplay(n).label} aria-pressed={i===k} onClick={()=>pick(k)}>
           <span style={{background:"none"}}>
             <i style={{height:1,top:zero+"%",background:"#a6bddb",left:0,width:"100%"}}/>
-            <i style={{height:Math.abs(n)*100/range+"%",top:(zero-Math.max(0,n)*100/range)+"%",background:n<0?"#168479":"#3269ed"}}/>
+            {n !== 0 && <i style={{height:Math.abs(n)*100/range+"%",top:(zero-Math.max(0,n)*100/range)+"%",background:i===k?"#111827":"#adbbcf"}}/>}
           </span>
           {labels[k]}
         </button>)}</div>
@@ -40,6 +44,7 @@ const prompts=["Check the baseline and eligibility rules.","Confirm the scope an
 type CaseProps={annual:number;record:Case;update:(patch:Partial<Case>)=>void};
 export function Roadmap({annual,record,update,brief}:CaseProps & {brief:()=>void}){
   const {gross,net}=economics(annual,record);
+  const modeled=netResult(net);
   const scale=Math.max(gross,record.cost,1);
   return <div className="review-chart night roadmap">
     <div><small>{record.owner || "Unassigned"} · {record.due || "Set a review date"}</small>
@@ -49,7 +54,7 @@ export function Roadmap({annual,record,update,brief}:CaseProps & {brief:()=>void
           <b>{record.stage>i?"✓":i+1}</b>{s}</button>)}</div>
     </div>
     <div><small>Year one · {record.candidate}</small>
-      <h2 aria-live="polite">{money(net)} modeled net</h2>
+      <h2 aria-live="polite"><span className={modeled.className}>{modeled.summary}</span></h2>
       {[gross,record.cost].map((v,i)=><div className="review-track" key={i}>{i?"Program costs":"Gross savings"}<strong>{money(v)}</strong>
         <span><i style={{width:100*v/scale+"%",background:i?"#ffc27a":"#6ae6cf"}}/></span></div>)}
       <button className="review-next" onClick={brief}>Preview client brief →</button>
@@ -59,12 +64,13 @@ export function Roadmap({annual,record,update,brief}:CaseProps & {brief:()=>void
 
 export function Sensitivity({annual,record,update}:CaseProps){
   const {gross,simulated}=economics(annual,record);
+  const attained=netResult(simulated);
   const threshold=gross?Math.ceil(100*record.cost/gross):Infinity;
   const max=Math.max(1,record.cost,gross-record.cost);
   const points=Array.from(new Set([0,25,50,75,100,record.progress])).sort((a,b)=>a-b);
   return <div className="review-chart sensitivity">
-    <div><small>Year one · Attainment</small>
-      <h2 aria-live="polite">{money(simulated)} at {record.progress}%</h2>
+    <div><small>Year one · {attained.label}</small>
+      <h2 aria-live="polite"><span className={attained.className}>{attained.amount}</span> at {record.progress}%</h2>
       <p>{!record.cost?"No program cost to recover.":threshold>100?"Even full attainment falls short of program costs.":"At least "+threshold+"% of modeled gross savings covers program costs."}</p>
       <label>Test attainment · updates this plan
         <input aria-label="Brief attainment" type="range" min="0" max="100" value={record.progress} onChange={e=>update({progress:Number(e.target.value)})}/></label>
@@ -72,8 +78,8 @@ export function Sensitivity({annual,record,update}:CaseProps){
     <div><small>Net after {money(record.cost)} in costs</small>
       <div className="driver-months">{points.map(p=>{
         const n=economics(annual,{...record,progress:p}).simulated;
-        return <button key={p} aria-pressed={p===record.progress} title={money(n)} onClick={()=>update({progress:p})}>
-          <span><i style={{height:Math.abs(n)*48/max+"%",[n<0?"top":"bottom"]:"50%",background:n<0?"#ba5b30":"#118879"}}/></span>{p}%
+        return <button key={p} aria-pressed={p===record.progress} title={netResult(n).summary} aria-label={p+"% attainment, "+netResult(n).summary} onClick={()=>update({progress:p})}>
+          <span>{Math.abs(n)>=0.5 && <i className={changeClass(n,"savings",0)} style={{height:Math.abs(n)*48/max+"%",[n<0?"top":"bottom"]:"50%",background:"currentColor"}}/>}</span>{p}%
         </button>
       })}</div>
     </div>
@@ -106,8 +112,8 @@ export function Portfolio({items,open}:{items:{id:string;driver:string;annual:nu
   const total=items.reduce((s,x)=>s+x.annual,0);
   const fmt=(n:number)=>compactMoney(n/(yearly?1:12));
   return <div className="review-chart night">
-    <div><small>Positive exposure · {yearly?"annual":"monthly"}</small><h2>{fmt(total)}</h2>
-      <p>Choose a driver to compare interventions. Favorable changes stay on the watchlist at zero exposure.</p>
+    <div><small>Cost increases · {yearly?"annual":"monthly"}</small><h2>{fmt(total)}</h2>
+      <p>Choose a driver to compare interventions. Cost decreases stay on the watchlist at zero exposure.</p>
       <div className="review-sort">{[true,false].map(y=><button key={String(y)} aria-pressed={yearly===y} onClick={()=>set(y)}>{y?"Annual":"Monthly"}</button>)}</div>
     </div>
     <div>{items.map(o=><button key={o.id} className="comparison" onClick={()=>open(o.id)}>

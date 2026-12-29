@@ -1,7 +1,8 @@
 import {useState} from "react";
 import {mix,oldMix} from "@/lib/validation";
 import {months,current} from "@/lib/employer";
-import {pct,compactMoney,money,roundedChange} from "@/lib/format";
+import {pct,compactMoney,money} from "@/lib/format";
+import {Change} from "./Change";
 import type {Inspect} from "./MixReport";
 
 const count=(n:number)=>n.toLocaleString("en-US");
@@ -59,7 +60,7 @@ export function Classes({inspect}:{inspect:Inspect}){
   const change=r[metric]-(prior[name]?.[metric]??0);
   return <div className="viz">
     <div><small>Top six classes · 2024</small><h2>{name} · {fmt(r[metric])}</h2>
-      <p>{metric==="net"?roundedChange(change/100):(change>0?"+":"")+count(change)+" fills"} vs 2023 · {money(r.net/r.fills/100,2)} per fill</p>
+      <p>{metric==="net"?<Change value={change/100} />:<><Change kind="neutral" format="count" value={change} /> fills</>} vs 2023 · {money(r.net/r.fills/100,2)} per fill</p>
       <Toggle metric={metric} set={m=>{set(m);pick(0)}}/>
       <button onClick={()=>inspect("class",name,r.month)}>See {r.month} claims →</button></div>
     <div><small>○ 2023　 <em>● 2024</em> · {metric==="net"?"Net cost":"Fills"}</small>
@@ -72,22 +73,46 @@ export function Classes({inspect}:{inspect:Inspect}){
   </div>
 }
 
+const monthNames = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const calendarMetrics = {net:"Net cost", fills:"Fills", rejects:"Rejections"};
+
 export function Calendar({month,choose}:{month:string;choose:(m:string)=>void}){
-  const [key,set]=useState<"net"|"fills"|"rejects">("net");
-  const data=months.map(m=>m[key]);
-  const lo=Math.min(...data),hi=Math.max(...data);
-  const fmt=key==="net"?spend:count;
-  const idx=months.findIndex(m=>m.month===month);
-  return <div className="viz calendar">
-    <div><small>All claims · Before filters</small><h2>{month} · {fmt(data[idx])}</h2>
-      <div className="viz-toggle">{(["net","fills","rejects"] as const).map(k=>
-        <button key={k} aria-pressed={key===k} onClick={()=>set(k)}>{k==="net"?"Net cost":k==="fills"?"Fills":"Rejections"}</button>)}</div>
-      <p>Choose a month to update the claims below. Your filters stay applied.</p></div>
-    <div>{[2023,2024].map((y,i)=><div key={y}><small>{y}</small><div className="month-grid">
-      {months.slice(i*12,i*12+12).map((m,j)=><button key={m.month} title={fmt(m[key])} aria-label={m.month+" · "+fmt(m[key])}
-        aria-pressed={m.month===month} onClick={()=>choose(m.month)}
-        style={{background:"rgba(85,235,207,"+(.1+.85*(m[key]-lo)/(hi-lo||1))+")",color:m[key]>lo+.43*(hi-lo)?"#071936":"white"}}>
-        {"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[j]}</button>)}</div></div>)}
-      <small>Low {fmt(lo)} <span className="heat-key"/> High {fmt(hi)}</small></div>
-  </div>
+  const [key,set] = useState<keyof typeof calendarMetrics>("net");
+  const data = months.map(m => m[key]);
+  const lo = Math.min(...data), hi = Math.max(...data);
+  const fmt = key === "net" ? spend : count;
+  const exact = (n:number) => key === "net" ? money(n/100,2) : count(n);
+  const idx = months.findIndex(m => m.month === month);
+  const kind = key === "fills" ? "neutral" : "cost";
+
+  return <section className="calendar" aria-label="Monthly claims">
+    <div className="rank-heading">
+      <div aria-live="polite">
+        <small>All claims before filters · {calendarMetrics[key]}</small>
+        <h2>{monthNames[idx%12]} {month.slice(0,4)} · {exact(data[idx])}</h2>
+        {idx >= 12 && <p>
+          <Change as="strong" kind={kind} format={key==="net"?"money":"count"} digits={key==="net"?2:0}
+            value={(data[idx]-data[idx-12])/(key==="net"?100:1)} /> vs {monthNames[idx%12]} 2023 · <b>{exact(data[idx-12])}</b>
+        </p>}
+      </div>
+      <div className="viz-toggle" role="group" aria-label="Monthly claims measure">
+        {(Object.keys(calendarMetrics) as (keyof typeof calendarMetrics)[]).map(k=>
+          <button key={k} aria-pressed={key===k} onClick={()=>set(k)}>{calendarMetrics[k]}</button>)}
+      </div>
+    </div>
+    {[2023,2024].map((year,i)=><div key={year}>
+      <small>{year}{i===1 && " · Change vs same month in 2023"}</small>
+      <div className="month-grid">
+        {months.slice(i*12,i*12+12).map((m,j)=>
+          <button key={m.month} title={exact(m[key])} aria-pressed={m.month===month} onClick={()=>choose(m.month)}
+            style={{background:"rgba(68,126,210,"+(.035+.15*(m[key]-lo)/(hi-lo||1))+")"}}>
+            {monthNames[j]} {year}
+            <b>{fmt(m[key])}</b>
+            {i===1 && data[j]>0 && <Change value={100*(m[key]/data[j]-1)} format="percent" kind={kind} />}
+          </button>)}
+      </div>
+    </div>)}
+    <small>Low {fmt(lo)} <span className="heat-key"/> High {fmt(hi)}</small>
+    <p>Choose a month to see its claims. Filters apply to the table below.</p>
+  </section>
 }

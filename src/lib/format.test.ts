@@ -1,16 +1,25 @@
 import { expect, it } from "vitest";
-import { compactMoney, direction, roundedChange, pct } from "./format";
+import { compactMoney, money, changeDisplay, pct } from "./format";
 
-it("shows the direction of spend independently of savings value", () => {
-  expect(direction(2)).toBe("rx-up");
-  expect(direction(-2)).toBe("rx-down");
-  expect(direction(0)).toBe("rx-flat");
-});
-it("rounds dashboard changes while keeping signs and small amounts", () => {
-  expect(roundedChange(3829459.87)).toBe("+$3.83M");
-  expect(roundedChange(-43488)).toBe("−$43k");
-  expect(roundedChange(-0.28)).toBe("−$0.28");
+it("shows direction once while keeping compact units and small values", () => {
+  expect(changeDisplay(3829459.87).text).toBe("↑ $3.83M");
+  expect(changeDisplay(-43488).text).toBe("↓ $43k");
+  expect(changeDisplay(-0.28).text).toBe("↓ $0.28");
+  expect(changeDisplay(-1250, "count").text).toBe("↓ 1,250");
+  expect(changeDisplay(18.4, "percent").label).toBe("Increase of 18.4%");
+  expect(changeDisplay(-4, "points").label).toBe("Decrease of 4.0 percentage points");
   expect(compactMoney(-522000)).toBe("−$522k");
-  expect(roundedChange(0)).toBe("$0");
   expect(pct(0.05567)).toBe("5.6%");
+});
+
+it("does not show arrows for missing data or numbers rounded to zero", () => {
+  expect(changeDisplay(0).label).toBe("No change");
+  expect(changeDisplay(-0.04, "percent").text).toBe("0.0%");
+  expect(changeDisplay(0.49, "money").text).toBe("$0");
+  expect(changeDisplay(-0.005, "money", 2).text).toBe("↓ $0.01");
+  expect(changeDisplay(-0.001).text).toBe("$0");
+  expect(money(-0, 2)).toBe("$0.00");
+  expect(compactMoney(-0.49)).toBe("$0");
+  expect(changeDisplay(NaN).text).toBe("—");
+  expect(changeDisplay(Infinity).label).toBe("Unavailable");
 });

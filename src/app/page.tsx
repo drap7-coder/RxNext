@@ -19,8 +19,8 @@ import "./studio.css";
 import {DriverMonths,Roadmap,Sensitivity} from "@/components/ReviewCharts";
 import type {Group} from "@/lib/employer";
 import { DriverGraphic, Flow } from "@/components/DriverGraphic";
-import { direction, roundedChange } from "@/lib/format";
-import { signedPercent } from "@/lib/metric-tone";
+import { Change } from "@/components/Change";
+import { netResult } from "@/lib/metric-tone";
 import { TrendChart } from "@/components/TrendChart";
 import { WorkspaceNav } from "@/components/WorkspaceNav";
 import { restoreEmployer, historical, clientSnapshot, current as latest } from "@/lib/employer";
@@ -98,6 +98,8 @@ export default function Studio() {
     notes: "",
   };
   const { net, gross, simulated } = economics(annual, current);
+  const modeled = netResult(net);
+  const attained = netResult(simulated);
   const [title, next, measure] = (
     historyMode ? historicalReviews : recommendations
   )[d.id];
@@ -181,32 +183,22 @@ export default function Studio() {
     switchPlan(clients[0]);
   }
   const annualChange = money(delta * 12);
-  const finding = historyMode
-    ? d.name +
-      " " +
-      (d.dollars < 0 ? "offset " : "contributed ") +
-      Math.abs(share) +
-      "% of the annual increase (" +
-      compact(d.dollars * 12) +
-      ")."
-    : d.name +
-      " accounts for " +
-      share +
-      "% of the modeled monthly change (" +
-      compact(d.dollars) +
-      ").";
+  const finding = !d.dollars
+    ? d.name + " had no impact on annual plan cost."
+    : d.name + (d.dollars < 0 ? " lowered " : " raised ") +
+      (historyMode ? "annual plan cost by " : "projected annual cost by ") +
+      compact(Math.abs(d.dollars) * 12) +
+      (delta && share
+        ? (share < 0 ? ", offsetting " : ", accounting for ") + Math.abs(share) +
+          "% of the net " + (delta < 0 ? "decrease." : "increase.")
+        : ".");
   const businessCase = annual
-    ? money(annual) +
-      " annual exposure × " +
-      current.adoption +
-      "% adoption × " +
-      current.reduction +
-      "% reduction − " +
-      money(current.cost) +
-      " cost = " +
-      money(net) +
-      " net in year one."
-    : "No adverse variance to offset. Continue monitoring.";
+    ? money(annual) + " annual exposure × " + current.adoption +
+      "% adoption × " + current.reduction + "% reduction = " + money(gross) +
+      " gross savings. After " + money(current.cost) + " in program costs, the model shows " +
+      modeled.summary.toLowerCase() + " in year one."
+    : "No cost increase to offset. The model assumes zero gross savings and " +
+      money(current.cost) + " in program costs. Continue monitoring.";
   const questions = [
     "What changed?",
     "What could we save?",
@@ -253,10 +245,10 @@ export default function Studio() {
     ],
     [
       historyMode ? "2024 versus 2023 · net plan cost" : "Plan outlook",
-      roundedChange(delta * 12) + " annual change",
+      <><Change value={delta * 12} /> annual cost change</>,
       finding,
       historyMode
-        ? "Net cost is plan payments plus administration less received rebates. Offsetting declines appear as negative values."
+        ? "Net cost is plan payments plus administration less received rebates. Down arrows indicate lower cost."
         : "The projection applies the plan trend to annual spend. Select Analytics after the walkthrough to trace the underlying events.",
     ],
     [
@@ -267,10 +259,8 @@ export default function Studio() {
     ],
     [
       "Year-one economics",
-      annual
-        ? money(net) + " modeled net value"
-        : "Monitor the favorable trend",
-      businessCase + " At " + current.progress + "% attainment, simulated net is " + money(simulated) + ".",
+      <span key="economics" className={modeled.className}>{modeled.summary}</span>,
+      businessCase + " At " + current.progress + "% attainment, the simulation shows " + attained.summary.toLowerCase() + ".",
       "Show how adoption, pricing and program costs affect the decision. This is an estimate, not a guarantee.",
     ],
     [
@@ -327,14 +317,14 @@ export default function Studio() {
         ],
         [
           historyMode ? "Net PMPM trend" : "Projected trend",
-          signedPercent(plan.trendPercent),
+          <Change key="trend" value={plan.trendPercent} format="percent" />,
         ],
         [
           historyMode ? "2024 net PMPM" : "Projected PMPM",
-          money((plan.annualSpend / 12 + delta) / plan.lives),
+          money((plan.annualSpend / 12 + delta) / plan.lives, 2),
         ],
       ].map(([label, n], i) => (
-        <div key={label}>
+        <div key={i}>
           <svg
             className="metric-icon"
             viewBox="0 0 24 24"
@@ -357,9 +347,7 @@ export default function Studio() {
             />
           </svg>
           <small>{label}</small>
-          <b className={i === 2 ? direction(plan.trendPercent) : undefined}>
-            {n}
-          </b>
+          <b>{n}</b>
         </div>
       ))}
     </div>
@@ -375,7 +363,7 @@ export default function Studio() {
         <section>
           <div>
             <small>{slides[slide][0]}</small>
-            <h1 className={slide === 1 ? direction(delta) : undefined}>
+            <h1>
               {slides[slide][1]}
             </h1>
             <p>{slides[slide][2]}</p>
@@ -385,15 +373,9 @@ export default function Studio() {
               <>
                 <Flow values={values} focus={focus} />
                 <p>
-                  Average monthly variance ·{" "}
-                  <span className={direction(delta)}>
-                    {roundedChange(delta)}
-                  </span>
+                  Annual cost change · <Change value={delta * 12} />
                   <br />
-                  {d.name} ·{" "}
-                  <span className={direction(d.dollars)}>
-                    {roundedChange(d.dollars)}
-                  </span>
+                  {d.name} · <Change value={d.dollars * 12} />
                 </p>
               </>
             ) : slide === 5 && internal ? (
@@ -403,21 +385,11 @@ export default function Studio() {
                 "03   Decide on rollout",
               ].map((v) => <h3 key={v}>{v}</h3>)
             ) : (
-              [
-                [d.name, roundedChange(d.dollars) + " / mo"],
-                ["Annual exposure", money(annual)],
-                ["Modeled net", money(net)],
-              ].map(([a, b]) => (
-                <h3 key={a}>
-                  {a}
-                  <br />
-                  <strong
-                    className={a === d.name ? direction(d.dollars) : undefined}
-                  >
-                    {b}
-                  </strong>
-                </h3>
-              ))
+              <>
+                <h3>{d.name} · annual change<br /><Change as="strong" value={d.dollars * 12} /></h3>
+                <h3>Annual exposure<br /><strong>{money(annual)}</strong></h3>
+                <h3>{modeled.label} · year one<br /><strong className={modeled.className}>{modeled.amount}</strong></h3>
+              </>
             )}
           </aside>
         </section>
@@ -511,11 +483,11 @@ export default function Studio() {
                 <div>
                   <small>
                     {historyMode
-                      ? "2024 vs 2023 · net plan change"
-                      : "Projected annual change"}
+                      ? "2024 vs 2023 · annual net cost"
+                      : "Projected annual cost change"}
                   </small>
-                  <h2 title={money(delta * 12, 2)} className={direction(delta)}>
-                    {roundedChange(delta * 12)}
+                  <h2 title={money(delta * 12, 2)}>
+                    <Change value={delta * 12} />
                   </h2>
                   <p>{finding}</p>
                   <a href={"/reports?driver=" + d.id}>
@@ -665,7 +637,7 @@ export default function Studio() {
                 </article>
                 <article>
                   <small>Year-one scenario</small>
-                  <h2>{money(net)} modeled net</h2>
+                  <h2 className={modeled.className}>{modeled.summary}</h2>
                   <p>{businessCase}</p>
                   {(["adoption", "reduction"] as const).map((k) => (
                     <label key={k}>
@@ -730,7 +702,7 @@ export default function Studio() {
                   attainment at a constant pace.
                 </p>
                 <label>
-                  Share of modeled gross savings achieved
+                  Simulated share of gross savings
                   <input
                     type="range"
                     min="0"
@@ -743,11 +715,11 @@ export default function Studio() {
                 </label>
               </article>
               <article>
-                <small>Simulated year-one net</small>
-                <h2>{money(simulated)}</h2>
+                <small>Simulated year one · {attained.label}</small>
+                <h2 className={attained.className}>{attained.amount}</h2>
                 <p>
                   {money(gross)} gross × {current.progress}% −{" "}
-                  {money(current.cost)} in costs. Gap to target{" "}
+                  {money(current.cost)} in costs. Gap to full attainment{" "}
                   {money(net - simulated)}.
                 </p>
                 <h3>Before recognizing savings</h3>
@@ -771,8 +743,8 @@ export default function Studio() {
               </div>
               <div className="paper-metrics">
                 <div><small>Annual exposure</small><strong>{compact(annual)}</strong></div>
-                <div><small>Modeled year one</small><strong>{money(net)}</strong></div>
-                <div><small>At {current.progress}% attainment</small><strong>{money(simulated)}</strong></div>
+                <div><small>Year one · {modeled.label}</small><strong className={modeled.className}>{modeled.amount}</strong></div>
+                <div><small>{attained.label} at {current.progress}% attainment</small><strong className={attained.className}>{attained.amount}</strong></div>
               </div>
               <Sensitivity annual={annual} record={current} update={update}/>
               <h3>Recommendation</h3>

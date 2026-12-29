@@ -1,0 +1,103 @@
+import { useState } from "react";
+import { current, prior } from "@/lib/employer";
+import { money } from "@/lib/format";
+import { mix, oldMix } from "@/lib/validation";
+import { Change } from "./Change";
+
+function costs(year: typeof current, report: typeof mix) {
+  const { Brand, Generic, Specialty } = report.breakdown.type;
+  return {
+    ...year,
+    gross: year.ingredient + year.fee,
+    traditionalNet: Brand.net + Generic.net,
+    specialtyNet: Specialty.net,
+  };
+}
+
+const before = costs(prior, oldMix);
+const after = costs(current, mix);
+
+const components = [
+  ["Ingredient cost", "ingredient"],
+  ["Dispensing fees", "fee"],
+  ["Gross drug cost", "gross"],
+  ["Member payments", "memberPaid"],
+  ["Plan paid before rebates", "plan"],
+  ["Administration", "admin"],
+  ["Rebates received", "received"],
+  ["Net plan cost", "net"],
+] as const;
+const categories = [
+  ["Traditional", "traditionalNet"],
+  ["Specialty", "specialtyNet"],
+] as const;
+
+export function FinancialReview() {
+  const [pmpm, setPmpm] = useState(true);
+  const unit = pmpm ? "PMPM" : "Annual";
+  const dollars = (year: typeof after, cents: number) => cents / 100 / (pmpm ? year.lives : 1);
+
+  function row([name, key]: (typeof components)[number] | (typeof categories)[number]) {
+    const base = dollars(before, before[key]);
+    const actual = dollars(after, after[key]);
+    // An increase in payments is adverse for members. Received rebates reduce plan expense.
+    const kind = key === "received" ? "savings" : "cost";
+    return (
+      <tr key={key} data-component={key}>
+        <th scope="row">{name}</th>
+        <td>{money(base, 2)}</td>
+        <td>{money(actual, 2)}</td>
+        <td><Change value={actual - base} format="money" digits={2} kind={kind} /></td>
+        <td>{base ? <Change value={100 * (actual / base - 1)} format="percent" kind={kind} /> : "—"}</td>
+      </tr>
+    );
+  }
+
+  return (
+    <section id="cost" aria-label="Gross to net">
+      <div className="rank-heading">
+        <div>
+          <small>2024 vs 2023 · Synthetic plan</small>
+          <h2>Gross to net</h2>
+        </div>
+        <div className="cost-unit" role="group" aria-label="Financial reporting unit">
+          <button aria-pressed={pmpm} onClick={() => setPmpm(true)}>PMPM</button>
+          <button aria-pressed={!pmpm} onClick={() => setPmpm(false)}>Annual totals</button>
+        </div>
+      </div>
+      <p aria-live="polite">
+        {pmpm ? "Per member per month" : "Annual totals"} · {current.lives.toLocaleString("en-US")} eligible member-months
+        in 2024 · {current.users.toLocaleString("en-US")} members with fills
+      </p>
+      <div className="rank-scroll">
+        <table aria-label={unit + " plan and member costs"}>
+          <thead><tr><th>{unit} · USD</th><th>2023</th><th>2024</th><th>Change</th><th>Year over year</th></tr></thead>
+          <tbody>{components.map(row)}</tbody>
+          <tbody>
+            <tr><th colSpan={5}>Net plan cost by drug type</th></tr>
+            {categories.map(row)}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Gross drug cost includes ingredient cost and dispensing fees. Subtract member payments to get plan paid.
+        Add the $1.75 fee per net fill and subtract rebates received to get net plan cost.
+      </p>
+      <details>
+        <summary>Calculation notes and public report</summary>
+        <p>
+          Each year uses its own eligible member-months, including members without prescriptions.
+          Changes use unrounded amounts. Traditional includes nonspecialty brand and generic drugs.
+          Specialty includes adalimumab. These two rows split the net total above.
+          Higher member payments raise member costs even when the plan pays less.
+        </p>
+        <p>
+          The <a href="https://nj.gov/treasury/pensions/documents/pdf/trend/shbp-pharmacy-trend-update-6.25.25.pdf#page=4"
+            target="_blank" rel="noreferrer">New Jersey SHBP pharmacy trend report</a> (Optum Rx, June 2025, pp. 3–7)
+          illustrates the reporting structure. Summit uses fictional terms and synthetic claims. New Jersey’s
+          plan payments before rebates have a different basis from Summit’s net figures.
+        </p>
+      </details>
+    </section>
+  );
+}

@@ -1,5 +1,4 @@
 import { baseline } from "./claims/contract";
-import { signedPercent } from "@/lib/metric-tone";
 import { pct } from "@/lib/format";
 import pressure from "./pressure.json";
 import { current, prior } from "./employer";
@@ -46,22 +45,22 @@ export const comparison = [
   [
     "2023 monthly specialty users / enrolled",
     pct(oldMix.specialtyMonths / prior.lives),
-    "1.1% employer",
-    "CVS / Kent State ’23",
+    "1.1%",
+    "CVS employer benchmark ’23",
     kent,
   ],
   [
     "2023 specialty share · gross",
     pct(oldMix.classes.Specialty.gross / (prior.ingredient + prior.fee)),
-    "48.6% employer",
-    "CVS / Kent State ’23",
+    "48.6%",
+    "CVS employer benchmark ’23",
     kent,
   ],
   [
     "2023 days supplied PMPM",
     (prior.days / prior.lives).toFixed(2),
-    "35.08 employer",
-    "CVS / Kent State ’23",
+    "35.08",
+    "CVS employer benchmark ’23",
     kent,
   ],
   [
@@ -80,11 +79,11 @@ export const comparison = [
   ],
   ...(["Brand", "Generic", "Specialty"] as const).map((k, i) => [
     k + " ingredient per fill · trend",
-    signedPercent(100 * (avg(mix.classes[k]) / avg(oldMix.classes[k]) - 1)),
+    100 * (avg(mix.classes[k]) / avg(oldMix.classes[k]) - 1),
     ["13.7%", "0.6%", "−0.33%"][i],
     "ProAct ’24",
     proact,
-  ]),
+  ] as const),
   [
     "2024 brand incl. specialty · days",
     pct(mix.brandDays / current.days),

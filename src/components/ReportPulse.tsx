@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { months, current, prior, annualDelta, names as groups, type Group } from "@/lib/employer";
-import { compactMoney, money, roundedChange } from "@/lib/format";
-import { signedPercent } from "@/lib/metric-tone";
+import { compactMoney, money } from "@/lib/format";
+import { changeClass } from "@/lib/metric-tone";
+import { Change } from "./Change";
 
 const labels = ["Net plan cost", "Cost per member / mo", "Net fills"];
 const names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
@@ -33,8 +34,8 @@ export function ReportPulse({ month, choose, focus: active, select }: {
     <div className="pulse">
       <div className="cost-story">
         <div className="pulse-focus" aria-live="polite">
-          <small>2024 vs 2023 · Net cost {roundedChange(growth)}</small>
-          <h2>{groups[active]} {change < 0 ? "lowered costs by" : "added"} <em>{compactMoney(Math.abs(change))}</em></h2>
+          <small>2024 vs 2023 · Net cost <Change value={growth} /></small>
+          <h2>{groups[active]} {change < 0 ? "lowered costs by" : "raised costs by"} <em className={changeClass(change, "cost")}>{compactMoney(Math.abs(change))}</em></h2>
           <p>{change < 0
             ? "Without this offset, annual costs would have risen by " + compactMoney(growth-change) + "."
             : "That accounts for " + share + "% of the annual increase in net plan cost."}</p>
@@ -50,9 +51,9 @@ export function ReportPulse({ month, choose, focus: active, select }: {
               {groups[id]}
               <span aria-hidden="true">
                 <i style={{left:zero+"%"}}/>
-                <b style={{left:(amount<0?zero-width:zero)+"%",width:width+"%",background:amount<0?"#5aefcc":"#84b5ff"}}/>
+                <b className={changeClass(amount,"cost")} style={{left:(amount<0?zero-width:zero)+"%",width:width+"%",background:"currentColor"}}/>
               </span>
-              <strong>{roundedChange(amount)}</strong>
+              <Change as="strong" value={amount} />
             </button>
           })}
         </div>
@@ -70,7 +71,7 @@ export function ReportPulse({ month, choose, focus: active, select }: {
             <button key={label} aria-pressed={metric === i} onClick={() => setMetric(i)}>
               <small>{label}</small>
               <strong>{format(value, i)}</strong>
-              <span>{signedPercent(delta)} vs 2023</span>
+              <span><Change as="b" value={delta} format="percent" kind={i === 2 ? "neutral" : "cost"} /> vs 2023</span>
               <svg viewBox="0 0 110 42" aria-hidden="true">
                 <path d={path + " V42 H0 Z"} fill="currentColor" opacity=".12" />
                 <path d={path} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
@@ -82,9 +83,11 @@ export function ReportPulse({ month, choose, focus: active, select }: {
       <div className="pulse-panels">
         <section className="pulse-plot">
           <small>Monthly comparison · {labels[metric]}</small>
-          <div className="pulse-key">
+          <div className="pulse-key" aria-live="polite">
             <b>{names[selected]}</b>
             {[0, 1].map(y => <span key={y}>{2023+y} <b>{format(data[12*y+selected], metric)}</b></span>)}
+            <Change as="strong" value={100 * (data[selected+12]/data[selected] - 1)} format="percent"
+              kind={metric === 2 ? "neutral" : "cost"} />
           </div>
           <div className="pulse-months" onMouseLeave={() => setHover(null)} onBlur={() => setHover(null)}>
             {names.map((name, i) => (

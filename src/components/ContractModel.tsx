@@ -2,7 +2,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { baseline, replay, floorKeys, type Terms } from "@/lib/claims/contract";
 import { current, employer } from "@/lib/employer";
-import { compactMoney, money, pct, roundedChange } from "@/lib/format";
+import { compactMoney, money, pct } from "@/lib/format";
+import { Change } from "./Change";
 import { mix } from "@/lib/validation";
 import { Highlights, type Inspect } from "./MixReport";
 
@@ -80,12 +81,15 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
   }
   const [fee,preview] = useState(75);
   const base = source?.original;
-  const delta = (Math.round(baseline.admin*100)-fee)*current.fills;
-  const projected = current.net-delta;
+  const feeChange = (fee-Math.round(baseline.admin*100))*current.fills;
+  const projected = current.net+feeChange;
+  const planChange = result && base ? result.settled-base.settled : 0;
+  const memberChange = result && base ? result.memberPaid-base.memberPaid : 0;
+  const combinedChange = planChange+memberChange;
   return <div className="cb">
     <div className="viz fee-preview">
       <div><small>2024 · Administration fee preview</small>
-        <h2>{compactMoney(Math.abs(delta)/100)} {delta>=0?"lower":"higher"} plan cost</h2>
+        <h2>{feeChange ? <>Plan cost <Change value={feeChange/100} /></> : "No change in plan cost"}</h2>
         <p>{current.fills.toLocaleString("en-US")} net fills · No change in member costs. All other terms held at contract values.</p>
         <button disabled={!source} onClick={()=>{
           run({...baseline,admin:fee/100});
@@ -158,14 +162,20 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
         </form>
         <div data-testid="model-results" aria-live="polite">
           <Highlights items={[
-            ["Plan savings",roundedChange((base.settled-result.settled)/100),"After full settlement"],
-            ["Member cost change",roundedChange((result.memberPaid-base.memberPaid)/100),"Positive means members pay more"],
-            ["Combined savings",roundedChange((base.settled+base.memberPaid-result.settled-result.memberPaid)/100),"Plan plus members"],
+            ["Plan cost",<Change key="plan" value={planChange/100} />,"After full settlement"],
+            ["Member cost",<Change key="member" value={memberChange/100} />,memberChange>0?"Members pay more":memberChange<0?"Members pay less":"No change"],
+            ["Combined cost",<Change key="combined" value={combinedChange/100} />,combinedChange>0?"Higher total cost":combinedChange<0?"Plan and member savings":"No change in total cost"],
           ]}/>
+          {combinedChange===0 && memberChange!==0 && <p className="transfer-note">
+            <b>Cost shift only.</b> The {memberChange>0?"plan saves":"members save"} {usd(Math.abs(memberChange))} and {memberChange>0?"members pay":"the plan pays"} the same amount more.
+          </p>}
         </div>
-        <div className="rank-scroll"><table><thead><tr><th>2024 costs and credits</th><th>Contract</th><th>Scenario</th><th>Change</th></tr></thead>
-          <tbody>{metrics.map(([label,key])=><tr key={key}><td>{label}</td><td>{usd(base[key])}</td><td>{usd(result[key])}</td><td>{usd(result[key]-base[key])}</td></tr>)}
-          <tr><th>Settled PMPM</th><td>{usd(base.settled/current.lives)}</td><td>{usd(result.settled/current.lives)}</td><td>{usd((result.settled-base.settled)/current.lives)}</td></tr></tbody>
+        <div className="rank-scroll"><table><thead><tr><th>2024 costs and credits</th><th>Contract</th><th>Scenario</th><th>Scenario vs contract</th></tr></thead>
+          <tbody>{metrics.map(([label,key])=><tr key={key}><td>{label}</td><td>{usd(base[key])}</td><td>{usd(result[key])}</td><td>
+            <Change value={(result[key]-base[key])/100} format="money" digits={2}
+              kind={key==="balance"?"neutral":key==="earned"||key==="received"?"savings":"cost"} />
+          </td></tr>)}
+          <tr><th>Settled PMPM</th><td>{usd(base.settled/current.lives)}</td><td>{usd(result.settled/current.lives)}</td><td><Change value={planChange/current.lives/100} format="money" digits={2} /></td></tr></tbody>
         </table></div>
         <h3>Scenario rebate guarantees</h3>
         <div className="rank-scroll"><table><thead><tr><th>Channel</th><th>Eligible fills</th><th>Floor / fill</th><th>Earned / fill</th><th>Top-up</th><th>Balance</th></tr></thead>

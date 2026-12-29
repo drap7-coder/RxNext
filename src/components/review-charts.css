@@ -21,6 +21,8 @@
 .review-chart .driver-months button {flex:1;padding:4px 0 8px;font-size:12px}
 .driver-months span {display:block;position:relative;height:108px;background:linear-gradient(transparent 49%,#a6bddb 49% 50%,transparent 50%)}
 .driver-months span i {position:absolute;left:16%;width:68%;border-radius:4px;min-height:1px}
+.month-story div h2, .month-story p b {color:#000}
+.month-story p strong {font-size:16px}
 .review-chart a {color:#174ec6;font-weight:700}
 .review-chart .review-sort {display:flex;gap:8px;margin:0 0 10px}
 .review-chart .review-sort button {padding:7px 12px;border:1px solid #ffffff55;border-radius:30px;font-size:12px}

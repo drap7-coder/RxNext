@@ -234,22 +234,22 @@
 .pulse-kpis { grid-template-columns:repeat(3,minmax(0,1fr)) }
 .pulse-panels { grid-template-columns:minmax(0,1fr) }
 .pulse .pulse-kpis button { position:relative; text-align:left; background:white; border-radius:16px; padding:18px 20px; color:#132d54 }
-.pulse .pulse-kpis button:is(:hover,[aria-pressed=true]) { background:linear-gradient(120deg,#143369,#215cce); color:white; border-color:transparent }
-.pulse .pulse-kpis button:is(:hover,[aria-pressed=true]) :is(small,svg,span) { color:#dbf0ff }
+.pulse .pulse-kpis button:is(:hover,[aria-pressed=true]) { background:#f5f9ff; border-color:#5589e2; box-shadow:inset 0 0 0 1px #5589e2 }
 .pulse-kpis small { display:block; letter-spacing:.04em }
-.pulse-kpis strong { display:block; font-size:clamp(24px,2.6vw,38px); letter-spacing:-.05em; margin:5px 0 }
+.pulse-kpis strong { color:#000; display:block; font-size:clamp(24px,2.6vw,38px); letter-spacing:-.05em; margin:5px 0 }
 .pulse-kpis span { font-size:12px; color:#436088 }
 .pulse-kpis svg { position:absolute; right:6%; bottom:16%; width:30%; color:#2475ec }
 .pulse .pulse-panels section { margin:0; overflow:visible; min-width:0 }
 .pulse-key { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin:16px 0 20px; font-size:13px }
+.pulse-key b {color:#000}
 .pulse-key span::before { content:""; display:inline-block; width:9px; height:9px; margin-right:6px; border-radius:3px; background:#b0c5ee }
-.pulse-key span:last-child::before { background:#2563eb }
+.pulse-key span:last-of-type::before { background:#2563eb }
 .pulse-months { display:flex; height:190px; background:repeating-linear-gradient(to top,#dfebf6 0 1px,transparent 1px 25%); margin-bottom:38px }
 .pulse-months>div { flex:1; position:relative; display:flex; align-items:end; justify-content:center; gap:4%; border-radius:6px }
 .pulse-months>div[data-active=true] { background:#ecf3ff }
 .pulse .pulse-months button { border:0; padding:0; width:34%; background:#b0c5ee; border-radius:5px 5px 0 0 }
 .pulse .pulse-months button+button { background:linear-gradient(#4283ff,#1d52ce) }
-.pulse .pulse-months button:hover,.pulse .pulse-months button:focus-visible { background:#078775 }
+.pulse .pulse-months button:hover,.pulse .pulse-months button:focus-visible { background:#162848 }
 .pulse-months span { position:absolute; top:104%; color:#516788; font-size:12px }
 .pulse .pulse-plot p { margin:0; font-size:12px }
  .cost-story {
@@ -258,9 +258,9 @@
   background:radial-gradient(ellipse at 5% 125%,#086c74,transparent 54%),linear-gradient(115deg,#122e56,#0c1c39);
   print-color-adjust:exact;
 }
-.cost-story small {color:#99eede}
+.cost-story small {color:#c9ddf7}
 .cost-story h2 {font-size:clamp(28px,3vw,46px);line-height:1.06; margin:14px 0; text-wrap:balance;color:white}
-.cost-story em {color:#71f4d9;font-style:normal;white-space:nowrap}
+.cost-story em {font-style:normal;white-space:nowrap}
 .cost-story p {margin:0 0 18px;max-width:40ch;color:#deecff}
 .driver-bars small {display:block;color:#bfd6f4;margin:0 10px 10px}
 .exp .driver-bars button {
@@ -275,7 +275,7 @@
 .driver-bars strong {text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:1000px){
   .cost-story {grid-template-columns:1fr;gap:22px;padding:20px}
-  .exp .driver-bars button {grid-template-columns:108px 1fr 68px;font-size:11px;gap:4px;padding:10px 4px}
+  .exp .driver-bars button {grid-template-columns:108px 1fr 72px;font-size:11px;gap:4px;padding:10px 4px}
 }
 @media(min-width:851px){
   .exp .analytics-head h1 {font-size:34px;margin:2px 0}
@@ -328,7 +328,7 @@
 .report-highlights>div:first-child {background:linear-gradient(125deg,#10294c,#2056c4);color:white}
 .report-highlights>div:first-child small {color:#a9eee8}
 .report-highlights strong {font-size:clamp(23px,2.4vw,36px);letter-spacing:-.045em}
-.report-highlights span {font-size:12px}
+.report-highlights>div>span {font-size:12px}
 .exp .rank-heading {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 .rank-scroll {overflow:auto}
 .exp .rank-scroll table {white-space:nowrap}
@@ -412,15 +412,26 @@
 .class-line span {height:2px;position:relative;margin:0 5px}
 .class-line i {position:absolute;transform:translate(-50%,-45%);height:15px;width:15px;border:2px solid #aecfff;border-radius:50%}
 .class-line i+i {width:10px;height:10px;background:#71ebce;border:none}
-.month-grid {display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:6px 0 14px}
-.exp .month-grid button {font-size:11px;padding:15px 0}
-.exp .month-grid button:is(:hover,[aria-pressed=true]) {outline:2px solid white;outline-offset:1px}
-.heat-key {display:inline-block;width:25%;height:8px;background:linear-gradient(90deg,#234259,#55ebcf);border-radius:5px}
+.exp .calendar .viz-toggle button {border:1px solid #d5e1f1;color:#234c85;background:white}
+.exp .calendar .viz-toggle button[aria-pressed=true] {color:white;background:#183e8f}
+.exp .calendar h2 {margin:4px 0}
+.exp .calendar p {margin:5px 0}
+.exp .calendar {scroll-margin-top:180px}
+.exp .calendar .viz-toggle {flex-wrap:wrap}
+.exp #ledger :is(h2,tbody td,.exp-detail b,.calendar b),.exp #ledger section:not(.calendar) p {color:#000}
+.month-grid {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin:6px 0 14px}
+.exp .month-grid button {font-size:11px;padding:10px 0;color:#445570;display:grid;gap:4px;justify-items:center;border:1px solid transparent}
+.month-grid button b {font-size:13px;letter-spacing:-.02em}
+.month-grid .metric-change {font-size:11px}
+.exp .month-grid button[aria-pressed=true] {outline:2px solid #2357bd;outline-offset:-1px}
+.exp .month-grid button:focus-visible {outline:2px solid #111827;outline-offset:1px}
+@media (hover:hover) {.exp .month-grid button[aria-pressed=false]:hover {border-color:#93afd6}}
+.heat-key {display:inline-block;width:100px;height:8px;background:linear-gradient(90deg,#f7faff,#dce7f7);border-radius:5px}
 .fee-preview strong {float:right}
 .fee-preview input {display:block;width:100%;padding:0;accent-color:#71ebce;margin:18px 0;cursor:pointer}
 .fee-bar {margin:16px 0}
 @media(max-width:1120px){
-  .month-grid {grid-template-columns:repeat(6,1fr)}
+  .month-grid {grid-template-columns:repeat(6,minmax(0,1fr))}
   .viz.composition {grid-template-columns:1fr 1fr;gap:16px}
   .composition>div:first-child {grid-column:1/-1}
   .viz-donut {padding:16px}
@@ -432,4 +443,43 @@
   .viz-donut {max-width:162px}
   .viz-donut small {font-size:9px}
 }
+@media(max-width:640px){
+  .month-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .exp .month-grid button {padding:6px 0;gap:1px}
+  .exp .calendar {padding:12px}
+  .exp .calendar .rank-heading {gap:4px;margin-bottom:6px}
+  .exp .calendar p {font-size:12px;line-height:1.45}
+  .exp .calendar h2 {font-size:21px}
+  .exp .calendar .viz-toggle {margin:0}
+  .exp .calendar .viz-toggle button {padding:6px 10px}
+}
+@media(max-width:350px){.month-grid {grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media print {.exp .viz {display:none}}
+
+.exp .cost-unit {display:inline-flex;gap:3px;background:#edf3fc;border-radius:12px;padding:4px}
+.exp .cost-unit button {background:transparent;border:0;color:#465e80}
+.exp .cost-unit [aria-pressed=true] {background:#183e8f;color:white}
+.exp #cost h2 {margin-bottom:0}
+.exp #cost .rank-scroll th[scope=row] {color:inherit;font-weight:500}
+.exp #cost tr:is([data-component=gross],[data-component=plan],[data-component=net]) > :is(th,td) {
+  background:#f1f6ff;font-weight:750;color:#173669
+}
+.exp #cost .rank-scroll th[colspan] {padding-top:24px;color:#456181}
+.exp #cost tbody td:nth-child(-n+3) {color:#000}
+.exp #cost td .metric-change {font-weight:650}
+@media screen and (max-width:640px) {
+  .exp #cost .rank-scroll tr {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .exp #cost .rank-scroll :is(th,td) {padding:5px 3px;font-size:11px;min-width:0;max-width:none}
+  .exp #cost .rank-scroll th:first-child {position:static;grid-column:1/-1;font-weight:700;border-bottom:none}
+  .exp #cost .rank-scroll tbody td:nth-child(-n+3) {grid-row:2/4;align-content:center}
+  .exp #cost .rank-scroll td:nth-child(4) {border-bottom:0;padding-bottom:1px}
+  .exp #cost .rank-scroll td:last-child {padding-top:1px}
+  .exp #cost .rank-scroll thead th:last-child {display:none}
+  .exp #cost .rank-scroll thead th:first-child {background:#f5f8fd}
+  .exp #cost .rank-scroll tbody th[scope=row] {padding-top:9px;padding-bottom:0}
+}
+.exp .transfer-note {border-left:3px solid #315dc6;padding:10px 14px;background:#f0f5ff;color:#173669}
+@media print {
+  .exp .cost-unit {display:none}
+  .exp #cost table, .exp #bridge table {font-size:10px}
+}

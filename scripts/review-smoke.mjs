@@ -24,6 +24,29 @@ async function runViewport(browser, label, size) {
   page.on("pageerror", e => errors.push(e.message));
   const log = (msg) => results.push(`[${label}] ${msg}`);
 
+  async function checkTone(locator, tone, arrow) {
+    const { text, color, expected, name } = await locator.evaluate((el, tone) => {
+      const style = getComputedStyle(el);
+      const dark = el.closest(".s-hero,.s-show,.cost-story,.viz,.review-chart.night,.report-highlights>div:first-child");
+      const rgb = (dark ? {adverse:"#ffafb8", favorable:"#77f0bf", neutral:"#e0eaff"}
+        : {adverse:"#b4233c", favorable:"#04734d", neutral:"#475569"})[tone];
+      const expected = /^#[a-f0-9]{6}$/i.test(rgb)
+        ? "rgb(" + rgb.slice(1).match(/../g).map(v => parseInt(v, 16)).join(", ") + ")" : null;
+      return { text: el.textContent, color: el.tagName === "tspan" ? style.fill : style.color,
+        expected, name: el.getAttribute("aria-label") };
+    }, tone);
+    if (color !== expected) throw Error(text+" expected "+tone+" got "+color+" vs "+expected);
+    if (arrow && (!text.startsWith(arrow) || /[+−-]/.test(text) ||
+      !name?.startsWith(arrow==="↑" ? "Increase" : "Decrease"))) throw Error("Unclear direction "+text+" / "+name);
+  }
+
+  async function checkActuals(selector) {
+    const numbers = page.locator(selector);
+    if (!await numbers.count() || !await numbers.evaluateAll(els => els.every(el =>
+      getComputedStyle(el).color === "rgb(0, 0, 0)" && !/[↑↓]/.test(el.textContent))))
+      throw Error("Monthly actuals must be black and separate from changes in " + selector);
+  }
+
   async function download(control, filename) {
     const [file] = await Promise.all([page.waitForEvent("download"), control.click()]);
     if (file.suggestedFilename() !== filename) throw Error("Unexpected filename for " + filename);
@@ -40,6 +63,17 @@ async function runViewport(browser, label, size) {
   }
   await page.goto(BASE, {waitUntil:"networkidle"});
   await checkView("Overview");
+  await checkActuals(".month-story h2, .month-story p b");
+  await checkTone(page.locator(".s-hero h2 .metric-change"), "adverse", "↑");
+  await checkTone(page.locator(".s-hero button b .metric-change").nth(1), "favorable", "↓");
+  await page.getByRole("button",{name:"Ring",exact:true}).click();
+  await checkTone(page.locator(".s-hero tspan"), "adverse", "↑");
+  await page.getByRole("button",{name:"Flow",exact:true}).click();
+  await page.locator(".review-more summary").click();
+  await page.locator(".trend-switch button").last().click();
+  await checkActuals(".trend-summary span b");
+  await checkTone(page.locator(".trend-summary strong"), "neutral");
+  await page.locator(".review-more summary").click();
   await page.locator(".driver-months button").first().click();
   await page.locator(".month-story a").click();
   await page.waitForURL(/month=2024-01.*#ledger/);
@@ -63,9 +97,16 @@ async function runViewport(browser, label, size) {
   const drivers = page.locator(".driver-bars button");
   await drivers.last().click();
   await page.locator(".cost-story h2").filter({hasText:"Adalimumab lowered costs"}).waitFor();
+  await checkTone(page.locator(".cost-story h2 em"), "favorable");
   await drivers.first().click();
+  await checkTone(page.locator(".cost-story h2 em"), "adverse");
+  await checkTone(page.locator(".pulse-kpis button").first().locator(".metric-change"), "adverse", "↑");
+  await checkActuals(".pulse-key span b, .pulse-kpis strong");
+  await page.locator(".pulse-months button").first().hover();
+  await checkTone(page.locator(".pulse-key strong"), "favorable", "↓");
   await page.locator(".pulse-kpis button").last().click();
   await page.getByText("Monthly comparison · Net fills").waitFor();
+  await checkTone(page.locator(".pulse-kpis button").last().locator(".metric-change"), "neutral", "↑");
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
     throw Error("Reports overflow");
   await page.screenshot({ path: OUT + "/" + label + "-pulse.png" });
@@ -85,6 +126,23 @@ async function runViewport(browser, label, size) {
   };
   if(await tabs.getByRole("link").count()!==6)throw Error("Expected six tabs");
   await tab("Claims explorer");
+  const tiles = page.locator(".month-grid button");
+  if (await tiles.count() !== 24 || await tiles.locator(".metric-change").count() !== 12)
+    throw Error("Missing monthly actuals or incorrect comparison period");
+  await tiles.nth(12).click();
+  await checkActuals(".calendar h2, .month-grid b, .calendar p b, #ledger tbody td:last-child");
+  await checkTone(tiles.nth(12).locator(".metric-change"), "favorable", "↓");
+  await checkTone(tiles.nth(13).locator(".metric-change"), "adverse", "↑");
+  await checkTone(page.locator(".calendar p strong"), "favorable", "↓");
+  const calendar = page.locator(".calendar");
+  await calendar.evaluate(el => el.scrollIntoView({block:"start",behavior:"instant"}));
+  await page.mouse.move(1,1);
+  if (await calendar.locator("button[aria-pressed=true]").count()!==2 ||
+      await calendar.locator(".month-grid button[aria-pressed=true]").count()!==1) throw Error("Calendar selection mismatch");
+  if (label==="mobile") await page.screenshot({path:OUT+"/"+label+"-monthly.png",animations:"disabled"});
+  else await calendar.screenshot({path:OUT+"/"+label+"-monthly.png",animations:"disabled"});
+  await page.locator(".calendar .viz-toggle button").nth(1).click();
+  await checkTone(tiles.nth(12).locator(".metric-change"), "neutral", "↓");
   await page.locator(".calendar .viz-toggle button").last().click();
   await page.locator(".month-grid button").last().click();
   await page.waitForURL(/month=2024-12/);
@@ -118,6 +176,13 @@ async function runViewport(browser, label, size) {
   await page.screenshot({path:OUT+"/"+label+"-contract.png"});
   const model=page.getByTestId("model-results");
   const baseline=await model.innerText();
+  const previewFee=page.getByLabel("Preview administration fee");
+  await previewFee.fill("175");
+  await page.getByText("No change in plan cost",{exact:true}).waitFor();
+  await previewFee.fill("250");
+  await checkTone(page.locator(".fee-preview h2 .metric-change"),"adverse","↑");
+  await previewFee.fill("75");
+  await checkTone(page.locator(".fee-preview h2 .metric-change"),"favorable","↓");
   await page.getByLabel("Preview administration fee").press("ArrowRight");
   await page.locator(".fee-preview button").click();
   if(!((await model.innerText()).includes(savings(.95))))throw Error("Fee preview mismatch");
@@ -138,7 +203,14 @@ async function runViewport(browser, label, size) {
   await page.getByLabel("Generic copay $",{exact:true}).fill("12");
   await runModel.click();
   const totals = await model.locator("strong").allTextContents();
-  if(!totals[0].startsWith("+") || !totals[1].startsWith("+") || totals[2]!=="$0")throw Error("Member cost transfer mismatch "+totals);
+  const impact = model.locator(".metric-change");
+  await checkTone(impact.nth(0), "favorable", "↓");
+  await checkTone(impact.nth(1), "adverse", "↑");
+  await checkTone(impact.nth(2), "neutral");
+  if(totals[0].slice(1)!==totals[1].slice(1) || totals[2]!=="$0" || !(await model.innerText()).includes("Cost shift only"))
+    throw Error("Member cost transfer mismatch "+totals);
+  await model.scrollIntoViewIfNeeded();
+  await page.screenshot({path:OUT+"/"+label+"-cost-shift.png"});
   await page.getByRole("button",{name:"Restore contract"}).click();
   log("Six analytics tabs, exact filters, agreement, member cost shift and contract replay passed");
   await tab("Financials");
@@ -194,6 +266,7 @@ async function runViewport(browser, label, size) {
   await page
     .getByRole("heading", { name: "Year-one intervention case" })
     .waitFor();
+  await checkTone(page.locator(".scenario-results .base strong"), "adverse");
   const before = await page
     .locator(".scenario-results .base strong")
     .innerText();
@@ -201,7 +274,9 @@ async function runViewport(browser, label, size) {
   const after = await page
     .locator(".scenario-results .base strong")
     .innerText();
-  log(`Economics base before=${before} after=${after}`);
+  await checkTone(page.locator(".scenario-results .base strong"), "favorable");
+  await checkTone(page.locator(".decision-summary strong"), "favorable");
+  log(`Economics base loss=${before} savings=${after}`);
 
   await page.getByRole("button", { name: /Decision/ }).click();
   await page.getByRole("heading", { name: "Evaluation gates" }).waitFor();
@@ -220,6 +295,7 @@ async function runViewport(browser, label, size) {
   await page.getByLabel("Decision notes").waitFor();
   await page.waitForFunction(() => document.querySelector("textarea")?.value.includes("Review smoke note"));
   await checkView("Action plan");
+  await checkTone(page.locator(".roadmap h2 span"), "favorable");
   await page.locator(".review-steps button").nth(2).click();
   await page.locator(".roadmap h2").first().filter({hasText:"Pilot"}).waitFor();
   await page.getByLabel("Owner", {exact:true}).fill("Demo lead");
@@ -227,10 +303,13 @@ async function runViewport(browser, label, size) {
   await page.locator('input[type=range]').fill("60");
   await page.getByText("Create client brief →").click();
   await checkView("Client brief");
+  await checkTone(page.locator(".paper-metrics strong").nth(1), "favorable");
+  await checkTone(page.locator(".paper-metrics strong").last(), "adverse");
   const brief = await page.locator(".client-paper").innerText();
   for (const value of [candidate, "Review smoke note", "Demo lead", "60%", after])
     if (!brief.toLowerCase().includes(value.toLowerCase())) throw Error("Brief missing " + value);
   await page.locator(".sensitivity .driver-months button").last().click();
+  await checkTone(page.locator(".sensitivity h2 span"), "favorable");
   if(!(await page.locator(".sensitivity h2").innerText()).includes(after))throw Error("Full attainment mismatch");
   await page.getByLabel("Brief attainment").fill("65");
   await page.reload({waitUntil:"networkidle"});
@@ -246,6 +325,25 @@ async function runViewport(browser, label, size) {
   await page.emulateMedia({media:"screen"});
   await page.goto(BASE + "/reports?driver=specialty#bench", {waitUntil:"networkidle"});
   await page.locator("#support #bench").waitFor();
+  const financial = page.locator("#cost");
+  const costCell = key => financial.locator('[data-component="' + key + '"]');
+  const exactUsd = cents => (cents/100).toLocaleString("en-US",{style:"currency",currency:"USD"});
+  for (const [unit, scale] of [["PMPM", current.lives], ["Annual totals", 1]]) {
+    await financial.getByRole("button",{name:unit,exact:true}).click();
+    for (const key of ["net","plan","memberPaid","admin","received"]) {
+      if (await costCell(key).locator("td").nth(1).innerText() !== exactUsd(current[key]/scale))
+        throw Error("Bad " + key + " amount in " + unit);
+    }
+    await checkTone(costCell("memberPaid").locator(".metric-change").first(),"adverse","↑");
+    await checkTone(costCell("received").locator(".metric-change").first(),"favorable","↑");
+    await checkTone(costCell("specialtyNet").locator(".metric-change").first(),"favorable","↓");
+    if(unit === "PMPM") {
+      await financial.evaluate(el => el.scrollIntoView({block:"start",behavior:"instant"}));
+      if (label==="mobile") await page.screenshot({path:OUT+"/"+label+"-pmpm.png",animations:"disabled"});
+      else await financial.screenshot({path:OUT+"/"+label+"-pmpm.png", animations:"disabled"});
+    }
+  }
+  log("Monthly actuals, direction, gross to net and year-over-year comparisons passed");
   await tab("Claims explorer");
   await page.getByText("Downloads & methodology",{exact:true}).click();
   await page.locator("#files[open]").waitFor();

@@ -4,6 +4,7 @@ import { population, replacements, dimension, field, header, parseFile } from "@
 import { Composition, Channels, Classes, Calendar } from "./AnalyticsVisuals";
 import { DrugMix, Ranking, Highlights, type Facet } from "./MixReport";
 import { ContractModel } from "./ContractModel";
+import { FinancialReview } from "./FinancialReview";
 import { ReportPulse } from "./ReportPulse";
 import { pct } from "@/lib/format";
 import { useState, useEffect, useMemo } from "react";
@@ -20,31 +21,23 @@ import {
   names,
   employer,
   annualDelta,
+  trendImpact,
   type Group,
 } from "@/lib/employer";
-import { money, direction, roundedChange } from "@/lib/format";
+import { money } from "@/lib/format";
+import { Change } from "./Change";
 import "../app/experience.css";
 
 const count = (n: number) => n.toLocaleString("en-US");
 const usd = (n: number) => money(n / 100, 2);
 
-import { signedPercent } from "@/lib/metric-tone";
-const trend = (x: number, y: number) => signedPercent(100 * (y / x - 1));
+const trend = (x: number, y: number) => 100 * (y / x - 1);
 const basis = (y: typeof a) => (y.plan + y.memberPaid - y.received) / y.lives;
 const groups = Object.keys(names) as Group[];
 const base = "/experience/";
 const navitus = "https://navitus.com/drug-trend-reports/2024-snapshot/";
 const medone =
   "https://medone-rx.com/news/medone-releases-2024-drug-trend-report";
-const financial = [
-  ["Ingredient", "ingredient"],
-  ["Dispensing fees", "fee"],
-  ["Member contribution (subtract)", "memberPaid"],
-  ["Plan paid before rebates", "plan"],
-  ["Administration (add)", "admin"],
-  ["Rebates received (subtract)", "received"],
-  ["Net plan cost", "net"],
-] as const;
 const utilization = [
   ["Member-months", (y: typeof a) => count(y.lives)],
   ["Unique eligible", (y: typeof a) => count(y.eligible)],
@@ -80,7 +73,7 @@ const utilization = [
 const benchmarks = [
   ...comparison,
   [
-    "Net total PMPM trend",
+    "Plan + member PMPM trend¹",
     trend(basis(a), basis(b)),
     "7.0%",
     "Navitus",
@@ -95,7 +88,7 @@ const benchmarks = [
   ],
   ["Days supplied trend", trend(a.days, b.days), "3.1%", "Navitus", navitus],
   [
-    "Net cost per day trend",
+    "Plan + member cost per day trend¹",
     trend((basis(a) * a.lives) / a.days, (basis(b) * b.lives) / b.days),
     "3.8%",
     "Navitus",
@@ -109,7 +102,7 @@ const benchmarks = [
     "MedOne",
     medone,
   ],
-];
+] as const;
 const groupsOf = (y: typeof a, id: Group) =>
   id === "rebate" ? y.rebate : y.groups[id].net;
 
@@ -327,15 +320,16 @@ export function Experience() {
           <a href={focus === "other" ? "/solutions" : "/solutions?opp=" + focus}>Compare opportunities →</a>
         </div>
         <section id="bridge">
-          <small>2024 less 2023 · year over year</small>
+          <small>2024 vs 2023 · Annual cost</small>
           <h2>What moved net plan cost?</h2>
-          <table>
+          <div className="rank-scroll"><table>
             <thead>
               <tr>
                 <th>Component</th>
                 <th>2023</th>
                 <th>2024</th>
-                <th>Change</th>
+                <th>Cost change</th>
+                <th>Impact on PMPM trend</th>
                 <th>Inspect</th>
               </tr>
             </thead>
@@ -346,11 +340,11 @@ export function Experience() {
                   <td>{usd(groupsOf(a, id))}</td>
                   <td>{usd(groupsOf(b, id))}</td>
                   <td
-                    className={direction(annualDelta(id))}
                     title={money(annualDelta(id), 2)}
                   >
-                    {roundedChange(annualDelta(id))}
+                    <Change value={annualDelta(id)} />
                   </td>
+                  <td><Change value={trendImpact(id)} format="points" digits={2} /></td>
                   <td>
                     <button onClick={() => choose("2024-12", id)}>
                       Dec ’24 ↘
@@ -363,52 +357,25 @@ export function Experience() {
                 <th>{usd(a.net)}</th>
                 <th>{usd(b.net)}</th>
                 <th
-                  className={direction(b.net - a.net)}
                   title={usd(b.net - a.net)}
                 >
-                  {roundedChange((b.net - a.net) / 100)}
+                  <Change value={(b.net - a.net) / 100} />
                 </th>
+                <th><Change value={employer.trendPercent} format="percent" digits={2} /></th>
                 <td />
               </tr>
             </tbody>
-          </table>
+          </table></div>
           <details><summary>How the change is calculated</summary><p>
+            Impact equals each driver’s change per member per month (PMPM) divided by the prior year’s total net PMPM.
+            The contributions in percentage points add up to the overall trend before rounding.
             Each drug group deducts earned rebates. The rebate row adds back
             unpaid credits once. Adalimumab includes both reference and
-            biosimilar products, separate from other specialty fills. Increases
-            are exposure, not guaranteed savings.
+            biosimilar products, separate from other specialty fills. Cost increases identify potential exposure. Savings require separate validation.
           </p></details>
         </section>
         <div id="support">
-        <div id="cost">
-          <section>
-            <small>Financial reconciliation · USD</small>
-            <h2>Gross to net</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Component</th>
-                  <th>2023</th>
-                  <th>2024</th>
-                </tr>
-              </thead>
-              <tbody>
-                {financial.map(([k, f]) => (
-                  <tr key={f}>
-                    <td>{k}</td>
-                    <td>{usd(a[f])}</td>
-                    <td>{usd(b[f])}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p>
-              Ingredient + dispensing fee − member contribution = plan paid. Add
-              $1.75 per net fill and subtract received rebates for net plan
-              cost.
-            </p>
-          </section>
-        </div>
+        <FinancialReview />
         <section id="bench">
           <small>Commercial reference points · source years shown</small>
           <h2>How does Summit compare?</h2>
@@ -425,12 +392,10 @@ export function Experience() {
               {benchmarks.map(([k, v, target, name, url]) => (
                 <tr key={k}>
                   <td>{k}</td>
-                  <td
-                    className={
-                      k.endsWith("trend") ? direction(parseFloat(v)) : undefined
-                    }
-                  >
-                    {v}
+                  <td>
+                    {typeof v === "number"
+                      ? <Change value={v} format="percent" kind={k === "Days supplied trend" ? "neutral" : "cost"} />
+                      : v}
                   </td>
                   <td>{target}</td>
                   <td>
@@ -443,15 +408,14 @@ export function Experience() {
             </tbody>
           </table>
           <details><summary>Benchmark methodology</summary><p>
-            Compare like periods where possible. KFF list prices are context for
+            ¹ Plan plus member costs deduct received rebates and exclude administration. Compare like periods where possible. KFF list prices are context for
             synthetic ingredient costs, not negotiated rates. ProAct brand and
             generic rows exclude specialty. CVS figures use the employer column,
             not the university plan. Historical KFF thresholds use plan plus
             member cost before rebates, with different years, coverage and
             product mix. Summit has more high spenders than the older sample and
             a concentrated formulary. Navitus reports a commercial book of 3.4
-            million members. Our comparison includes plan and member payments
-            less received rebates, excluding our administration fee. Days
+            million members. Days
             reflect net supplied days. Manufacturer fees are not separately
             modeled. MedOne’s reported spend is directional only. Its mix,
             pricing and accounting may differ. These are individual PBM books,
@@ -508,9 +472,9 @@ export function Experience() {
         <div id="ledger">
         <Calendar month={month} choose={m=>choose(m,filter,query,status,false)}/>
         <section>
-          <small>Claims · {filter ? names[filter as Group] : "All components"}</small>
+          <small>Claims filter · {filter ? names[filter as Group] : "All components"}</small>
           <h2>
-            {month} · {usd(selected.net)} net plan cost
+            {month} · {usd(selected.net)} plan-wide net cost
           </h2>
           {slice && <button onClick={()=>choose(month,filter,query,status,false,null)}>Remove {slice.facet} filter · {slice.value} ×</button>}
           <div className="exp-controls">
@@ -614,7 +578,7 @@ export function Experience() {
           ) : (
             <>
               <p>
-                {count(matching.rows.length)} events · {count(matching.fills)}{" "}
+                Matching claims · {count(matching.rows.length)} events · {count(matching.fills)}{" "}
                 net fills · {usd(matching.total)} net plan cost{" "}
                 {filter &&
                   " · " +

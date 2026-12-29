@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { metricTone, signedMoney, signedPercent, toneClass } from "@/lib/metric-tone";
+import { metricTone, changeClass, netLabel, toneClass } from "@/lib/metric-tone";
 
 describe("metricTone", () => {
   it("treats higher cost as adverse and lower cost as favorable", () => {
@@ -38,11 +38,18 @@ describe("tone helpers", () => {
     expect(toneClass("favorable", "chip")).toBe("chip--favorable");
   });
 
-  it("formats signed money and percent", () => {
-    expect(signedMoney(740320)).toBe("+$740,320");
-    expect(signedMoney(-1200)).toBe("-$1,200");
-    expect(signedMoney(0)).toBe("$0");
-    expect(signedPercent(18.4)).toBe("+18.4%");
-    expect(signedPercent(-4)).toBe("-4.0%");
+  it("separates cost, savings and neutral activity even when the signs match", () => {
+    expect(changeClass(1, "cost")).toBe("delta--adverse");
+    expect(changeClass(-1, "cost")).toBe("delta--favorable");
+    expect(changeClass(1, "savings")).toBe("delta--favorable");
+    expect(changeClass(-1, "savings")).toBe("delta--adverse");
+    expect(changeClass(1, "neutral")).toBe("delta--neutral");
+    expect(changeClass(-1, "neutral")).toBe("delta--neutral");
+    expect(changeClass(-0.04, "cost", 1)).toBe("delta--neutral");
+    expect(changeClass(0, "cost")).toBe("delta--neutral");
+    expect(changeClass(-0.5, "savings", 0)).toBe("delta--adverse");
+    expect(netLabel(0.49)).toBe("Break-even");
+    expect(netLabel(-0.5)).toBe("Net loss");
+    expect(netLabel(0.5)).toBe("Net savings");
   });
 });

@@ -56,12 +56,27 @@ a:focus-visible {
   color: var(--rx-ink);
 }
 
-/* Direction of movement, independent of whether a higher cost is desirable. */
-.rx-up {color:#04734d!important;fill:#04734d}
-.rx-down {color:#bf293f!important;fill:#bf293f}
-.rx-flat {color:#60718b!important}
-:is(.s-hero,.s-show) .rx-up {color:#6ff1b5!important;fill:#6ff1b5}
-:is(.s-hero,.s-show) .rx-down {color:#ff919c!important;fill:#ff919c}
-:is(.s-hero,.s-show) .rx-flat {color:#cedaf0!important}
-.trend-summary strong.rx-up {background:#ddf9ee}
-.trend-summary strong.rx-down {background:#ffe6ea}
+/* Color reflects impact. Arrows describe numeric movement, including neutral activity. */
+:root {
+  --adverse: #b4233c;
+  --favorable: #04734d;
+  --neutral: #475569;
+}
+.s-hero, .s-show, .cost-story, .viz, .review-chart.night,
+.report-highlights > div:first-child {
+  --adverse: #ffafb8;
+  --favorable: #77f0bf;
+  --neutral: #e0eaff;
+}
+.metric-change {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  letter-spacing: inherit;
+}
+.delta--adverse { color: var(--adverse) !important }
+.delta--favorable { color: var(--favorable) !important }
+.delta--neutral { color: var(--neutral) !important }
+svg .metric-change { fill: currentColor }
+.trend-summary strong.delta--favorable { background: #ddf9ee }
+.trend-summary strong.delta--adverse { background: #ffe6ea }
+.trend-summary strong.delta--neutral { background: #edf2fa }

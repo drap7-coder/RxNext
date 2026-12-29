@@ -15,14 +15,14 @@ export type ReportKpi = {
   valueLabel: string;
   /** Signed delta used for tone (e.g. spend vs baseline). */
   delta: number;
-  /** Optional non-currency presentation for a delta, such as +8.2 pts. */
-  deltaValueLabel?: string;
+  /** Absolute values use the main label alone, with no direction or duplicate amount. */
+  deltaFormat?: "money" | "count" | "percent" | "points" | "compact" | "absolute";
   /** Decimal precision for the displayed currency delta. */
   deltaDigits?: number;
   deltaLabel: string;
   percent?: number;
   /** Cost KPIs: higher is worse. Savings / explained value: higher is better. */
-  higherIsWorse: boolean;
+  higherIsWorse: boolean | null;
   chipLabel?: string;
   chipTone?: "favorable" | "adverse" | "neutral";
 };

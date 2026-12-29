@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { direction, money, roundedChange } from "@/lib/format";
+import { money } from "@/lib/format";
+import { Change } from "./Change";
 const colors = ["#5fe3e0", "#9688ff", "#ffac65", "#70a7ff", "#91a4c1"];
 export function Flow({ values, focus }: { values: number[]; focus: number }) {
   const total = values.reduce((s, v) => s + Math.abs(v), 0);
@@ -7,7 +8,7 @@ export function Flow({ values, focus }: { values: number[]; focus: number }) {
     <svg
       viewBox="0 0 420 240"
       role="img"
-      aria-label="Monthly variance split across four drivers and the remaining balance"
+      aria-label="Annual cost change split across four drivers and the remaining balance"
     >
       <defs>
         {colors.map((c, i) => (
@@ -93,7 +94,7 @@ export function DriverGraphic({
             <svg
               viewBox="0 0 260 260"
               role="img"
-              aria-label="Monthly change by driver. Arc lengths show absolute amounts. Negative values offset increases."
+              aria-label="Annual cost change by driver. Arc lengths show absolute amounts. Negative values offset increases."
             >
               <circle
                 cx="130"
@@ -149,18 +150,17 @@ export function DriverGraphic({
                 fontSize="11"
                 letterSpacing="1.8"
               >
-                NET / MONTH
+                ANNUAL CHANGE
               </text>
               <text
                 x="130"
                 y="151"
-                className={direction(delta)}
                 textAnchor="middle"
                 fill="white"
                 fontSize="25"
                 fontWeight="750"
               >
-                {roundedChange(delta)}
+                <Change as="tspan" value={delta * 12} />
               </text>
             </svg>
           ) : (
@@ -177,6 +177,10 @@ export function DriverGraphic({
         </div>
       </div>
       <div>
+        <div className="cost-key">
+          <span className="delta--adverse">↑ Higher cost</span>
+          <span className="delta--favorable">↓ Lower cost</span>
+        </div>
         {[
           ...drivers.map((x) => x.name),
           historyMode ? "Other traditional" : "Unallocated",
@@ -189,16 +193,15 @@ export function DriverGraphic({
           >
             <i style={{ background: colors[i] }} />
             {label}
-            <b title={money(values[i], 2)} className={direction(values[i])}>
-              {roundedChange(values[i])}
+            <b title={money(values[i] * 12, 2) + " annual change"}>
+              <Change value={values[i] * 12} />
             </b>
           </button>
         ))}
         <small>
-          {ring ? "Arc size" : "Flow width"} = absolute monthly change
+          {ring ? "Arc size" : "Flow width"} = absolute annual change
           <br />
-          Net / month ·{" "}
-          <span className={direction(delta)}>{roundedChange(delta)}</span>
+          Avg. monthly change · <Change value={delta} />
         </small>
       </div>
     </>

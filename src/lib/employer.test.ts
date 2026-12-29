@@ -9,6 +9,9 @@ import {
   restoreEmployer,
   clientSnapshot,
   annualDelta,
+  trendImpact,
+  names,
+  type Group,
 } from "./employer";
 import { sanitizeProjectionInputs } from "./claims";
 
@@ -48,4 +51,11 @@ it("ties cost, enrollment and channel totals to each calendar year", () => {
       y.fills,
     );
   }
+});
+
+it("reconciles each contribution in percentage points to net PMPM trend", () => {
+  const impacts = (Object.keys(names) as Group[]).map(trendImpact);
+  expect(impacts.reduce((sum, points) => sum + points, 0)).toBeCloseTo(employer.trendPercent, 9);
+  expect(trendImpact("biosimilar")).toBeLessThan(0);
+  expect(trendImpact("glp1")).toBeGreaterThan(0);
 });

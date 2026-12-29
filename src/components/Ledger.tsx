@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { reconcile, type EventRow } from "@/lib/claims/ledger";
+import { Change } from "./Change";
 import { money } from "@/lib/format";
 
 export function Ledger({ rows, driver }: { rows: EventRow[]; driver: string }) {
@@ -76,7 +77,7 @@ export function Ledger({ rows, driver }: { rows: EventRow[]; driver: string }) {
         <strong>
           {money(total.baseline, 2)} → {money(total.paid, 2)}
         </strong>
-        <span>Change {money(total.delta, 2)}</span>
+        <span>Cost change <Change as="b" value={total.delta} format="money" digits={2} /></span>
       </div>
       <div className="ledger-scroll">
         <table>
@@ -101,7 +102,7 @@ export function Ledger({ rows, driver }: { rows: EventRow[]; driver: string }) {
               <tr key={r.id}>
                 {columns.map((k) => (
                   <td key={k}>
-                    {typeof r[k] === "number" ? money(Number(r[k]), 2) : r[k]}
+                    {k === "delta" ? <Change value={r.delta} format="money" digits={2} /> : typeof r[k] === "number" ? money(Number(r[k]), 2) : r[k]}
                   </td>
                 ))}
               </tr>

@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { mix, oldMix } from "@/lib/validation";
 import { current } from "@/lib/employer";
-import { compactMoney, money, pct, roundedChange } from "@/lib/format";
+import { compactMoney, money, pct } from "@/lib/format";
+
+import { Change } from "./Change";
+import { changeClass } from "@/lib/metric-tone";
 
 export type Facet = keyof typeof mix.breakdown;
 type Row = { fills:number; days:number; net:number; ingredient:number; awp:number; month:string };
@@ -32,16 +35,16 @@ export function Ranking({facet,inspect}: {facet:Facet;inspect:Inspect}) {
     </div>
     <div className="rank-scroll"><table>
       <thead><tr><th>Category</th><th>{rejected?"Rejected":"Net fills"}</th>
-        {rejected?<th>Share</th>:<><th>Net cost</th><th>Cost share</th><th>Net / fill</th><th>vs 2023</th>
+        {rejected?<th>Share</th>:<><th>Net cost</th><th>Cost share</th><th>Net / fill</th><th>Cost vs 2023</th>
           {facet==="lane" && <th>Days</th>}</>}
         <th>Claims</th></tr></thead>
       <tbody>{rows.slice(0,all?undefined:8).map(r=><tr key={r.name}>
-        <td><strong>{r.name}</strong><div className="rank-line"><i style={{width:100*Math.abs(r[sort])/max+"%",background:r[sort]<0?"#138477":undefined}} /></div></td>
+        <td><strong>{r.name}</strong><div className="rank-line"><i className={sort==="growth"?changeClass(r.growth,"cost"):undefined} style={{width:100*Math.abs(r[sort])/max+"%",background:sort==="growth"?"currentColor":undefined}} /></div></td>
         <td>{count(r.fills)}</td>
         {rejected?<td>{pct(r.fills/current.rejects)}</td>:<>
           <td title={money(r.net/100,2)}>{compactMoney(r.net/100)}</td>
           <td>{pct(r.net/current.net)}</td><td>{r.fills?money(r.net/r.fills/100,2):"—"}</td>
-          <td>{roundedChange(r.growth/100)}</td>{facet==="lane" && <td>{count(r.days)}</td>}</>}
+          <td title={money(r.growth/100,2)}><Change value={r.growth/100} /></td>{facet==="lane" && <td>{count(r.days)}</td>}</>}
         <td><button aria-label={"Inspect "+r.name+" "+r.month} onClick={()=>inspect(facet,r.name,r.month)}>{r.month} ↗</button></td>
       </tr>)}</tbody>
     </table></div>
@@ -50,7 +53,7 @@ export function Ranking({facet,inspect}: {facet:Facet;inspect:Inspect}) {
   </section>;
 }
 
-export function Highlights({items}:{items:string[][]}) {
+export function Highlights({items}:{items:[string,React.ReactNode,string][]}) {
   return <div className="report-highlights">{items.map(([label,value,hint])=><div key={label}>
     <small>{label}</small><strong>{value}</strong><span>{hint}</span>
   </div>)}</div>;

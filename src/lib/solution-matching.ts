@@ -7,14 +7,10 @@ export type GapSignal = {
   label: string;
   observed: string;
   target: string;
-  difference: string;
+  difference: string | number;
   objectives: Objective[];
   capabilityTerms: string[];
 };
-
-function signed(value: number, suffix: string) {
-  return `${value >= 0 ? "+" : ""}${value.toFixed(1)}${suffix}`;
-}
 
 export function detectOpportunityGaps(
   opportunity: Opportunity,
@@ -31,7 +27,7 @@ export function detectOpportunityGaps(
         label: "GLP-1 trend pressure",
         observed: `${projection.trendPercent.toFixed(1)}% projected trend`,
         target: "≤8.0% managed trend",
-        difference: signed(trendGap, " pts"),
+        difference: trendGap,
         objectives: ["glp1", "lower-cost", "member-experience"],
         capabilityTerms: [
           "glp",
@@ -66,7 +62,7 @@ export function detectOpportunityGaps(
         label: "Specialty concentration",
         observed: `${projection.specialtySharePercent.toFixed(0)}% of pharmacy spend`,
         target: "48% reference share",
-        difference: signed(specialtyGap, " pts"),
+        difference: specialtyGap,
         objectives: ["specialty", "lower-cost", "transparency"],
         capabilityTerms: ["specialty", "routing", "marketplace", "network"],
       },
@@ -89,7 +85,7 @@ export function detectOpportunityGaps(
         label: "Preferred-product adoption",
         observed: "84.7% modeled utilization",
         target: "≥90% preferred utilization",
-        difference: "-5.3 pts",
+        difference: -5.3,
         objectives: ["lower-cost", "specialty", "fast-launch"],
         capabilityTerms: [
           "formulary",
@@ -158,7 +154,7 @@ export function detectOpportunityGaps(
       label: "Net-cost trend",
       observed: `${projection.trendPercent.toFixed(1)}% projected trend`,
       target: "≤8.0% reference trend",
-      difference: signed(trendGap, " pts"),
+      difference: trendGap,
       objectives: ["lower-cost", "transparency", "fast-launch"],
       capabilityTerms: ["claims", "analytics", "pbm", "navigation", "routing"],
     },
