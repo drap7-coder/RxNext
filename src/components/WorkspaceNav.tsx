@@ -54,6 +54,7 @@ export function WorkspaceNav({
   reset?: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const panel = useRef<HTMLDetailsElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const [term, setTerm] = useState("");
   const [pins, setPins] = useState<Pin[]>([]);
@@ -72,35 +73,36 @@ export function WorkspaceNav({
         open();
       }
     }
+    if (location.hash === "#controls" && panel.current) panel.current.open = true;
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
-  const context =
-    driver && driver !== "other" ? "&driver=" + encodeURIComponent(driver) : "";
+  const focus = driver && driver !== "other" ? encodeURIComponent(driver) : "";
+  const context = focus ? "&driver=" + focus : "";
   const overview = (v: string) => "/?view=" + v + context;
+  const analytics = "/reports" + (focus ? "?driver=" + focus : "");
   const pages = [
     ["Overview", overview("overview"), "Overview"],
-    ["Reports", "/reports", "Reports"],
-    [
-      "Claims",
-      "/reports?driver=" + encodeURIComponent(driver) + "#ledger",
-      "Claims",
-    ],
-    ["Opportunities", "/solutions", "Opportunities"],
+    ["Analytics", analytics, "Reports"],
+    ["Opportunities", "/solutions" + (focus ? "?opp=" + focus : ""), "Opportunities"],
     ["Action plan", overview("actions"), "Actions"],
-    ["Outcomes", overview("outcomes"), "Outcomes"],
     ["Client brief", overview("brief"), "Brief"],
-    ["Firm pilot", overview("pilot"), "Pilot"],
-    ["Claims intake", "/intake", "Intake"],
   ];
+  const tools = [
+    ["Client settings", overview("overview") + "#client"],
+    ["Data administration", "/intake"],
+    ["Firm pilot", overview("pilot")],
+    ["Internal presentation", overview("pilot") + "&present=1"],
+  ];
+  const currentPage = active === "Claims" ? "Reports" : active === "Outcomes" ? "Actions" : active;
   const extra = summit
     ? [
-        ["Financial reconciliation", "/reports#cost"],
-        ["Cost drivers", "/reports#bridge"],
-        ["Benchmarks", "/reports#bench"],
-        ["Rebate guarantees", "/reports#contract"],
-        ["Drug mix", "/reports#drugs"],
-        ["Downloads", "/reports#files"],
+        ["Financial reconciliation", analytics + "#cost"],
+        ["Cost drivers", analytics + "#bridge"],
+        ["Benchmarks", analytics + "#bench"],
+        ["Rebate guarantees", analytics + "#contract"],
+        ["Drug mix", analytics + "#drugs"],
+        ["Downloads", analytics + "#files"],
         ...Object.entries(names).map(([id, label]) => [
           label,
           "/reports?driver=" + id + "#ledger",
@@ -111,6 +113,10 @@ export function WorkspaceNav({
   const q = term.trim().toLowerCase();
   const results = [
     ...pages,
+    ["Claims", analytics + (summit ? "#ledger" : "#scenario-ledger")],
+    ["Outcomes", overview("outcomes")],
+    ["Opportunity portfolio", "/solutions"],
+    ...tools,
     ...extra,
     ["Present", "/?present=1" + context],
     ...(q && summit
@@ -135,23 +141,22 @@ export function WorkspaceNav({
         <Icon id={8} />
         Find or jump<kbd>⌘ K</kbd>
       </button>
-      <div className="work-list">
+      <div className="work-list" role="navigation" aria-label="Client review">
         {pages.map(([label, url, v], i) => (
-          <div key={label}>
-            {i === 0 && <small>Client advisory</small>}
-            {i === 6 && <small>Present &amp; share</small>}
-            <a href={url} aria-current={active === v ? "page" : undefined}>
-              <Icon id={v === "Intake" ? 2 : i} />
-              {label}
-            </a>
-          </div>
+          <a key={v} href={url} aria-label={label} aria-current={currentPage === v ? "page" : undefined}>
+            <Icon id={[0, 1, 3, 4, 6][i]} />
+            <span>{label}</span>
+          </a>
         ))}
-        {reset && <button onClick={reset}>↻ Reset scenario</button>}
-        <p>
-          Synthetic data only
-          <br />
-          Saved on this device
-        </p>
+      </div>
+      <div className="work-tools">
+        <details ref={panel}>
+          <summary>Settings &amp; demo tools</summary>
+          {tools.map(([label,url]) => <a key={label} href={url}>{label}</a>)}
+          {reset ? <button onClick={reset}>Reset scenario</button> :
+            <a href={overview("overview") + "#controls"}>Demo controls</a>}
+        </details>
+        <p>Synthetic · saved locally</p>
       </div>
       <dialog
         className="jump-box"
@@ -213,6 +218,8 @@ export function WorkspaceNav({
               <span>↗</span>
             </a>
           ))}
+          {reset && (!q || "reset scenario".includes(q)) &&
+            <button onClick={() => { dialog.current?.close(); reset(); }}>Reset scenario</button>}
           {!results.length && <p>No results</p>}
         </div>
       </dialog>

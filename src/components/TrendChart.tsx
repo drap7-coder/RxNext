@@ -5,7 +5,7 @@ import { money, direction, compactMoney } from "@/lib/format";
 
 const names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const metrics = ["Net cost", "PMPM", "Fills"];
-export function TrendChart() {
+export function TrendChart({ driver }: { driver: string }) {
   const [metric, setMetric] = useState(0);
   const [index, setIndex] = useState(11);
   const data = months.map(
@@ -129,7 +129,7 @@ export function TrendChart() {
                 <a
                   key={j}
                   style={{ top: y(data[k]) + "%" }}
-                  href={"/reports?month=" + months[k].month}
+                  href={"/reports?month=" + months[k].month + "&focus=" + driver + "#ledger"}
                   aria-label={label}
                   title={label}
                   onFocus={() => setIndex(i)}
@@ -140,8 +140,8 @@ export function TrendChart() {
         ))}
       </div>
       <div className="s-links">
-        <a href="/reports">Compare years &amp; benchmarks →</a>
-        <a href={"/reports?month=" + months[index + 12].month}>
+        <a href={"/reports?driver=" + driver + "#bench"}>Compare years &amp; benchmarks →</a>
+        <a href={"/reports?month=" + months[index + 12].month + "&focus=" + driver + "#ledger"}>
           Explore {names[index]} 2024 claims ↗
         </a>
       </div>

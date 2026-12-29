@@ -20,8 +20,27 @@ async function runViewport(browser, label, size) {
   page.on("pageerror", e => errors.push(e.message));
   const log = (msg) => results.push(`[${label}] ${msg}`);
 
-  await page.goto(`${BASE}/reports`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: "Employer experience" }).waitFor();
+  async function checkView(name) {
+    const nav = page.getByRole("navigation", {name:"Client review"});
+    if (await nav.getByRole("link").count() !== 5) throw Error("Expected five review links");
+    await nav.locator('[aria-current="page"][aria-label="' + name + '"]').waitFor();
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+      throw Error(name + " page overflow");
+    await page.screenshot({animations:"disabled",path: OUT + "/" + label + "-" + name + ".png"});
+  }
+  await page.goto(BASE, {waitUntil:"networkidle"});
+  await checkView("Overview");
+  await page.getByLabel("Focus driver").selectOption("specialty");
+  await page.getByText("Explore analytics →").click();
+  await page.getByRole("heading",{name:"Other specialty"}).first().waitFor();
+  await checkView("Analytics");
+  await page.getByText("Compare opportunities →").click();
+  await page.waitForURL(/opp=specialty/);
+  await page.getByRole("link",{name:"Overview",exact:true}).click();
+  await page.waitForFunction(() => document.querySelector('[aria-label="Focus driver"]')?.value === "specialty");
+  await page.getByLabel("Focus driver").selectOption("glp1");
+  await page.getByRole("link",{name:"Analytics",exact:true}).click();
+  await page.getByRole("heading", { name: "Analytics" }).waitFor();
   await page.locator(".pulse-kpis button").last().click();
   await page.getByText("Monthly comparison · Net fills").waitFor();
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
@@ -39,8 +58,9 @@ async function runViewport(browser, label, size) {
   await page.getByLabel("Claim search").fill("Ozempic");
   await page.locator("#ledger tbody tr").first().waitFor();
   await shot(page, `${label}-reports`);
-  await page.goto(`${BASE}/solutions?opp=glp1`);
+  await page.getByText("Compare options",{exact:true}).click();
   await page.getByRole("heading", { name: "GLP-1 therapies review" }).waitFor();
+  await checkView("Opportunities");
   log("Opened GLP-1 workspace");
 
   await page.getByRole("button", { name: /Candidates/ }).click();
@@ -86,7 +106,55 @@ async function runViewport(browser, label, size) {
   log(`Decision gates: ${gates}`);
 
   await shot(page, `${label}-workspace`);
-  await page.goto(BASE + "/intake", {waitUntil:"networkidle"});
+  for (const step of [5,6,7]) {
+    await page.getByRole("button", {name:/Diligence/}).click();
+    await page.getByRole("button", {name:step === 7 ? "Record decision" : "Advance stage",exact:true}).click();
+    await page.getByText(step + " of 7 gates complete").waitFor();
+  }
+  const candidate = await page.locator(".decision-summary b").first().innerText();
+  await page.getByRole("button",{name:"Save to action plan",exact:true}).click();
+  await page.getByLabel("Decision notes").waitFor();
+  await page.waitForFunction(() => document.querySelector("textarea")?.value.includes("Review smoke note"));
+  await checkView("Action plan");
+  await page.getByLabel("Owner", {exact:true}).fill("Demo lead");
+  await page.getByRole("button",{name:"Outcomes",exact:true}).click();
+  await page.locator('input[type=range]').fill("60");
+  await page.getByText("Create client brief →").click();
+  await checkView("Client brief");
+  const brief = await page.locator(".client-paper").innerText();
+  for (const value of [candidate, "Review smoke note", "Demo lead", "60%", after])
+    if (!brief.toLowerCase().includes(value.toLowerCase())) throw Error("Brief missing " + value);
+  await page.getByText("▷ Present").click();
+  for (let i=0; i<5; i++) await page.getByText("Next →",{exact:true}).click();
+  await page.getByText("Open client brief").click();
+  await page.locator(".client-paper").waitFor();
+  log("Five pages, driver, decision, owner, economics and presentation passed");
+  await page.emulateMedia({media:"print"});
+  if (await page.locator(".work-list:visible").count()) throw Error("Navigation in print view");
+  await page.emulateMedia({media:"screen"});
+  await page.goto(BASE + "/reports?driver=specialty#bench", {waitUntil:"networkidle"});
+  await page.locator("#support[open] #bench").waitFor();
+  await page.getByRole("link",{name:"Downloads",exact:true}).click();
+  await page.locator("#files[open]").waitFor();
+  await page.getByRole("link",{name:"Overview",exact:true}).click();
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Client", {exact:true}).selectOption("2");
+  await page.getByLabel("Focus driver").selectOption("specialty");
+  await page.getByText("Explore analytics →").click();
+  await page.locator("#scenario-ledger").waitFor();
+  await page.getByRole("link",{name:"Opportunities",exact:true}).click();
+  await page.waitForURL(/opp=specialty/);
+  await page.getByText("Harborline Foods",{exact:true}).first().waitFor();
+  await page.getByRole("link",{name:"Action plan",exact:true}).click();
+  await page.getByLabel("Decision notes").waitFor();
+  if (await page.getByLabel("Decision notes").inputValue()) throw Error("Notes leaked into second client");
+  await page.getByLabel("Client", {exact:true}).selectOption("0");
+  await page.getByRole("heading",{name:"Client overview"}).waitFor();
+  log("Print layout, prior links and employer change passed");
+  await page.getByRole("button",{name:/Find or jump/}).click();
+  await page.getByRole("textbox", {name:"Find a destination"}).fill("Data administration");
+  await page.getByRole("link",{name:/^Data administration/}).click();
+  await page.waitForLoadState("networkidle");
   const run = page.getByRole("button", {name:"Run validation"});
   await run.click();
   await page.getByText("Blocked", {exact:true}).waitFor();

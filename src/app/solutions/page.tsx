@@ -175,7 +175,7 @@ function restoreReview(plan: DemoProjectionInputs, id: string) {
   const solution = solutions.find(s => s.name === saved.candidate);
   const decision = saved.decision;
   const stage = solution && decision && decision.solution === solution.name &&
-    [4, 5, 6].includes(decision.stage) ? decision.stage : 3;
+    [4, 5, 6, 7].includes(decision.stage) ? decision.stage : 3;
   return { saved, solution, stage, notes: saved.notes.split("\n").filter(Boolean) };
 }
 
@@ -231,6 +231,7 @@ function Pipeline({
   }, [notice]);
   const opportunity =
     opportunities.find((item) => item.id === opportunityId) ?? null;
+  const assignment = opportunity ? readCase(projectionInputs, opportunity.id, opportunity.owner) : null;
   const annualBase = opportunity?.annual ?? 3440000;
   const gapSignals = useMemo(
     () =>
@@ -333,7 +334,7 @@ function Pipeline({
     router.push("/?view=actions&driver=" + opportunity?.id);
   }
   function advance() {
-    const next = Math.min(stage + 1, 6);
+    const next = Math.min(stage + 1, gates.length);
     if (!active || !saveCase(next)) return;
     setStage(next);
     setNotice(
@@ -342,7 +343,7 @@ function Pipeline({
           ? "commercial modeling"
           : next === 5
             ? "clinical approval"
-            : "decision recorded"
+            : next === 6 ? "decision review" : "decision recorded"
       }.`,
     );
     setWorkspace(next === 4 ? "economics" : "decision");
@@ -363,6 +364,8 @@ function Pipeline({
     setFee(Math.max(0, stored.cost - 20000));
     setImplementation(Math.min(20000, stored.cost));
     setNote("");
+    setModelFilter("all");
+    setQuery("");
     setOpportunityId(id);
     history.pushState(null, "", "/solutions?opp=" + id);
     const selectedOpportunity = opportunities.find((item) => item.id === id);
@@ -391,7 +394,7 @@ function Pipeline({
       organizationName={projectionInputs.planName}
       contextLeft={
         <>
-          <span>Decision pipeline</span>
+          <span>Opportunities</span>
           <b>/</b>
           <strong>
             {opportunity ? opportunity.code : "Solution evaluation"}
@@ -401,7 +404,7 @@ function Pipeline({
       contextRight={
         <>
           <i className="warn" />
-          Synthetic scenario · hypothetical vendor evidence
+          Synthetic · illustrative vendor evidence
         </>
       }
     >
@@ -410,13 +413,13 @@ function Pipeline({
           <div>
             <span>
               {opportunity
-                ? `DECISION WORKSPACE · ${opportunity.code}`
+                ? `03 / OPPORTUNITIES · ${opportunity.code}`
                 : "SYNTHETIC PORTFOLIO"}
             </span>
-            <h1>{opportunity ? opportunity.name : "Opportunity pipeline"}</h1>
+            <h1>{opportunity ? opportunity.name : "Opportunities"}</h1>
             <p>
               {opportunity
-                ? `Evaluate interventions against the ${money(opportunity.value)} identified variance`
+                ? `Compare interventions against the ${money(opportunity.value)} monthly exposure`
                 : "Prioritize pharmacy interventions across cost, clinical impact, and execution readiness"}
             </p>
           </div>
@@ -430,9 +433,9 @@ function Pipeline({
                     history.pushState(null, "", "/solutions");
                   }}
                 >
-                  Back to portfolio
+                  All opportunities
                 </button>
-                <button type="button" className="dark" onClick={sendToPlan}>
+                <button type="button" className="dark" disabled={!active} onClick={sendToPlan}>
                   Save to action plan
                 </button>
               </>
@@ -452,19 +455,19 @@ function Pipeline({
         {opportunity ? (
           <div className="decision-summary">
             <div>
-              <span>Monthly exposure</span>
-              <strong>{money(opportunity.value)}</strong>
-              <small>Positive variance only</small>
+              <span>Selected solution</span>
+              <b>{active?.name || "Choose a candidate"}</b>
+              <small>Illustrative match</small>
             </div>
             <div>
-              <span>Annualized exposure</span>
-              <strong>{compactMoney(opportunity.annual)}</strong>
-              <small>Unmitigated run-rate</small>
+              <span>Modeled year-one net</span>
+              <strong>{money(net)}</strong>
+              <small>After program costs</small>
             </div>
             <div>
               <span>Decision owner</span>
-              <b>{opportunity.owner}</b>
-              <small>Due {opportunity.due}</small>
+              <b>{assignment?.owner}</b>
+              <small>Due {assignment?.due}</small>
             </div>
             <div>
               <span>Stage</span>
@@ -475,7 +478,7 @@ function Pipeline({
                     ? "Commercial modeling"
                     : stage === 5
                       ? "Clinical approval"
-                      : "Decision recorded"}
+                      : stage === 6 ? "Ready for decision" : "Decision recorded"}
               </b>
               <small>
                 {stage} of {gates.length} gates complete
@@ -485,6 +488,8 @@ function Pipeline({
         ) : null}
 
         {opportunity ? (
+          <details className="review-basis">
+            <summary>Evidence and matching method</summary>
           <section
             className="gap-analysis"
             aria-label="Opportunity gap analysis"
@@ -533,6 +538,7 @@ function Pipeline({
               </article>
             </div>
           </section>
+          </details>
         ) : null}
 
         {!opportunity ? (
@@ -804,9 +810,10 @@ function Pipeline({
                       <button
                         type="button"
                         className="primary-action"
+                        disabled={stage >= gates.length || !active}
                         onClick={advance}
                       >
-                        {stage >= 6 ? "Decision recorded" : "Advance stage"}
+                        {stage >= gates.length ? "Decision recorded" : stage === 6 ? "Record decision" : "Advance stage"}
                       </button>
                       <button
                         type="button"

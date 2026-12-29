@@ -323,3 +323,18 @@
   .exp .pulse button:not(.exp-bars button) { display:block }
   .pulse { print-color-adjust:exact }
 }
+
+.exp .analytics-next,.exp .analysis-support { background:white; border:1px solid #dce5f0; border-radius:14px; padding:17px 20px; margin:14px 0; scroll-margin-top:140px }
+.analytics-next { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px }
+.exp .analytics-next a { background:#2156d9; color:white; padding:10px 16px; border-radius:9px }
+.exp .focused-driver { background:#eaf4ff }
+.exp .analysis-support summary { padding:5px }
+.exp #bridge details { margin-top:12px }
+@media(max-width:600px){
+  .exp {padding-top:18px}
+  .exp .analytics-head {position:relative}
+  .exp .analytics-head button {position:absolute; top:25px; right:0; padding:7px 9px; font-size:11px}
+  .exp .analytics-head p {margin:8px 0}
+  .exp .report-jump {margin:8px 0; gap:4px}
+  .exp .report-jump a {padding:7px 6px; font-size:10px}
+}

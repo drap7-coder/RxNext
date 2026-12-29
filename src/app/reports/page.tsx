@@ -122,6 +122,7 @@ function Scenario() {
   return (
     <AppShell
       active="reports"
+      driver={active.id}
       className="report-app"
       organizationName={projection.planName}
       contextLeft={
@@ -146,7 +147,7 @@ function Scenario() {
       <div className="report-shell">
         <aside className="report-rail">
           <div className="rail-heading">
-            <span>Report center</span>
+            <span>Analytics</span>
           </div>
           <nav aria-label="Report views">
             {reportViews.map((item, i) => (
@@ -158,7 +159,6 @@ function Scenario() {
               >
                 <i>{railIcons[i]}</i>
                 <span>{item}</span>
-                {item === "Overview" ? <b>LIVE</b> : null}
               </button>
             ))}
           </nav>
@@ -375,7 +375,7 @@ function Scenario() {
                   <em>{d.confidence}%</em>
                 </button>
               ))}
-              <Link href="/solutions">
+              <Link href={"/solutions?opp=" + active.id}>
                 Open opportunity pipeline <b>→</b>
               </Link>
             </aside>
@@ -486,7 +486,7 @@ function Scenario() {
             </aside>
           </div>
 
-          <Ledger key={active.id} rows={claims.ledger} driver={active.id} />
+          <div id="scenario-ledger"><Ledger key={active.id} rows={claims.ledger} driver={active.id} /></div>
         </section>
       </div>
 

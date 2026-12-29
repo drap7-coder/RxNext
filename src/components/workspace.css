@@ -172,3 +172,23 @@
     display: block;
   }
 }
+
+.work-list { display:grid; gap:5px; margin-top:26px }
+.work-nav .work-list a { min-height:46px }
+.work-list a[aria-current] { box-shadow:inset 3px 0 #59e3dc }
+.work-tools { margin-top:clamp(32px,18vh,200px); padding:18px 8px; border-top:1px solid #304462; font-size:12px }
+.work-tools summary { cursor:pointer; font-weight:700 }
+.work-tools p { color:#a6bfdc; margin-top:14px }
+.work-tools a,.work-nav .work-tools button,.jump-results button { display:block; text-decoration:none; padding:9px 4px; color:inherit; background:none; border:0; font:inherit; cursor:pointer }
+.work-tools a:hover,.work-tools button:hover { text-decoration:underline }
+@media(max-width:1120px) {
+  .work-tools {display:none}
+  .work-nav .work-list { position:fixed; inset:auto 0 0; margin:0; background:#0c1933; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -4px 18px #0b214022 }
+  .work-nav .work-list a { padding:9px 0; gap:5px; flex-direction:column; font-size:clamp(8px,2.3vw,12px); border-radius:0 }
+  .work-nav .work-list a[aria-current] { box-shadow:inset 0 3px #59e3dc }
+  .work-shell,.studio.s-shell {padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  .beta-app .beta-toast {bottom:calc(76px + env(safe-area-inset-bottom))}
+  html {scroll-padding-bottom:76px}
+}
+@media print { .work-nav,.work-nav .work-list,.work-tools {display:none!important} }
+.work-nav .work-tools p {font-size:12px; color:#a4b9d9}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { months, current, prior, annualDelta } from "@/lib/employer";
+import { months, current, prior, annualDelta, names as groups, type Group } from "@/lib/employer";
 import { compactMoney, money, roundedChange } from "@/lib/format";
 import { signedPercent } from "@/lib/metric-tone";
 
@@ -8,12 +8,15 @@ const names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const values = (m: { net: number; lives: number; fills: number }) =>
   [m.net / 100, m.net / m.lives / 100, m.fills];
 const growth = (current.net - prior.net) / 100;
-const share = Math.round(100 * annualDelta("glp1") / growth);
 
-export function ReportPulse({ month, choose }: {
+
+export function ReportPulse({ month, choose, focus }: {
+  focus: Group;
   month: string;
   choose: (month: string, group?: string) => void;
 }) {
+  const change = annualDelta(focus);
+  const share = Math.round(100 * change / growth);
   const [metric, setMetric] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
   const data = months.map(m => values(m)[metric]);
@@ -67,16 +70,16 @@ export function ReportPulse({ month, choose }: {
               </div>
             ))}
           </div>
-          <p>Select a metric above, then a bar to open that month’s claims.</p>
+          <p>Select a bar to see all claims for the month.</p>
         </section>
         <section className="pulse-focus">
           <small>2024 / Cost driver</small>
-          <div className="pulse-ring" style={{background: 'conic-gradient(#63ead5 '+share+'%, #ffffff24 0)'}}>
+          <div className="pulse-ring" style={{background: 'conic-gradient(#63ead5 '+Math.min(100, Math.abs(share))+'%, #ffffff24 0)'}}>
             <strong>{share}%</strong>
           </div>
-          <h2>GLP-1 therapies</h2>
-          <p>{roundedChange(annualDelta("glp1"))} of the {compactMoney(growth)} increase in annual net cost.</p>
-          <button onClick={() => choose(month, "glp1")}>Explore {names[Number(month.slice(-2))-1]} {month.slice(0,4)} claims →</button>
+          <h2>{groups[focus]}</h2>
+          <p>{roundedChange(change)} {change < 0 ? "offset part of the" : "of the"} {compactMoney(growth)} increase in annual net cost.</p>
+          <button onClick={() => choose(month, focus)}>Explore {names[Number(month.slice(-2))-1]} {month.slice(0,4)} claims →</button>
         </section>
       </div>
     </div>

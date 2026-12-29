@@ -113,6 +113,7 @@ const groupsOf = (y: typeof a, id: Group) =>
 export function Experience() {
   getPbmClaimsData();
   const [month, setMonth] = useState("2024-12");
+  const [focus, setFocus] = useState<Group>("glp1");
   const [filter, setFilter] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -133,6 +134,8 @@ export function Experience() {
     function restore() {
       const params = new URLSearchParams(location.search);
       const id = params.get("driver") as Group;
+      const driver = (params.get("focus") || id) as Group;
+      setFocus(groups.includes(driver) ? driver : "glp1");
       setFilter(groups.includes(id) ? id : "");
       const m = params.get("month");
       setMonth(months.find((x) => x.month === m)?.month || "2024-12");
@@ -146,8 +149,12 @@ export function Experience() {
       setMember("");
       setHistory([]);
       setPins(savedViews());
-      if (location.hash)
-        document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      if (location.hash) {
+        const target = document.getElementById(location.hash.slice(1));
+        const details = target?.closest("details");
+        if (details) details.open = true;
+        target?.scrollIntoView();
+      }
     }
     const t = setTimeout(restore, 0);
     window.addEventListener("popstate", restore);
@@ -170,6 +177,7 @@ export function Experience() {
   function link(m = month, id = filter, term = query, kind = status) {
     const params = new URLSearchParams({ month: m });
     if (id) params.set("driver", id);
+    else if (focus !== "glp1") params.set("focus", focus);
     if (term) params.set("q", term);
     if (kind) params.set("status", kind);
     return "/reports?" + params + "#ledger";
@@ -246,6 +254,7 @@ export function Experience() {
     setMonth(m);
     setPage(0);
     setFilter(id);
+    if (id) setFocus(id as Group);
     setQuery(term);
     setStatus(kind);
     setDetail("");
@@ -270,17 +279,17 @@ export function Experience() {
   return (
     <AppShell
       active="reports"
-      driver={filter}
+      driver={focus}
       claims={section === "ledger"}
       organizationName={employer.planName}
-      contextLeft={<strong>Pharmacy claims</strong>}
-      contextRight={<Link href="/">Client overview →</Link>}
+      contextLeft={<strong>Analytics</strong>}
+      contextRight={<Link href={focus === "other" ? "/solutions" : "/solutions?opp=" + focus}>Opportunities →</Link>}
     >
       <div className="exp">
-        <header>
+        <header className="analytics-head">
           <div>
             <small>Synthetic commercial plan · Jan 2023 – Dec 2024</small>
-            <h1>Employer experience</h1>
+            <h1>Analytics</h1>
             <p>
               50,000 distinct members · 46,000 active each month ·{" "}
               {count(a.events + b.events)} transactions
@@ -290,17 +299,19 @@ export function Experience() {
         </header>
         <nav className="report-jump" aria-label="Report sections">
           {Object.entries({
-            cost: "Financials",
+
             bridge: "Drivers",
-            bench: "Benchmarks",
-            mix: "Members",
-            contract: "Rebates",
-            drugs: "Drug mix",
+
             ledger: "Claims",
+            support: "Supporting analysis",
             files: "Downloads",
           }).map(([id, label]) => (
             <a
               key={id}
+              onClick={() => {
+                const target = document.getElementById(id);
+                if (target instanceof HTMLDetailsElement) target.open = true;
+              }}
               href={"#" + id}
               aria-current={section === id ? "location" : undefined}
             >
@@ -308,76 +319,10 @@ export function Experience() {
             </a>
           ))}
         </nav>
-        <ReportPulse month={month} choose={choose} />
-        <div className="exp-pair" id="cost">
-          <section>
-            <small>Financial reconciliation · USD</small>
-            <h2>Gross to net</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Component</th>
-                  <th>2023</th>
-                  <th>2024</th>
-                </tr>
-              </thead>
-              <tbody>
-                {financial.map(([k, f]) => (
-                  <tr key={f}>
-                    <td>{k}</td>
-                    <td>{usd(a[f])}</td>
-                    <td>{usd(b[f])}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p>
-              Ingredient + dispensing fee − member contribution = plan paid. Add
-              $1.75 per net fill and subtract received rebates for net plan
-              cost.
-            </p>
-            <h3>Network and channel mix · 2024</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>Channel</th>
-                  <th>Fills</th>
-                  <th>Net plan cost</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(b.channels).map(([k, v]) => (
-                  <tr key={k}>
-                    <td>{k}</td>
-                    <td>{count(v.fills)}</td>
-                    <td>{usd(v.net)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-          <section>
-            <small>Eligibility and use</small>
-            <h2>Population profile</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Measure</th>
-                  <th>2023</th>
-                  <th>2024</th>
-                </tr>
-              </thead>
-              <tbody>
-                {utilization.map(([k, get]) => (
-                  <tr key={k}>
-                    <td>{k}</td>
-                    <td>{get(a)}</td>
-                    <td>{get(b)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+        <ReportPulse month={month} choose={choose} focus={focus} />
+        <div className="analytics-next">
+          <strong>{names[focus]}</strong>
+          <a href={focus === "other" ? "/solutions" : "/solutions?opp=" + focus}>Compare opportunities →</a>
         </div>
         <section id="bridge">
           <small>2024 less 2023 · year over year</small>
@@ -394,7 +339,7 @@ export function Experience() {
             </thead>
             <tbody>
               {groups.map((id) => (
-                <tr key={id}>
+                <tr key={id} className={id === focus ? "focused-driver" : undefined}>
                   <td>{names[id]}</td>
                   <td>{usd(groupsOf(a, id))}</td>
                   <td>{usd(groupsOf(b, id))}</td>
@@ -425,98 +370,15 @@ export function Experience() {
               </tr>
             </tbody>
           </table>
-          <p>
+          <details><summary>How the change is calculated</summary><p>
             Each drug group deducts earned rebates. The rebate row adds back
             unpaid credits once. Adalimumab includes both reference and
             biosimilar products, separate from other specialty fills. Increases
             are exposure, not guaranteed savings.
-          </p>
-        </section>
-        <section id="bench">
-          <small>Commercial reference points · source years shown</small>
-          <h2>How does Summit compare?</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Measure</th>
-                <th>Summit</th>
-                <th>Published</th>
-                <th>Source</th>
-              </tr>
-            </thead>
-            <tbody>
-              {benchmarks.map(([k, v, target, name, url]) => (
-                <tr key={k}>
-                  <td>{k}</td>
-                  <td
-                    className={
-                      k.endsWith("trend") ? direction(parseFloat(v)) : undefined
-                    }
-                  >
-                    {v}
-                  </td>
-                  <td>{target}</td>
-                  <td>
-                    <a href={url} target="_blank" rel="noreferrer">
-                      {name} ↗
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p>
-            Compare like periods where possible. KFF list prices are context for
-            synthetic ingredient costs, not negotiated rates. ProAct brand and
-            generic rows exclude specialty. CVS figures use the employer column,
-            not the university plan. Historical KFF thresholds use plan plus
-            member cost before rebates, with different years, coverage and
-            product mix. Summit has more high spenders than the older sample and
-            a concentrated formulary. Navitus reports a commercial book of 3.4
-            million members. Our comparison includes plan and member payments
-            less received rebates, excluding our administration fee. Days
-            reflect net supplied days. Manufacturer fees are not separately
-            modeled. MedOne’s reported spend is directional only. Its mix,
-            pricing and accounting may differ. These are individual PBM books,
-            not national norms or an independent validation.
-          </p>
-        </section>
-        <Calibration />
-        <section id="drugs">
-          <small>2024 · after received rebates</small>
-          <h2>Drug spend and volume</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Drug</th>
-                <th>Fills</th>
-                <th>Net plan cost</th>
-                <th>Net per fill</th>
-                <th>Inspect</th>
-              </tr>
-            </thead>
-            <tbody>
-              {drugs.slice(0, all ? drugs.length : 8).map(([name, v]) => (
-                <tr key={name}>
-                  <td>{name}</td>
-                  <td>{count(v.fills)}</td>
-                  <td>{usd(v.net)}</td>
-                  <td>{usd(v.net / v.fills)}</td>
-                  <td>
-                    <button onClick={() => choose("2024-12", "", name)}>
-                      Dec ’24 ↘
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <button onClick={() => setAll(!all)}>
-            {all ? "Show top eight" : "All " + drugs.length + " products"}
-          </button>
+          </p></details>
         </section>
         <section id="ledger">
-          <small>Transaction explorer · financial values in USD</small>
+          <small>Claims · {filter ? names[filter as Group] : "All components"}</small>
           <h2>
             {month} · {usd(selected.net)} net plan cost
           </h2>
@@ -758,7 +620,165 @@ export function Experience() {
             </>
           )}
         </section>
-        <section id="files">
+        <details className="analysis-support" id="support">
+          <summary>Financials, benchmarks, members &amp; rebates</summary>
+        <div className="exp-pair" id="cost">
+          <section>
+            <small>Financial reconciliation · USD</small>
+            <h2>Gross to net</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>2023</th>
+                  <th>2024</th>
+                </tr>
+              </thead>
+              <tbody>
+                {financial.map(([k, f]) => (
+                  <tr key={f}>
+                    <td>{k}</td>
+                    <td>{usd(a[f])}</td>
+                    <td>{usd(b[f])}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>
+              Ingredient + dispensing fee − member contribution = plan paid. Add
+              $1.75 per net fill and subtract received rebates for net plan
+              cost.
+            </p>
+            <h3>Network and channel mix · 2024</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Channel</th>
+                  <th>Fills</th>
+                  <th>Net plan cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(b.channels).map(([k, v]) => (
+                  <tr key={k}>
+                    <td>{k}</td>
+                    <td>{count(v.fills)}</td>
+                    <td>{usd(v.net)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+          <section>
+            <small>Eligibility and use</small>
+            <h2>Population profile</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Measure</th>
+                  <th>2023</th>
+                  <th>2024</th>
+                </tr>
+              </thead>
+              <tbody>
+                {utilization.map(([k, get]) => (
+                  <tr key={k}>
+                    <td>{k}</td>
+                    <td>{get(a)}</td>
+                    <td>{get(b)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        </div>
+        <section id="bench">
+          <small>Commercial reference points · source years shown</small>
+          <h2>How does Summit compare?</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Measure</th>
+                <th>Summit</th>
+                <th>Published</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {benchmarks.map(([k, v, target, name, url]) => (
+                <tr key={k}>
+                  <td>{k}</td>
+                  <td
+                    className={
+                      k.endsWith("trend") ? direction(parseFloat(v)) : undefined
+                    }
+                  >
+                    {v}
+                  </td>
+                  <td>{target}</td>
+                  <td>
+                    <a href={url} target="_blank" rel="noreferrer">
+                      {name} ↗
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <details><summary>Benchmark methodology</summary><p>
+            Compare like periods where possible. KFF list prices are context for
+            synthetic ingredient costs, not negotiated rates. ProAct brand and
+            generic rows exclude specialty. CVS figures use the employer column,
+            not the university plan. Historical KFF thresholds use plan plus
+            member cost before rebates, with different years, coverage and
+            product mix. Summit has more high spenders than the older sample and
+            a concentrated formulary. Navitus reports a commercial book of 3.4
+            million members. Our comparison includes plan and member payments
+            less received rebates, excluding our administration fee. Days
+            reflect net supplied days. Manufacturer fees are not separately
+            modeled. MedOne’s reported spend is directional only. Its mix,
+            pricing and accounting may differ. These are individual PBM books,
+            not national norms or an independent validation.
+          </p></details>
+        </section>
+        <Calibration />
+        <section id="drugs">
+          <small>2024 · after received rebates</small>
+          <h2>Drug spend and volume</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Drug</th>
+                <th>Fills</th>
+                <th>Net plan cost</th>
+                <th>Net per fill</th>
+                <th>Inspect</th>
+              </tr>
+            </thead>
+            <tbody>
+              {drugs.slice(0, all ? drugs.length : 8).map(([name, v]) => (
+                <tr key={name}>
+                  <td>{name}</td>
+                  <td>{count(v.fills)}</td>
+                  <td>{usd(v.net)}</td>
+                  <td>{usd(v.net / v.fills)}</td>
+                  <td>
+                    <button onClick={() => choose("2024-12", "", name)}>
+                      Dec ’24 ↘
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <button onClick={() => setAll(!all)}>
+            {all ? "Show top eight" : "All " + drugs.length + " products"}
+          </button>
+        </section>
+        </details>
+        <details className="analysis-support" id="files">
+          <summary>Downloads &amp; methodology</summary>
+          <section>
           <small>Reproduce the analysis</small>
           <h2>Download the source files</h2>
           <div className="exp-controls">
@@ -802,7 +822,8 @@ export function Experience() {
               members, rounded up. Neither measure is risk adjusted.
             </p>
           </details>
-        </section>
+          </section>
+        </details>
       </div>
     </AppShell>
   );

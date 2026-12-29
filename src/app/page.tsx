@@ -105,11 +105,12 @@ export default function Studio() {
   const share = delta ? Math.round((d.dollars / delta) * 100) : 0;
   function load(p: DemoProjectionInputs) {
     setPlan(p);
+    const snapshot = clientSnapshot(p);
     setRecords(
       Object.fromEntries(
         Object.entries(recommendations).map(([id]) => [
           id,
-          readCase(p, id, data.drivers.find((x) => x.id === id)!.owner),
+          readCase(p, id, snapshot.drivers.find((x) => x.id === id)!.owner),
         ]),
       ),
     );
@@ -144,7 +145,6 @@ export default function Studio() {
       window.removeEventListener("popstate", restore);
     };
     // Initial hydration reads the browser's saved fictional scenario.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   function update(patch: Partial<Case>) {
     const newCase = { ...current, ...patch };
@@ -240,11 +240,12 @@ export default function Studio() {
             : "Try asking about spend, potential savings or validation for the selected driver.",
     );
   }
+  const internal = view === "Pilot";
   const slides = [
     [
-      "Consulting strategy",
-      "A repeatable review for every client",
-      "Use one employer scenario to trace a cost change, compare interventions and agree on an accountable next step.",
+      internal ? "Consulting strategy" : plan.planName,
+      internal ? "A repeatable review for every client" : d.name,
+      internal ? "Trace a cost change, compare interventions and agree on an accountable next step." : finding,
       "Start with the client question. Where should the benefits team focus its next hour?",
     ],
     [
@@ -253,7 +254,7 @@ export default function Studio() {
       finding,
       historyMode
         ? "Net cost is plan payments plus administration less received rebates. Offsetting declines appear as negative values."
-        : "The projection applies the plan trend to annual spend. Select Reports after the walkthrough to trace the underlying events.",
+        : "The projection applies the plan trend to annual spend. Select Analytics after the walkthrough to trace the underlying events.",
     ],
     [
       "Client recommendation",
@@ -273,13 +274,17 @@ export default function Studio() {
       "Accountability",
       current.owner + " · " + steps[current.stage],
       measure + " Next review " + current.due + ".",
-      "Explain the separate simulated outcomes view. Client savings require a validated baseline and measured experience.",
+      "Explain the action plan’s outcomes tab. Client savings require a validated baseline and measured experience.",
     ],
-    [
+    internal ? [
       "Internal decision",
       "Sponsor a 90-day pilot",
       "Assign a consulting lead, a pharmacy analyst and a data governance reviewer. Test two fictional cases before requesting access to approved data.",
       "Ask for sponsorship, a named owner and a date to review results. Leave the pilot scorecard on screen.",
+    ] : [
+      "Client decision", title,
+      "Ask " + current.owner + " to review " + (current.candidate === "Pending diligence" ? d.name : current.candidate) + " by " + current.due + ".",
+      "Confirm scope, owner and review date before closing.",
     ],
   ];
   useEffect(() => {
@@ -388,7 +393,7 @@ export default function Studio() {
                   </span>
                 </p>
               </>
-            ) : slide === 5 ? (
+            ) : slide === 5 && internal ? (
               [
                 "01   Establish baseline",
                 "02   Compare reviews",
@@ -423,9 +428,9 @@ export default function Studio() {
           </button>
           <button
             className="s-primary"
-            onClick={() => (slide === 5 ? go("Pilot") : setSlide(slide + 1))}
+            onClick={() => (slide === 5 ? go(internal ? "Pilot" : "Brief") : setSlide(slide + 1))}
           >
-            {slide === 5 ? "Open pilot plan" : "Next →"}
+            {slide === 5 ? (internal ? "Open pilot plan" : "Open client brief") : "Next →"}
           </button>
         </footer>
       </main>
@@ -441,7 +446,7 @@ export default function Studio() {
       <div className="s-body">
         <header>
           <select
-            aria-label="Client"
+            id="client" aria-label="Client"
             value={clients.findIndex(
               (c) => JSON.stringify(c) === JSON.stringify(plan),
             )}
@@ -457,9 +462,7 @@ export default function Studio() {
             ))}
           </select>
           <em>Synthetic demo</em>
-          {historyMode ? (
-            <a href="/reports">24-month experience ↗</a>
-          ) : (
+          {!historyMode && (
             <a href="/reports?edit=1">Edit assumptions</a>
           )}
           <button
@@ -478,22 +481,22 @@ export default function Studio() {
               <small>
                 {view === "Pilot"
                   ? "Internal strategy"
-                  : plan.planName + "   /   Synthetic client"}
+                  : view === "Brief" ? plan.planName + " · Synthetic" : view === "Overview" ? "Annual review" : d.name}
               </small>
               <h1>
                 {
                   [
                     "Client overview",
                     "Action plan",
-                    "Outcomes simulator",
-                    "Executive brief",
+                    "Action plan",
+                    "Client brief",
                     "90-day consulting pilot",
                   ][views.indexOf(view)]
                 }
               </h1>
             </div>
             {view !== "Pilot" && driverSelect}
-            {["Brief", "Pilot"].includes(view) && (
+            {view === "Pilot" && (
               <button className="s-primary" onClick={() => window.print()}>
                 Print / PDF
               </button>
@@ -512,13 +515,8 @@ export default function Studio() {
                     {roundedChange(delta * 12)}
                   </h2>
                   <p>{finding}</p>
-                  <a href={"/reports?driver=" + d.id + "#ledger"}>
-                    {d.events
-                      ? "Explore " +
-                        d.events.toLocaleString("en-US") +
-                        " events"
-                      : "Inspect unpaid rebates"}{" "}
-                    ↗
+                  <a href={"/reports?driver=" + d.id}>
+                    Explore analytics →
                   </a>
                 </div>
                 <DriverGraphic
@@ -533,12 +531,13 @@ export default function Studio() {
               {kpis}
               {historyMode && (
                 <>
-                  <TrendChart />
+                  <details className="review-more"><summary>Monthly trends and claim volume</summary>
+                  <TrendChart driver={d.id} />
                   <div className="trend-note">
                     50,000 distinct members ·{" "}
                     {data.count.toLocaleString("en-US")} transactions ·{" "}
                     {compact(latest.net / 100)} in 2024 net plan cost
-                  </div>
+                  </div></details>
                 </>
               )}
               <div className="s-grid">
@@ -603,11 +602,25 @@ export default function Studio() {
               </div>
             </>
           )}
+          {(view === "Actions" || view === "Outcomes") && (
+            <>
+              <div className="plan-tabs">
+                <button aria-pressed={view === "Actions"} onClick={() => go("Actions")}>Plan &amp; ownership</button>
+                <button aria-pressed={view === "Outcomes"} onClick={() => go("Outcomes")}>Outcomes</button>
+              </div>
+              <div className="plan-track">
+                {steps.map((step, index) => <div key={step} aria-current={current.stage === index ? "step" : undefined}>
+                  <b>{index < current.stage ? "✓" : index + 1}</b>{step}
+                </div>)}
+              </div>
+            </>
+          )}
           {view === "Actions" && (
             <>
               <div className="s-grid">
                 <article>
                   <small>{current.candidate}</small>
+                  <a className="choose-candidate" href={"/solutions?opp=" + d.id}>Review options ↗</a>
                   <h2>{title}</h2>
                   <p>{next}</p>
                   <label>
@@ -750,36 +763,31 @@ export default function Studio() {
             </div>
           )}
           {view === "Brief" && (
-            <>
-              {kpis}
-              <article>
-                <small>Consultant recommendation · {d.name}</small>
+            <article className="client-paper">
+              <div className="paper-top">
+                <small>{d.name} · {steps[current.stage]}</small>
                 <h2>{title}</h2>
-                <p>
-                  {finding} {next}
-                </p>
-                <h3>Financial case</h3>
-                <p>
-                  {businessCase} At {current.progress}% attainment the simulated
-                  net is {money(simulated)}.
-                </p>
-                <h3>Client decision</h3>
-                <p>
-                  Authorize a feasibility review with {current.owner} by{" "}
-                  {current.due}. {measure}
-                </p>
-                <p>{current.notes}</p>
-                <hr />
-                <p>
-                  {historyMode
-                    ? "Source: " +
-                      data.count.toLocaleString("en-US") +
-                      " synthetic transactions, 2023–24. Exposure is the positive annual net change by category, with unpaid rebates separated."
-                    : "Scenario assumptions allocate 91.8% of modeled change to four drivers."}{" "}
-                  Intervention results are hypothetical.
-                </p>
-              </article>
-            </>
+                <p>{finding}</p>
+              </div>
+              <div className="paper-metrics">
+                <div><small>Annual exposure</small><strong>{compact(annual)}</strong></div>
+                <div><small>Modeled year one</small><strong>{money(net)}</strong></div>
+                <div><small>At {current.progress}% attainment</small><strong>{money(simulated)}</strong></div>
+              </div>
+              <h3>Recommendation</h3>
+              <p>{current.candidate !== "Pending diligence" && <b>{current.candidate} · </b>}{next}</p>
+              <h3>Decision requested</h3>
+              <p>Authorize {current.owner} to review feasibility by {current.due}. {measure}</p>
+              {current.notes && <><h3>Review notes</h3><p>{current.notes}</p></>}
+              <div className="paper-source">
+                <small>Financial assumptions</small>
+                <p>{businessCase} {historyMode
+                  ? "Based on " + data.count.toLocaleString("en-US") + " synthetic transactions in 2023–24. Unpaid rebates are counted separately."
+                  : "Based on synthetic projections."} Savings are hypothetical.</p>
+              </div>
+              <div className="s-links"><button onClick={() => go("Actions")}>← Edit plan</button>
+              <button className="s-primary" onClick={() => window.print()}>Print client brief</button></div>
+            </article>
           )}
           {view === "Pilot" && (
             <>
