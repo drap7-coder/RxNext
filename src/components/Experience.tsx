@@ -270,16 +270,19 @@ export function Experience() {
     if (scroll)
       requestAnimationFrame(()=>document.getElementById("ledger")?.scrollIntoView());
   }
-  function exportRows(lines: string[]) {
+  function saveCsv(lines: string[], filename: string) {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
-      new Blob([[raw.lines[0], ...lines].join("\n") + "\n"], {
+      new Blob([lines.join("\n") + "\n"], {
         type: "text/csv",
       }),
     );
-    link.download = "Summit-" + (member || month) + ".csv";
+    link.download = filename;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+  function exportRows(lines: string[]) {
+    saveCsv([header, ...lines], "Summit-" + (member || month) + ".csv");
   }
   function inspect(facet:Facet,value:string,m:string) {
     choose(m,"","","",true,{facet,value});
@@ -754,13 +757,18 @@ export function Experience() {
           <small>Reproduce the analysis</small>
           <h2>Download the source files</h2>
           <div className="exp-controls">
-            {["members.csv", "2023.csv.gz", "2024.csv.gz", month + ".csv"].map(
+            {["members.csv", "2023.csv.gz", "2024.csv.gz"].map(
               (file) => (
                 <a key={file} href={base + file} download>
                   {file} ↓
                 </a>
               ),
             )}
+            {/* Use the full validated month, independent of filters and CDN filenames. */}
+            <button disabled={raw.month !== month || raw.error}
+              onClick={() => saveCsv(raw.lines, month + ".csv")}>
+              {month}.csv ↓
+            </button>
           </div>
           <p>
             CSV money fields use signed integer cents. Join member IDs to the

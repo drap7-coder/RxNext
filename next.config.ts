@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
     return csvPaths.map(source => ({
       source,
       headers: [
+        ...(source === csvPaths[0] ? [
+          { key: "Content-Disposition", value: 'attachment; filename=":month.csv"' },
+        ] : []),
         { key: "Content-Encoding", value: "gzip" },
         { key: "Content-Type", value: "text/csv; charset=utf-8" },
       ],

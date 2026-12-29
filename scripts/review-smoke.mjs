@@ -251,7 +251,8 @@ async function runViewport(browser, label, size) {
   await page.locator("#files[open]").waitFor();
   const monthly = (await page.getByLabel("Service month").inputValue())+".csv";
   for(const file of [monthly,"members.csv","2023.csv.gz","2024.csv.gz"]){
-    const saved = await download(page.locator('#files a[download]').filter({hasText:file}),file);
+    const control = file===monthly ? page.locator("#files button") : page.locator("#files a[download]");
+    const saved = await download(control.filter({hasText:file}),file);
     const raw = readFileSync("public/experience/"+file+(file===monthly?".gz":""));
     const archive = file.endsWith(".gz");
     if(!(archive?gunzipSync(saved):saved).equals(archive||file===monthly?gunzipSync(raw):raw))
