@@ -7,15 +7,13 @@
 }
 .exp header,
 .exp nav,
-.exp-controls,
-.exp-line {
+.exp-controls {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
-.exp header,
-.exp-line {
+.exp header {
   justify-content: space-between;
 }
 .exp h1,
@@ -90,46 +88,10 @@
   overflow: auto;
   scroll-margin-top: 85px;
 }
-.exp .exp-dark {
-  background:
-    radial-gradient(ellipse at 80% 120%, #204884, transparent 70%), #0e203e;
-  color: white;
-}
-.exp-dark small,
-.exp-line {
-  color: #b8d4fb;
-}
-.exp-stats,
 .exp-detail {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 14px;
-}
-.exp-stats strong {
-  display: block;
-  font-size: clamp(21px, 2.6vw, 38px);
-  letter-spacing: -0.04em;
-}
-.exp-bars {
-  display: flex;
-  align-items: end;
-  gap: 0.7%;
-  height: 174px;
-  margin: 28px 0 10px;
-  border-bottom: 1px solid #617999;
-}
-.exp-bars button {
-  flex: 1;
-  border: none;
-  padding: 0;
-  border-radius: 5px 5px 0 0;
-  transition: filter 0.2s;
-}
-.exp-bars button:hover {
-  filter: brightness(1.3);
-}
-.exp-line {
-  font-size: 12px;
 }
 .exp-pair {
   display: grid;
@@ -190,7 +152,6 @@
   .exp-pair {
     grid-template-columns: 1fr;
   }
-  .exp-stats,
   .exp-detail {
     grid-template-columns: 1fr 1fr;
   }
@@ -204,16 +165,13 @@
     font-size: 11px;
     padding: 8px 4px;
   }
-  .exp-line {
-    font-size: 10px;
-  }
   .exp-controls {
     gap: 6px;
   }
 }
 @media print {
   .exp nav,
-  .exp button:not(.exp-bars button),
+  .exp button,
   .exp-controls,
   #ledger,
   #files {
@@ -222,9 +180,6 @@
   .exp section {
     break-inside: avoid;
     overflow: visible;
-  }
-  .exp .exp-dark {
-    print-color-adjust: exact;
   }
   .exp {
     padding: 0;
@@ -320,7 +275,7 @@
   .pulse-months { height:145px }
 }
 @media print {
-  .exp .pulse button:not(.exp-bars button) { display:block }
+  .exp .pulse button { display:block }
   .pulse { print-color-adjust:exact }
 }
 

@@ -1,6 +1,11 @@
 # RxNext · Summit Industries
 
-Open /reports for the default fictional employer. The other clients in the
+Start at / for Overview. Select a driver and follow Analytics, Opportunities,
+Action plan and Client brief. Claims are inside Analytics. Outcomes are an
+Action plan tab. Settings & demo tools contains data administration and the
+internal pilot. On mobile use Find or jump to reach these tools.
+
+Summit Industries is the default fictional employer. The other clients in the
 selector are separate assumption-driven scenarios and do not have claim histories.
 No confidential or real member data belongs in this public demonstration.
 

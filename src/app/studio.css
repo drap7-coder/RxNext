@@ -12,61 +12,10 @@
   display: grid;
   grid-template-columns: 215px minmax(0, 1fr);
 }
-.studio nav,
 .s-hero,
 .s-show {
   color: white;
   background: #0c1933;
-}
-.studio nav {
-  padding: 28px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.studio nav a,
-.studio nav button {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  font-weight: 600;
-  color: #bdcde6;
-}
-.studio nav span {
-  font-size: 20px;
-  width: 22px;
-  line-height: 1;
-}
-.studio nav .s-brand {
-  font-size: 25px;
-  letter-spacing: -1px;
-  font-weight: 800;
-  color: white;
-  padding-top: 0;
-}
-.s-brand i {
-  width: 24px;
-  height: 32px;
-  border-radius: 15px;
-  background: linear-gradient(white 46%, #0c1933 46% 54%, #56dfdd 54%);
-  transform: rotate(36deg);
-}
-.studio nav small,
-.studio nav p {
-  margin: 25px 13px 9px;
-  color: #91a8ca;
-  font-size: 11px;
-}
-.studio nav .chosen,
-.studio nav a:hover,
-.studio nav button:hover {
-  background: #203c68;
-  color: white;
-}
-.studio nav .chosen span {
-  color: #59e3dc;
 }
 .studio header,
 .s-title,
@@ -359,19 +308,6 @@
   .s-shell {
     display: block;
   }
-  .studio nav {
-    flex-direction: row;
-    overflow: auto;
-    padding: 10px;
-    white-space: nowrap;
-  }
-  .studio nav small,
-  .studio nav p {
-    display: none;
-  }
-  .studio nav .s-brand {
-    padding: 5px 12px;
-  }
   .s-hero {
     grid-template-columns: 1fr 1fr;
   }
@@ -412,19 +348,8 @@
   .s-show header span {
     font-size: 11px;
   }
-  .studio nav .s-brand {
-    font-size: 19px;
-  }
-  .studio nav a,
-  .studio nav button {
-    padding: 8px;
-  }
-  .studio nav span {
-    display: none;
-  }
 }
 @media print {
-  .studio nav,
   .studio header,
   .studio .s-title button,
   .studio .s-title select {

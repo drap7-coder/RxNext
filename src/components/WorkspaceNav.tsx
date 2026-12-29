@@ -17,12 +17,9 @@ export function savedViews(): Pin[] {
 const icons = [
   "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   "M3 20V4m0 16h18M7 15l4-5 4 2 6-8",
-  "M5 3h14v18H5zM9 8h6M9 12h6M9 16h4",
   "M12 2l10 10-10 10L2 12zM9 12h6m-3-3v6",
   "M4 5l2 2 4-4M13 6h8M4 13l2 2 4-4M13 14h8M4 21h17",
-  "M12 3a9 9 0 1 0 9 9h-9zM15 2v7h7a9 9 0 0 0-7-7z",
   "M4 4h16v16H4zM8 8h8M8 12h8M8 16h4",
-  "M3 21V9l9-6 9 6v12H3zM9 21v-9h6v9",
   "M10 3a7 7 0 1 1 0 14 7 7 0 1 1 0-14M15 15l6 6",
 ];
 function Icon({ id }: { id: number }) {
@@ -83,7 +80,7 @@ export function WorkspaceNav({
   const analytics = "/reports" + (focus ? "?driver=" + focus : "");
   const pages = [
     ["Overview", overview("overview"), "Overview"],
-    ["Analytics", analytics, "Reports"],
+    ["Analytics", analytics, "Analytics"],
     ["Opportunities", "/solutions" + (focus ? "?opp=" + focus : ""), "Opportunities"],
     ["Action plan", overview("actions"), "Actions"],
     ["Client brief", overview("brief"), "Brief"],
@@ -94,7 +91,7 @@ export function WorkspaceNav({
     ["Firm pilot", overview("pilot")],
     ["Internal presentation", overview("pilot") + "&present=1"],
   ];
-  const currentPage = active === "Claims" ? "Reports" : active === "Outcomes" ? "Actions" : active;
+  const currentPage = active === "Outcomes" ? "Actions" : active;
   const extra = summit
     ? [
         ["Financial reconciliation", analytics + "#cost"],
@@ -138,13 +135,13 @@ export function WorkspaceNav({
         RxNext
       </a>
       <button className="jump" onClick={open}>
-        <Icon id={8} />
+        <Icon id={5} />
         Find or jump<kbd>⌘ K</kbd>
       </button>
       <div className="work-list" role="navigation" aria-label="Client review">
         {pages.map(([label, url, v], i) => (
           <a key={v} href={url} aria-label={label} aria-current={currentPage === v ? "page" : undefined}>
-            <Icon id={[0, 1, 3, 4, 6][i]} />
+            <Icon id={i} />
             <span>{label}</span>
           </a>
         ))}
@@ -188,7 +185,7 @@ export function WorkspaceNav({
         }}
       >
         <div className="jump-input">
-          <Icon id={8} />
+          <Icon id={5} />
           <input
             ref={field}
             aria-label="Find a destination"

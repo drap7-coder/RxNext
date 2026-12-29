@@ -5,31 +5,27 @@ import type { ReactNode } from "react";
 
 type AppShellProps = {
   driver?: string;
-  claims?: boolean;
-  active: "home" | "reports" | "solutions";
+  active: "Analytics" | "Opportunities";
   contextLeft: ReactNode;
   contextRight?: ReactNode;
   children: ReactNode;
   className?: string;
-  organizationName?: string;
+  organizationName: string;
 };
 
 export function AppShell({
   active,
   driver,
-  claims,
   contextLeft,
   contextRight,
   children,
   className = "",
-  organizationName = "ACME Holdings",
+  organizationName,
 }: AppShellProps) {
   return (
     <main className={`beta-app work-shell ${className}`.trim()}>
       <WorkspaceNav
-        active={
-          claims ? "Claims" : active === "reports" ? "Reports" : "Opportunities"
-        }
+        active={active}
         driver={driver}
         summit={organizationName === "Summit Industries"}
       />

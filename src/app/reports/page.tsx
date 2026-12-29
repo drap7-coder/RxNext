@@ -121,7 +121,7 @@ function Scenario() {
 
   return (
     <AppShell
-      active="reports"
+      active="Analytics"
       driver={active.id}
       className="report-app"
       organizationName={projection.planName}

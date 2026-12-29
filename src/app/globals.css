@@ -60,8 +60,8 @@ a:focus-visible {
 .rx-up {color:#04734d!important;fill:#04734d}
 .rx-down {color:#bf293f!important;fill:#bf293f}
 .rx-flat {color:#60718b!important}
-:is(.s-hero,.s-show,.exp-dark) .rx-up {color:#6ff1b5!important;fill:#6ff1b5}
-:is(.s-hero,.s-show,.exp-dark) .rx-down {color:#ff919c!important;fill:#ff919c}
-:is(.s-hero,.s-show,.exp-dark) .rx-flat {color:#cedaf0!important}
+:is(.s-hero,.s-show) .rx-up {color:#6ff1b5!important;fill:#6ff1b5}
+:is(.s-hero,.s-show) .rx-down {color:#ff919c!important;fill:#ff919c}
+:is(.s-hero,.s-show) .rx-flat {color:#cedaf0!important}
 .trend-summary strong.rx-up {background:#ddf9ee}
 .trend-summary strong.rx-down {background:#ffe6ea}

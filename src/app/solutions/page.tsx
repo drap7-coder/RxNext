@@ -389,7 +389,7 @@ function Pipeline({
 
   return (
     <AppShell
-      active="solutions"
+      active="Opportunities"
       driver={opportunity?.id}
       organizationName={projectionInputs.planName}
       contextLeft={

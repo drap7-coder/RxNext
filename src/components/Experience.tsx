@@ -278,9 +278,8 @@ export function Experience() {
   const selected = months.find((m) => m.month === month)!;
   return (
     <AppShell
-      active="reports"
+      active="Analytics"
       driver={focus}
-      claims={section === "ledger"}
       organizationName={employer.planName}
       contextLeft={<strong>Analytics</strong>}
       contextRight={<Link href={focus === "other" ? "/solutions" : "/solutions?opp=" + focus}>Opportunities →</Link>}
