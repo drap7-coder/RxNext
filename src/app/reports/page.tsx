@@ -50,6 +50,14 @@ export default function Home() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
+        const params = new URLSearchParams(location.search);
+        const driver = params.get("driver");
+        if (
+          driver &&
+          ["specialty", "rebate", "glp1", "biosimilar"].includes(driver)
+        )
+          setActiveId(driver);
+        if (params.has("edit")) setSetupOpen(true);
         const saved = localStorage.getItem(projectionStorageKey);
         if (!saved) {
           return;

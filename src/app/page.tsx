@@ -1,291 +1,815 @@
 "use client";
-
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { AppShell } from "@/components/AppShell";
+import { useState, useEffect, useMemo } from "react";
 import {
   buildProjectionSnapshot,
-  defaultProjectionInputs,
   sanitizeProjectionInputs,
   type DemoProjectionInputs,
 } from "@/lib/claims";
-import { compactMoney, money } from "@/lib/format";
-import { summarize } from "@/lib/opportunities";
-import "./product.css";
+import { money, compactMoney as compact } from "@/lib/format";
+import {
+  caseKey,
+  clients,
+  economics,
+  projectionKey,
+  readCase,
+  recommendations,
+  steps,
+  type Case,
+} from "@/lib/studio";
+import "./studio.css";
 
-const projectionStorageKey = "rxnext-demo-projection";
-
-const workspaces = [
-  [
-    "01",
-    "Reports",
-    "Observe",
-    "Understand spend, trend, utilization, specialty, and guarantees.",
-    "/reports",
-    "Open reporting",
-    "blue",
-  ],
-  [
-    "02",
-    "Opportunities",
-    "Prioritize",
-    "Turn material variances into an ordered pipeline of value at risk.",
-    "/solutions",
-    "Review pipeline",
-    "amber",
-  ],
-  [
-    "03",
-    "Solution matching",
-    "Resolve",
-    "Compare candidate capabilities with the needs of your plan.",
-    "/solutions",
-    "Compare solutions",
-    "violet",
-  ],
-  [
-    "04",
-    "Event ledger",
-    "Verify",
-    "Trace payments, reversals and settlement events. Download a filtered CSV.",
-    "/reports#ledger",
-    "Inspect events",
-    "emerald",
-  ],
-] as const;
-
-function readProjection() {
-  try {
-    const saved = localStorage.getItem(projectionStorageKey);
-    return saved
-      ? sanitizeProjectionInputs(JSON.parse(saved) as DemoProjectionInputs)
-      : defaultProjectionInputs;
-  } catch {
-    return defaultProjectionInputs;
-  }
-}
-
-export default function Home() {
-  const [projection, setProjection] = useState(defaultProjectionInputs);
-  const [hasSavedProjection, setHasSavedProjection] = useState(false);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setHasSavedProjection(
-        Boolean(localStorage.getItem(projectionStorageKey)),
-      );
-      setProjection(readProjection());
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  const claims = useMemo(
-    () => buildProjectionSnapshot(projection),
-    [projection],
-  );
-  const opportunities = claims.opportunities;
-  const portfolioTotals = summarize(opportunities);
-  const projectedTrendDollars = Math.round(
-    projection.annualSpend * (projection.trendPercent / 100),
-  );
-
+const views = ["Overview", "Actions", "Outcomes", "Brief", "Pilot"];
+const colors = ["#5fe3e0", "#9688ff", "#ffac65", "#70a7ff", "#67778e"];
+function Flow({ values }: { values: number[] }) {
+  const total = values.reduce((s, v) => s + Math.abs(v), 0);
   return (
-    <AppShell
-      active="home"
-      className="command-app"
-      organizationName={projection.planName}
-      contextLeft={
-        <>
-          <span>Enterprise</span>
-          <b>/</b>
-          <strong>Pharmacy command center</strong>
-        </>
-      }
-      contextRight={
-        <>
-          <i className="demo-dot" />
-          Demo mode · illustrative projection
-          <Link href="/reports">Edit assumptions</Link>
-        </>
-      }
+    <svg
+      viewBox="0 0 420 240"
+      role="img"
+      aria-label="Monthly variance split across four drivers and the remaining balance"
     >
-      <div className="command-shell">
-        <header className="command-hero">
-          <div>
-            <span>PLAN OVERVIEW · SYNTHETIC SCENARIO</span>
-            <h1>Where is pharmacy spend changing?</h1>
-            <p>
-              Explore monthly cost drivers, inspect each event and compare
-              interventions against your plan assumptions.
-            </p>
-          </div>
-          <div className="command-hero-status">
-            <span>Operating status</span>
-            <strong>
-              <i /> Ledger reconciled
-            </strong>
-            <small>
-              {hasSavedProjection
-                ? "Saved plan assumptions applied"
-                : "Reference assumptions applied"}
-            </small>
-          </div>
-        </header>
+      <defs>
+        {colors.map((c, i) => (
+          <linearGradient key={c} id={"flow" + i}>
+            <stop stopColor="#3477fc" />
+            <stop offset="1" stopColor={c} />
+          </linearGradient>
+        ))}
+      </defs>
+      {values.map((v, i) => {
+        const width = total ? (Math.abs(v) / total) * 150 : 0;
+        const y =
+          45 +
+          (total
+            ? (values.slice(0, i).reduce((sum, x) => sum + Math.abs(x), 0) *
+                150) /
+              total
+            : 0) +
+          width / 2;
 
-        <section
-          className="command-kpis"
-          aria-label="Executive pharmacy summary"
-        >
-          <article>
-            <span>Annual Rx spend</span>
-            <strong>{compactMoney(projection.annualSpend)}</strong>
-            <small>{projection.lives.toLocaleString()} eligible lives</small>
-          </article>
-          <article>
-            <span>Projected trend</span>
-            <strong>{projection.trendPercent.toFixed(1)}%</strong>
-            <small>{money(projectedTrendDollars)} annual pressure</small>
-          </article>
-          <article>
-            <span>Monthly exposure</span>
-            <strong>{money(portfolioTotals.identifiedValue)}</strong>
-            <small>Across {opportunities.length} active opportunities</small>
-          </article>
-          <article>
-            <span>In decision</span>
-            <strong>{portfolioTotals.inDecision}</strong>
-            <small>Next gate · {portfolioTotals.nextDeadline}</small>
-          </article>
-          <article className="data-status">
-            <span>Data status</span>
-            <strong>
-              <i /> Illustrative demo
-            </strong>
-            <small>{claims.ledger.length} synthetic events</small>
-          </article>
-        </section>
-
-        <section className="driver-map">
-          <header>
-            <div>
-              <small>MONTHLY VARIANCE</small>
-              <h2>What changed?</h2>
-            </div>
-            <Link href="/reports">Inspect ledger →</Link>
-          </header>
-          {claims.drivers
-            .slice()
-            .sort((a, b) => Math.abs(b.dollars) - Math.abs(a.dollars))
-            .map((d) => (
-              <Link key={d.id} href={"/solutions?opp=" + d.id}>
-                <span>{d.name}</span>
-                <i>
-                  <b
-                    style={{
-                      width:
-                        Math.abs(d.dollars / (claims.kpis[0].delta || 1)) *
-                          100 +
-                        "%",
-                      background: d.dollars < 0 ? "#09876c" : undefined,
-                    }}
-                  />
-                </i>
-                <strong>{money(d.dollars)}</strong>
-                <span>↗</span>
-              </Link>
-            ))}
-          <footer>
-            Four drivers explain 91.8% of modeled change. Remaining balance{" "}
-            {money(claims.ledger.at(-1)!.delta, 2)}. Select a driver to review
-            options.
-          </footer>
-        </section>
-        <section className="command-section">
-          <header>
-            <div>
-              <span>WORKSPACES</span>
-              <h2>Choose where to work</h2>
-            </div>
-            <p>
-              Each workspace preserves the evidence and assumptions behind the
-              next one.
-            </p>
-          </header>
-          <div className="workspace-grid">
-            {workspaces.map(
-              ([index, title, eyebrow, description, href, action, accent]) => (
-                <Link
-                  className={`workspace-card ${accent}`}
-                  href={href}
-                  key={title}
-                >
-                  <div className="workspace-card-top">
-                    <i>{index}</i>
-                    <span>{eyebrow}</span>
-                    <b>↗</b>
-                  </div>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                  <footer>
-                    <span>{action}</span>
-                    <b>→</b>
-                  </footer>
-                </Link>
-              ),
+        const end = y + (i - 2) * 18;
+        const d = {
+          d: "M12 " + y + " C210 " + y + " 195 " + end + " 402 " + end,
+        };
+        return (
+          <g key={i}>
+            <path
+              {...d}
+              stroke={"url(#flow" + i + ")"}
+              strokeWidth={width}
+              opacity=".84"
+              fill="none"
+            />
+            {width > 0 && (
+              <path
+                {...d}
+                stroke="#fff"
+                opacity=".55"
+                strokeWidth="1.4"
+                fill="none"
+                strokeDasharray="2 13"
+                className="stream"
+              />
             )}
+            <rect
+              x="402"
+              y={end - width / 2}
+              width="7"
+              height={width}
+              rx="2"
+              fill={colors[i]}
+            />
+          </g>
+        );
+      })}
+      <rect x="5" y="45" width="7" height="150" rx="2" fill="#95baff" />
+    </svg>
+  );
+}
+function Rings({ value }: { value: number }) {
+  return (
+    <svg
+      viewBox="0 0 200 200"
+      width="210"
+      aria-label={value + " percent of modeled gross savings"}
+      role="img"
+    >
+      {[80, 61, 42].map((r, i) => (
+        <g key={r}>
+          <circle
+            cx="100"
+            cy="100"
+            r={r}
+            fill="none"
+            stroke="#e7edf7"
+            strokeWidth="11"
+          />
+          <circle
+            cx="100"
+            cy="100"
+            r={r}
+            fill="none"
+            stroke={["#2659dc", "#6a61e6", "#00aca6"][i]}
+            strokeWidth="11"
+            pathLength="100"
+            strokeDasharray={Math.min(100, (value * (i + 1)) / 3) + " 100"}
+            strokeLinecap="round"
+            transform="rotate(-90 100 100)"
+          />
+        </g>
+      ))}
+      <text x="100" y="107" textAnchor="middle" fontSize="22" fontWeight="700">
+        {value}%
+      </text>
+    </svg>
+  );
+}
+export default function Studio() {
+  const [plan, setPlan] = useState(clients[0]);
+  const [view, setView] = useState("Overview");
+  const [selected, setSelected] = useState("");
+  const [records, setRecords] = useState<Record<string, Case>>({});
+  const [slide, setSlide] = useState(-1);
+  const [prompt, setPrompt] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [notes, setNotes] = useState(false);
+  const [message, setMessage] = useState("");
+  const data = useMemo(() => buildProjectionSnapshot(plan), [plan]);
+  const drivers = [...data.drivers].sort(
+    (a, b) => Math.abs(b.dollars) - Math.abs(a.dollars),
+  );
+  const d = drivers.find((x) => x.id === selected) || drivers[0];
+  const opportunity = data.opportunities.find((o) => o.id === d.id)!;
+  const annual = opportunity.annual;
+  const current = records[d.id] || {
+    owner: d.owner,
+    stage: 0,
+    due: "2027-02-15",
+    candidate: "Pending diligence",
+    cost: 85000,
+    reduction: 18,
+    adoption: 35,
+    progress: 75,
+    notes: "",
+  };
+  const { net, gross, simulated } = economics(annual, current);
+  const [title, next, measure] = recommendations[d.id];
+  const delta = data.kpis[0].delta;
+  const balance = data.ledger.at(-1)!.delta;
+  const values = [...drivers.map((x) => x.dollars), balance];
+  const share = delta ? Math.round((d.dollars / delta) * 100) : 0;
+  function load(p: DemoProjectionInputs) {
+    setPlan(p);
+    setRecords(
+      Object.fromEntries(
+        Object.entries(recommendations).map(([id]) => [
+          id,
+          readCase(p, id, data.drivers.find((x) => x.id === id)!.owner),
+        ]),
+      ),
+    );
+    setAnswer("");
+    setSelected("");
+    setMessage("");
+  }
+  useEffect(() => {
+    const t = setTimeout(() => {
+      let p = clients[0];
+      try {
+        const saved = localStorage.getItem(projectionKey);
+        if (saved) p = sanitizeProjectionInputs(JSON.parse(saved));
+      } catch {}
+      load(p);
+      const q = new URLSearchParams(location.search);
+      setSelected(q.get("driver") || "");
+      setView(views.find((v) => v.toLowerCase() === q.get("view")) || views[0]);
+      if (q.has("present")) setSlide(0);
+    }, 0);
+    return () => clearTimeout(t);
+    // Initial hydration reads the browser's saved fictional scenario.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  function update(patch: Partial<Case>) {
+    const newCase = { ...current, ...patch };
+    setRecords({ ...records, [d.id]: newCase });
+    localStorage.setItem(caseKey(plan, d.id), JSON.stringify(newCase));
+    setMessage("Saved in this browser");
+  }
+  function go(v: string, id = d.id) {
+    setSelected(id);
+    setView(v);
+    setAnswer("");
+    setPrompt("");
+    setMessage("");
+    setSlide(-1);
+    history.replaceState(
+      null,
+      "",
+      "/?view=" + v.toLowerCase() + "&driver=" + id,
+    );
+    window.scrollTo(0, 0);
+  }
+  function switchPlan(p: DemoProjectionInputs) {
+    localStorage.setItem(projectionKey, JSON.stringify(p));
+    load(p);
+    go("Overview", "");
+  }
+  function reset() {
+    if (
+      !confirm(
+        "Clear this scenario’s local action plans and return to the first demo client?",
+      )
+    )
+      return;
+    drivers.forEach((x) => localStorage.removeItem(caseKey(plan, x.id)));
+    switchPlan(clients[0]);
+  }
+  const annualChange = money(delta * 12);
+  const finding =
+    d.name +
+    " accounts for " +
+    share +
+    "% of the modeled monthly change (" +
+    money(d.dollars, 2) +
+    ").";
+  const businessCase = annual
+    ? money(annual) +
+      " annual exposure × " +
+      current.adoption +
+      "% adoption × " +
+      current.reduction +
+      "% reduction − " +
+      money(current.cost) +
+      " cost = " +
+      money(net) +
+      " net in year one."
+    : "No adverse variance to offset. Continue monitoring.";
+  const questions = [
+    "What changed?",
+    "What could we save?",
+    "What should we validate?",
+  ];
+  function ask(q: string) {
+    setPrompt(q);
+    setAnswer(
+      /valid|risk|next|action|check/i.test(q)
+        ? next + " " + measure
+        : /sav|net|return|roi|cost/i.test(q)
+          ? businessCase
+          : /chang|trend|driver|spend|why|pressure/i.test(q)
+            ? finding + " Total annual change is " + annualChange + "."
+            : "Try asking about spend, potential savings or validation for the selected driver.",
+    );
+  }
+  const slides = [
+    [
+      "Consulting strategy",
+      "A repeatable review for every client",
+      "Use one employer scenario to trace a cost change, compare interventions and agree on an accountable next step.",
+      "Start with the client question. Where should the benefits team focus its next hour?",
+    ],
+    [
+      "Plan outlook",
+      annualChange + " annual change",
+      finding,
+      "The projection applies the plan trend to annual spend. Select Reports after the walkthrough to trace the underlying events.",
+    ],
+    [
+      "Client recommendation",
+      title,
+      next,
+      "Ask the clinical and financial leads what evidence would change this recommendation.",
+    ],
+    [
+      "Year-one economics",
+      annual
+        ? money(net) + " modeled net value"
+        : "Monitor the favorable trend",
+      businessCase,
+      "Show how adoption, pricing and program costs affect the decision. This is an estimate, not a guarantee.",
+    ],
+    [
+      "Accountability",
+      current.owner + " · " + steps[current.stage],
+      measure + " Next review " + current.due + ".",
+      "Explain the separate simulated outcomes view. Client savings require a validated baseline and measured experience.",
+    ],
+    [
+      "Internal decision",
+      "Sponsor a 90-day pilot",
+      "Assign a consulting lead, a pharmacy analyst and a data governance reviewer. Test two fictional cases before requesting access to approved data.",
+      "Ask for sponsorship, a named owner and a date to review results. Leave the pilot scorecard on screen.",
+    ],
+  ];
+  useEffect(() => {
+    if (slide < 0) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSlide(-1);
+      if (e.key === "ArrowRight") setSlide(Math.min(5, slide + 1));
+      if (e.key === "ArrowLeft") setSlide(Math.max(0, slide - 1));
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [slide]);
+  const chart = <Flow values={values} />;
+  const driverSelect = (
+    <select
+      aria-label="Focus driver"
+      value={d.id}
+      onChange={(e) => go(view, e.target.value)}
+    >
+      {drivers.map((x) => (
+        <option key={x.id} value={x.id}>
+          {x.name}
+        </option>
+      ))}
+    </select>
+  );
+  const kpis = (
+    <div className="s-kpis">
+      {[
+        ["Covered lives", plan.lives.toLocaleString("en-US")],
+        ["Annual baseline", compact(plan.annualSpend)],
+        ["Projected trend", plan.trendPercent + "%"],
+        [
+          "Projected PMPM",
+          money((plan.annualSpend / 12 + delta) / plan.lives, 2),
+        ],
+      ].map(([label, n]) => (
+        <div key={label}>
+          <small>{label}</small>
+          <b>{n}</b>
+        </div>
+      ))}
+    </div>
+  );
+  if (slide >= 0)
+    return (
+      <main className="studio s-show">
+        <header>
+          <b>RxNext / {plan.planName}</b>
+          <span>Synthetic client · {slide + 1} / 6</span>
+          <button onClick={() => setSlide(-1)}>Exit ×</button>
+        </header>
+        <section>
+          <div>
+            <small>{slides[slide][0]}</small>
+            <h1>{slides[slide][1]}</h1>
+            <p>{slides[slide][2]}</p>
           </div>
-        </section>
-
-        <section className="command-bottom">
-          <article className="command-flow">
-            <header>
-              <div>
-                <span>OPERATOR LOOP</span>
-                <h2>One connected decision chain</h2>
-              </div>
-              <Link href="/solutions">View active work →</Link>
-            </header>
-            <div>
-              {[
-                ["Observe", "Claims + assumptions"],
-                ["Compare", "Modeled vs target"],
-                ["Match", "Gap vs capability"],
-                ["Decide", "Economics + gates"],
-                ["Review", "Scenario results"],
-              ].map(([label, detail], index) => (
-                <div key={label}>
-                  <i>{String(index + 1).padStart(2, "0")}</i>
-                  <b>{label}</b>
-                  <span>{detail}</span>
-                </div>
-              ))}
-            </div>
-          </article>
-
-          <aside className="command-operations">
-            <header>
-              <span>FOUNDATION</span>
-              <h2>Ready now, extensible later</h2>
-            </header>
-            <Link href="/reports">
-              <div>
-                <i className="ready" />
-                <b>Data foundation</b>
-                <span>Demo projection active</span>
-              </div>
-              <strong>Configure →</strong>
-            </Link>
-            <Link href="/solutions">
-              <div>
-                <i className="active" />
-                <b>Action queue</b>
-                <span>{portfolioTotals.inDecision} decisions moving</span>
-              </div>
-              <strong>Review →</strong>
-            </Link>
+          <aside>
+            {slide < 2 ? (
+              <>
+                {chart}
+                <p>
+                  Monthly variance · {money(delta)}
+                  <br />
+                  {drivers[0].name} leads at {money(drivers[0].dollars)}
+                </p>
+              </>
+            ) : slide === 5 ? (
+              [
+                "01   Establish baseline",
+                "02   Compare reviews",
+                "03   Decide on rollout",
+              ].map((v) => <h3 key={v}>{v}</h3>)
+            ) : (
+              [
+                [d.name, money(d.dollars) + " / mo"],
+                ["Annual exposure", money(annual)],
+                ["Modeled net", money(net)],
+              ].map(([a, b]) => (
+                <h3 key={a}>
+                  {a}
+                  <br />
+                  <strong>{b}</strong>
+                </h3>
+              ))
+            )}
           </aside>
         </section>
+        {notes && <p>{slides[slide][3]}</p>}
+        <footer>
+          <button onClick={() => setNotes(!notes)}>
+            {notes ? "Hide" : "Show"} speaker notes
+          </button>
+          <button disabled={!slide} onClick={() => setSlide(slide - 1)}>
+            ← Back
+          </button>
+          <button
+            className="s-primary"
+            onClick={() => (slide === 5 ? go("Pilot") : setSlide(slide + 1))}
+          >
+            {slide === 5 ? "Open pilot plan" : "Next →"}
+          </button>
+        </footer>
+      </main>
+    );
+  return (
+    <main className="studio s-shell">
+      <nav>
+        <button onClick={() => go("Overview")} className="s-brand">
+          <i />
+          RxNext
+        </button>
+        <small>Client advisory</small>
+        {[
+          "Overview",
+          "Intelligence",
+          "Opportunities",
+          "Actions",
+          "Outcomes",
+          "Brief",
+          "Pilot",
+        ].map((v, i) => {
+          const label = [
+            "Overview",
+            "Intelligence",
+            "Opportunities",
+            "Action plan",
+            "Outcomes",
+            "Client brief",
+            "Firm pilot",
+          ][i];
+          const icon = (
+            <span aria-hidden>{["◫", "⌁", "◇", "☷", "◎", "▤", "◈"][i]}</span>
+          );
+          return i === 1 || i === 2 ? (
+            <a
+              key={v}
+              href={i === 1 ? "/reports?driver=" + d.id : "/solutions"}
+            >
+              {icon}
+              {label}
+            </a>
+          ) : (
+            <button
+              key={v}
+              className={v === view ? "chosen" : ""}
+              onClick={() => go(v)}
+            >
+              {icon}
+              {label}
+            </button>
+          );
+        })}
+        <small>Demo controls</small>
+        <button onClick={reset}>↻ Reset scenario</button>
+        <p>
+          Fictional clients only
+          <br />
+          Saved on this device
+        </p>
+      </nav>
+      <div className="s-body">
+        <header>
+          <select
+            aria-label="Client"
+            value={clients.findIndex(
+              (c) => JSON.stringify(c) === JSON.stringify(plan),
+            )}
+            onChange={(e) => switchPlan(clients[Number(e.target.value)])}
+          >
+            {!clients.some(
+              (c) => JSON.stringify(c) === JSON.stringify(plan),
+            ) && <option value="-1">{plan.planName} · custom</option>}
+            {clients.map((c, i) => (
+              <option key={c.planName} value={i}>
+                {c.planName}
+              </option>
+            ))}
+          </select>
+          <em>Synthetic demo</em>
+          <a href="/reports?edit=1">Edit assumptions</a>
+          <button
+            className="s-primary"
+            onClick={() => {
+              setNotes(false);
+              setSlide(0);
+            }}
+          >
+            ▷ Present
+          </button>
+        </header>
+        <section className="s-content">
+          <div className="s-title">
+            <div>
+              <small>
+                {view === "Pilot"
+                  ? "Internal strategy"
+                  : plan.planName + "   /   Synthetic client"}
+              </small>
+              <h1>
+                {
+                  [
+                    "Client overview",
+                    "Action plan",
+                    "Outcomes simulator",
+                    "Executive brief",
+                    "90-day consulting pilot",
+                  ][views.indexOf(view)]
+                }
+              </h1>
+            </div>
+            {view !== "Pilot" && driverSelect}
+            {["Brief", "Pilot"].includes(view) && (
+              <button className="s-primary" onClick={() => window.print()}>
+                Print / PDF
+              </button>
+            )}
+          </div>
+          {view === "Overview" && (
+            <>
+              <div className="s-hero">
+                <div>
+                  <small>Projected annual change</small>
+                  <h2>{compact(delta * 12)}</h2>
+                  <p>{finding}</p>
+                  <a href={"/reports?driver=" + d.id + "#ledger"}>
+                    Inspect {d.lineage.length} events ↗
+                  </a>
+                </div>
+                <div>{chart}</div>
+                <div>
+                  {[...drivers.map((x) => x.name), "Unallocated"].map(
+                    (label, i) => (
+                      <button
+                        key={label}
+                        disabled={i === 4}
+                        onClick={() => go("Overview", drivers[i].id)}
+                      >
+                        <i style={{ background: colors[i] }} />
+                        {label}
+                        <b>{money(values[i])}</b>
+                      </button>
+                    ),
+                  )}
+                  <small>Monthly change · {money(delta)}</small>
+                </div>
+              </div>
+              {kpis}
+              <div className="s-grid">
+                <article>
+                  <small>Recommended review</small>
+                  <h2>{title}</h2>
+                  <p>{next}</p>
+                  <div className="s-links">
+                    <a href={"/solutions?opp=" + d.id}>Compare solutions ↗</a>
+                    <button onClick={() => go("Actions")}>
+                      Build action plan →
+                    </button>
+                  </div>
+                </article>
+                <article>
+                  <small>Ask RxNext · guided answers</small>
+                  <h2>{d.name}</h2>
+                  {questions.map((q) => (
+                    <button key={q} className="s-chip" onClick={() => ask(q)}>
+                      {q}
+                    </button>
+                  ))}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      ask(prompt);
+                    }}
+                  >
+                    <input
+                      aria-label="Ask about this model"
+                      value={prompt}
+                      onChange={(e) => setPrompt(e.target.value)}
+                      placeholder="Ask about this model"
+                    />
+                    <button>Ask →</button>
+                  </form>
+                  <p aria-live="polite">
+                    {answer ||
+                      "Answers use local formulas and keywords. No external AI service."}
+                  </p>
+                </article>
+              </div>
+            </>
+          )}
+          {view === "Actions" && (
+            <>
+              <div className="s-grid">
+                <article>
+                  <small>{current.candidate}</small>
+                  <h2>{title}</h2>
+                  <p>{next}</p>
+                  <label>
+                    Owner
+                    <input
+                      value={current.owner}
+                      onChange={(e) => update({ owner: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Review date
+                    <input
+                      type="date"
+                      value={current.due}
+                      onChange={(e) => update({ due: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Stage
+                    <select
+                      value={current.stage}
+                      onChange={(e) =>
+                        update({ stage: Number(e.target.value) })
+                      }
+                    >
+                      {steps.map((v, i) => (
+                        <option key={v} value={i}>
+                          {v}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Decision notes
+                    <textarea
+                      placeholder="Fictional details only"
+                      value={current.notes}
+                      onChange={(e) => update({ notes: e.target.value })}
+                    />
+                  </label>
+                  <small>{message || "Changes save in this browser"}</small>
+                </article>
+                <article>
+                  <small>Year-one scenario</small>
+                  <h2>{money(net)} modeled net</h2>
+                  <p>{businessCase}</p>
+                  {(["adoption", "reduction"] as const).map((k) => (
+                    <label key={k}>
+                      {k === "adoption"
+                        ? "Eligible adoption"
+                        : "Net cost reduction"}{" "}
+                      · {current[k]}%
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={current[k]}
+                        onChange={(e) =>
+                          update({ [k]: Number(e.target.value) })
+                        }
+                      />
+                    </label>
+                  ))}
+                  <label>
+                    All-in cost ($)
+                    <input
+                      type="number"
+                      min="0"
+                      value={current.cost}
+                      onChange={(e) =>
+                        update({ cost: Math.max(0, Number(e.target.value)) })
+                      }
+                    />
+                  </label>
+                  <div className="s-links">
+                    <button onClick={() => go("Outcomes")}>
+                      Simulate outcomes →
+                    </button>
+                    <button onClick={() => go("Brief")}>Client brief →</button>
+                  </div>
+                </article>
+              </div>
+              <article>
+                <small>Client worklist</small>
+                {drivers.map((x) => (
+                  <button
+                    key={x.id}
+                    className="s-row"
+                    onClick={() => go("Actions", x.id)}
+                  >
+                    <b>{x.name}</b>
+                    <span>{records[x.id]?.owner || x.owner}</span>
+                    <span>{steps[records[x.id]?.stage || 0]}</span>
+                    <span>{records[x.id]?.due} ↗</span>
+                  </button>
+                ))}
+              </article>
+            </>
+          )}
+          {view === "Outcomes" && (
+            <div className="s-grid">
+              <article>
+                <small>Simulated attainment · {d.name}</small>
+                <Rings value={current.progress} />
+                <p>
+                  Inner to outer rings show one-third, two-thirds and full-year
+                  attainment at a constant pace.
+                </p>
+                <label>
+                  Share of modeled gross savings achieved
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={current.progress}
+                    onChange={(e) =>
+                      update({ progress: Number(e.target.value) })
+                    }
+                  />
+                </label>
+              </article>
+              <article>
+                <small>Simulated year-one net</small>
+                <h2>{money(simulated)}</h2>
+                <p>
+                  {money(gross)} gross × {current.progress}% −{" "}
+                  {money(current.cost)} in costs. Gap to target{" "}
+                  {money(net - simulated)}.
+                </p>
+                <h3>Before recognizing savings</h3>
+                <p>
+                  {measure} Reconcile eligibility, baseline trend, fees and
+                  rebates with the client. No realized savings have been
+                  verified.
+                </p>
+                <button className="s-primary" onClick={() => go("Brief")}>
+                  Create client brief →
+                </button>
+              </article>
+            </div>
+          )}
+          {view === "Brief" && (
+            <>
+              {kpis}
+              <article>
+                <small>Consultant recommendation · {d.name}</small>
+                <h2>{title}</h2>
+                <p>
+                  {finding} {next}
+                </p>
+                <h3>Financial case</h3>
+                <p>
+                  {businessCase} At {current.progress}% attainment the simulated
+                  net is {money(simulated)}.
+                </p>
+                <h3>Client decision</h3>
+                <p>
+                  Authorize a feasibility review with {current.owner} by{" "}
+                  {current.due}. {measure}
+                </p>
+                <p>{current.notes}</p>
+                <hr />
+                <p>
+                  Source: synthetic plan assumptions and {data.ledger.length}{" "}
+                  generated events. Four drivers receive 91.8% of the modeled
+                  change. Exposure is positive monthly variance annualized. No
+                  savings or vendor performance are guaranteed.
+                </p>
+              </article>
+            </>
+          )}
+          {view === "Pilot" && (
+            <>
+              <article>
+                <small>Leadership decision requested</small>
+                <h2>Sponsor a two-client dry run</h2>
+                <p>
+                  Assign one lead consultant, one analyst and one governance
+                  reviewer. Compare the current review process with RxNext on
+                  two fictional employers. Keep all real client information
+                  outside this public demo.
+                </p>
+              </article>
+              {[
+                [
+                  "Days 1–30",
+                  "Baseline the work",
+                  "Time a manual review and record each reconciliation step. Agree on the same questions and input assumptions for both methods.",
+                ],
+                [
+                  "Days 31–60",
+                  "Run parallel reviews",
+                  "Swap reviewer order across cases. Compare preparation time, calculation errors and whether a second consultant can reproduce each recommendation.",
+                ],
+                [
+                  "Days 61–90",
+                  "Decide whether to invest",
+                  "Proposed thresholds: 25% less preparation time, zero unexplained ledger differences and two reproducible briefs. Report failures alongside wins. Two cases justify a larger trial only.",
+                ],
+                [
+                  "Before any client data",
+                  "Require formal approval",
+                  "Review IP ownership, client permissions, contracts and data handling. Require an approved environment, tenant isolation, access controls, audit logs and validated claims ingestion before onboarding.",
+                ],
+              ].map(([a, b, c]) => (
+                <article key={a}>
+                  <small>{a}</small>
+                  <h2>{b}</h2>
+                  <p>{c}</p>
+                </article>
+              ))}
+            </>
+          )}
+        </section>
       </div>
-    </AppShell>
+    </main>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { caseKey, readCase } from "@/lib/studio";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -182,10 +184,14 @@ function Pipeline({
   const [modelFilter, setModelFilter] = useState<ModelFilter>("all");
   const [workspace, setWorkspace] = useState<WorkspaceTab>("candidates");
   const [stage, setStage] = useState(3);
-  const [adoption, setAdoption] = useState(35);
-  const [reduction, setReduction] = useState(18);
-  const [fee, setFee] = useState(420000);
-  const [implementation, setImplementation] = useState(180000);
+  const router = useRouter();
+  const [saved] = useState(() => readCase(projectionInputs, initial, ""));
+  const [adoption, setAdoption] = useState(saved.adoption);
+  const [reduction, setReduction] = useState(saved.reduction);
+  const [fee, setFee] = useState(Math.max(0, saved.cost - 20000));
+  const [implementation, setImplementation] = useState(
+    Math.min(20000, saved.cost),
+  );
   const [note, setNote] = useState("");
   const [notes, setNotes] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
@@ -251,9 +257,34 @@ function Pipeline({
     setActive(first?.s ?? null);
   }
 
+  function saveCase(review = false) {
+    if (!opportunity) return;
+    const prev = readCase(projectionInputs, opportunity.id, opportunity.owner);
+    localStorage.setItem(
+      caseKey(projectionInputs, opportunity.id),
+      JSON.stringify({
+        ...prev,
+        adoption,
+        reduction,
+        cost: totalCost,
+        candidate: active?.name || prev.candidate,
+        notes: [
+          ...new Set(
+            [...prev.notes.split("\n"), ...notes, note.trim()].filter(Boolean),
+          ),
+        ].join("\n"),
+        stage: review ? Math.max(1, prev.stage) : prev.stage,
+      }),
+    );
+  }
+  function sendToPlan() {
+    saveCase();
+    router.push("/?view=actions&driver=" + opportunity?.id);
+  }
   function advance() {
     const next = Math.min(stage + 1, 6);
     setStage(next);
+    saveCase(true);
     localStorage.setItem(
       "rxnext-decision",
       JSON.stringify({
@@ -284,6 +315,12 @@ function Pipeline({
   }
 
   function openOpportunity(id: string) {
+    const stored = readCase(projectionInputs, id, "");
+    setAdoption(stored.adoption);
+    setReduction(stored.reduction);
+    setFee(Math.max(0, stored.cost - 20000));
+    setImplementation(Math.min(20000, stored.cost));
+    setNote("");
     setOpportunityId(id);
     history.replaceState(null, "", "/solutions?opp=" + id);
     const selectedOpportunity = opportunities.find((item) => item.id === id);
@@ -352,14 +389,8 @@ function Pipeline({
                 >
                   Back to portfolio
                 </button>
-                <button
-                  type="button"
-                  className="dark"
-                  onClick={() =>
-                    setNotice(`RFI draft created for ${active?.name}.`)
-                  }
-                >
-                  Create RFI
+                <button type="button" className="dark" onClick={sendToPlan}>
+                  Save to action plan
                 </button>
               </>
             ) : (
@@ -715,11 +746,12 @@ function Pipeline({
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          saveCase();
                           setNotice(
-                            `${active.name} added to the working shortlist.`,
-                          )
-                        }
+                            "Candidate saved to the client action plan.",
+                          );
+                        }}
                       >
                         Shortlist
                       </button>
@@ -770,7 +802,9 @@ function Pipeline({
                       <input
                         type="number"
                         value={fee}
-                        onChange={(e) => setFee(Number(e.target.value))}
+                        onChange={(e) =>
+                          setFee(Math.max(0, Number(e.target.value)))
+                        }
                       />
                     </label>
                     <label>
@@ -780,7 +814,7 @@ function Pipeline({
                         type="number"
                         value={implementation}
                         onChange={(e) =>
-                          setImplementation(Number(e.target.value))
+                          setImplementation(Math.max(0, Number(e.target.value)))
                         }
                       />
                     </label>

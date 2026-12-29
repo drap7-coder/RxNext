@@ -43,9 +43,7 @@ export function AppShell({
           >
             Opportunities
           </Link>
-          <button type="button" disabled title="Coming soon">
-            Actions
-          </button>
+          <Link href="/?view=actions">Actions</Link>
         </nav>
         <div className="beta-org">
           <span>{organizationName}</span>
@@ -77,10 +75,10 @@ export function AppShell({
           <i>◇</i>
           <span>Opportunities</span>
         </Link>
-        <span className="disabled" aria-disabled="true">
+        <Link href="/?view=actions">
           <i>↗</i>
           <span>Actions</span>
-        </span>
+        </Link>
       </nav>
     </main>
   );

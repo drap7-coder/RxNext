@@ -35,3 +35,17 @@ against a running app using BASE_URL. See .github/workflows/verify.yml.
 Leave CLAIMS_DATA and NEXT_PUBLIC_CLAIMS_DATA unset or set to demo at build.
 Other modes are blocked. Never supply real claims. Foundry is separate.
 HANDOFF.md documents a historical iteration.
+
+## Consulting meeting
+
+Open /?present=1 for the six-screen leadership walkthrough. Arrow keys
+navigate and Escape exits. Speaker notes are visible to everyone on screen.
+Choose a fictional employer on the overview before presenting. Select a
+driver and inspect the ledger, compare solutions and save a candidate to
+the action plan. Open Outcomes to simulate attainment and Client brief to
+print the recommendation. The Firm pilot page is for internal discussion.
+
+The action plan is browser-local and scoped to the complete plan scenario
+and driver. Changing assumptions creates a separate record. Reset scenario
+clears the selected scenario's plans and returns to ACME. The guided
+question box uses keyword rules only. No client information belongs here.
