@@ -78,8 +78,30 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
       setNotice(next===baseline?"Contract restored.":"Scenario saved on this device.");
     } catch {setNotice("Calculated for this session. Browser storage unavailable.")}
   }
+  const [fee,preview] = useState(75);
   const base = source?.original;
+  const delta = (Math.round(baseline.admin*100)-fee)*current.fills;
+  const projected = current.net-delta;
   return <div className="cb">
+    <div className="viz fee-preview">
+      <div><small>2024 · Administration fee preview</small>
+        <h2>{compactMoney(Math.abs(delta)/100)} {delta>=0?"lower":"higher"} plan cost</h2>
+        <p>{current.fills.toLocaleString("en-US")} net fills · No change in member costs. All other terms held at contract values.</p>
+        <button disabled={!source} onClick={()=>{
+          run({...baseline,admin:fee/100});
+          document.getElementById("model")?.scrollIntoView();
+        }}>Replace scenario with this fee →</button>
+      </div>
+      <div>
+        <label>Fee per fill <strong>{usd(fee)}</strong>
+          <input type="range" aria-label="Preview administration fee" min={0} max={350} step={5} value={fee} onChange={e=>preview(+e.target.value)}/>
+        </label>
+        {[[baseline.admin*100,"Agreement"],[fee,"Preview"]].map(([n,label])=>
+          <div key={label} className="fee-bar">{label} · {usd(+n)}<strong>{compactMoney(+n*current.fills/100)}</strong>
+            <span><i style={{width:pct(+n/350)}}/></span></div>)}
+        <small>Projected net at cutoff · {compactMoney(projected/100)}</small>
+      </div>
+    </div>
     <section className="cb-summary">
       <small>Fictional agreement · CB-23 · Jan 2023 – Dec 2024</small>
       <h2>Summit Industries × Clear Brook Rx</h2>

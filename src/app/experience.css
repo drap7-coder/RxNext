@@ -376,3 +376,60 @@
 .cb-diff span {padding:6px 10px;border-radius:6px;font-weight:650;background:#e6f6f5;color:#095753;font-size:12px}
 .cb-diff:empty {display:none}
 @media print {.cb-actions {display:none}}
+
+.exp #ledger {scroll-margin-top:135px}
+.viz {
+  display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);align-items:center;
+  gap:4%;padding:28px 3%;margin:18px 0;border-radius:20px;
+  background:radial-gradient(ellipse at 0 120%,#09646e,transparent 55%),linear-gradient(115deg,#122e56,#0c1c39);
+  color:white;print-color-adjust:exact;font-variant-numeric:tabular-nums
+}
+.viz>* {min-width:0}
+.viz small {color:#bcd4fa}
+.viz h2 {font-size:clamp(26px,2.4vw,40px);text-wrap:balance;margin:12px 0;color:white}
+.viz p {color:#deebff;margin:10px 0 16px}
+.viz em {color:#77f2d8;font-style:normal}
+.exp .viz button {color:#122542;background:#79eedc;border:1px solid transparent}
+.exp .viz button:hover {background:white;color:#122542}
+.viz-toggle {display:flex;gap:4px;margin:12px 0}
+.exp .viz-toggle button {padding:7px 12px;border-radius:20px;font-size:12px}
+.exp .viz-toggle button[aria-pressed=false],.exp button.viz-row {background:transparent;border-color:#ffffff40;color:white}
+.exp button.viz-row {
+  display:grid;grid-template-columns:12px auto 1fr;text-align:left;align-items:center;gap:10px;
+  width:100%;border-color:transparent;padding:10px;margin:3px 0;font-weight:550
+}
+.exp .viz button.viz-row:is(:hover,[aria-pressed=true]) {color:white;border-color:#ffffff65;background:#ffffff14}
+.viz-row b {text-align:right}
+.composition {grid-template-columns:1.3fr .85fr 1fr}
+.viz-donut {width:100%;max-width:218px;aspect-ratio:1;justify-self:center;border-radius:50%;padding:8%}
+.viz-donut>div {display:grid;place-content:center;text-align:center;height:100%;border-radius:50%;background:#102745;font-size:clamp(22px,2.2vw,36px);font-weight:750}
+.viz-donut small {font-size:10px;letter-spacing:0}
+.composition .viz-row i {width:11px;height:11px;border-radius:50%}
+.exp button.channels,.exp button.class-line {grid-template-columns:108px 1fr 66px}
+.channels span span,.fee-bar span,.class-line span {display:block;background:#ffffff21;height:8px;border-radius:5px;margin:7px 0}
+.channels i,.fee-bar i {background:#8cbaff;height:100%;display:block;border-radius:5px}
+.channels span:first-child>i,.fee-bar:last-of-type i {background:#71ebce}
+.class-line span {height:2px;position:relative;margin:0 5px}
+.class-line i {position:absolute;transform:translate(-50%,-45%);height:15px;width:15px;border:2px solid #aecfff;border-radius:50%}
+.class-line i+i {width:10px;height:10px;background:#71ebce;border:none}
+.month-grid {display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:6px 0 14px}
+.exp .month-grid button {font-size:11px;padding:15px 0}
+.exp .month-grid button:is(:hover,[aria-pressed=true]) {outline:2px solid white;outline-offset:1px}
+.heat-key {display:inline-block;width:25%;height:8px;background:linear-gradient(90deg,#234259,#55ebcf);border-radius:5px}
+.fee-preview strong {float:right}
+.fee-preview input {display:block;width:100%;padding:0;accent-color:#71ebce;margin:18px 0;cursor:pointer}
+.fee-bar {margin:16px 0}
+@media(max-width:1120px){
+  .month-grid {grid-template-columns:repeat(6,1fr)}
+  .viz.composition {grid-template-columns:1fr 1fr;gap:16px}
+  .composition>div:first-child {grid-column:1/-1}
+  .viz-donut {padding:16px}
+}
+@media(max-width:850px){
+  .exp #ledger {scroll-margin-top:178px}
+  .exp .viz {grid-template-columns:1fr;gap:16px;padding:18px}
+  .exp button.channels,.exp button.class-line {grid-template-columns:86px 1fr 58px;gap:6px;padding:10px 4px;font-size:11px}
+  .viz-donut {max-width:162px}
+  .viz-donut small {font-size:9px}
+}
+@media print {.exp .viz {display:none}}

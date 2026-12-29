@@ -1,6 +1,7 @@
 "use client";
 import { demoReader } from "@/lib/claims/history";
 import { dimension, field, header, parseFile } from "@/lib/claims/synthetic.mjs";
+import { Composition, Channels, Classes, Calendar } from "./AnalyticsVisuals";
 import { DrugMix, Ranking, Highlights, type Facet } from "./MixReport";
 import { ContractModel } from "./ContractModel";
 import { ReportPulse } from "./ReportPulse";
@@ -456,8 +457,9 @@ export function Experience() {
         </section>
         </div>
         </div>}
-        {tab==="drugmix" && <div id="drugmix"><DrugMix inspect={inspect}/></div>}
+        {tab==="drugmix" && <div id="drugmix"><Composition inspect={inspect}/><DrugMix inspect={inspect}/></div>}
         {tab==="utilization" && <div id="utilization">
+          <Channels inspect={inspect}/>
           <Highlights items={[
             ["Net fills",count(b.fills),((12*b.fills)/b.lives).toFixed(2)+" per member-year"],
             ["Members with fills",count(b.users),pct(b.users/b.eligible)+" of eligible members"],
@@ -493,13 +495,16 @@ export function Experience() {
           </div>
         </div>}
         {tab==="clinical" && <div id="clinical">
+          <Classes inspect={inspect}/>
           <Ranking facet="class" inspect={inspect}/>
           <div id="drugs"><Ranking facet="drug" inspect={inspect}/></div>
           <p>Classes are mutually exclusive synthetic groupings, not diagnosis codes. Adalimumab is tracked separately from other inflammation therapies.</p>
         </div>}
         {tab==="contract" && <div id="contract"><ContractModel inspect={inspect}/></div>}
         {tab==="ledger" && <>
-        <section id="ledger">
+        <div id="ledger">
+        <Calendar month={month} choose={m=>choose(m,filter,query,status,false)}/>
+        <section>
           <small>Claims · {filter ? names[filter as Group] : "All components"}</small>
           <h2>
             {month} · {usd(selected.net)} net plan cost
@@ -742,7 +747,7 @@ export function Experience() {
               </p>
             </>
           )}
-        </section>
+        </section></div>
         <details className="analysis-support" id="files">
           <summary>Downloads &amp; methodology</summary>
           <section>
