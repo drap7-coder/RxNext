@@ -802,3 +802,11 @@
     height: 140px;
   }
 }
+.focused-stream .stream {
+  stroke-linecap: round;
+  animation-duration: 3s;
+  filter: drop-shadow(0 0 3px #fff);
+}
+.s-hero .graphic-toggle button[aria-pressed="true"]:hover {
+  color: #092342;
+}

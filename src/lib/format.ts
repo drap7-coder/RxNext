@@ -11,3 +11,17 @@ export function compactMoney(n: number) {
   if (Math.abs(n) >= 1_000) return `$${Math.round(n / 1_000)}k`;
   return money(n);
 }
+
+export function direction(n: number) {
+  return n > 0 ? "rx-up" : n < 0 ? "rx-down" : "rx-flat";
+}
+export function roundedChange(n: number) {
+  const magnitude = Math.abs(n);
+  return (
+    (n > 0 ? "+" : n < 0 ? "−" : "") +
+    (magnitude > 0 && magnitude < 1
+      ? money(magnitude, 2)
+      : compactMoney(magnitude))
+  );
+}
+export const pct = (n: number) => (100 * n).toFixed(1) + "%";

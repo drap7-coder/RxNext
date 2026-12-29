@@ -1,11 +1,12 @@
 "use client";
+import { pct } from "@/lib/format";
 import Link from "next/link";
 import { useState } from "react";
 import { mix, oldMix, channels, floors, settlement } from "@/lib/validation";
 import { current } from "@/lib/employer";
 import { money } from "@/lib/format";
 import reps from "@/lib/replicates.json";
-const pct = (n: number) => (100 * n).toFixed(1) + "%";
+
 const usd = (n: number) => money(n / 100, 2);
 const format = (key: string, n: number) =>
   key === "pmpm" ? money(n, 2) : key === "fills" ? n.toFixed(2) : pct(n);

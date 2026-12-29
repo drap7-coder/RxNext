@@ -1,4 +1,5 @@
 "use client";
+import { pct } from "@/lib/format";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Calibration } from "./Calibration";
@@ -15,13 +16,14 @@ import {
   annualDelta,
   type Group,
 } from "@/lib/employer";
-import { money, compactMoney } from "@/lib/format";
+import { money, compactMoney, direction, roundedChange } from "@/lib/format";
 import "../app/experience.css";
 
 const count = (n: number) => n.toLocaleString("en-US");
 const usd = (n: number) => money(n / 100, 2);
-const pct = (n: number) => (100 * n).toFixed(1) + "%";
-const trend = (x: number, y: number) => pct(y / x - 1);
+
+import { signedPercent } from "@/lib/metric-tone";
+const trend = (x: number, y: number) => signedPercent(100 * (y / x - 1));
 const basis = (y: typeof a) => (y.plan + y.memberPaid - y.received) / y.lives;
 const groups = Object.keys(names) as Group[];
 const base = "/experience/";
@@ -323,7 +325,15 @@ export function Experience() {
             ].map(([k, v]) => (
               <div key={k}>
                 <small>{k}</small>
-                <strong>{v}</strong>
+                <strong
+                  className={
+                    k === "PMPM change"
+                      ? direction(b.net / b.lives - a.net / a.lives)
+                      : undefined
+                  }
+                >
+                  {v}
+                </strong>
               </div>
             ))}
           </div>
@@ -441,8 +451,11 @@ export function Experience() {
                   <td>{names[id]}</td>
                   <td>{usd(groupsOf(a, id))}</td>
                   <td>{usd(groupsOf(b, id))}</td>
-                  <td className={annualDelta(id) < 0 ? "credit" : "debit"}>
-                    {money(annualDelta(id), 2)}
+                  <td
+                    className={direction(annualDelta(id))}
+                    title={money(annualDelta(id), 2)}
+                  >
+                    {roundedChange(annualDelta(id))}
                   </td>
                   <td>
                     <button onClick={() => choose("2024-12", id)}>
@@ -455,7 +468,12 @@ export function Experience() {
                 <th>Net plan cost</th>
                 <th>{usd(a.net)}</th>
                 <th>{usd(b.net)}</th>
-                <th>{usd(b.net - a.net)}</th>
+                <th
+                  className={direction(b.net - a.net)}
+                  title={usd(b.net - a.net)}
+                >
+                  {roundedChange((b.net - a.net) / 100)}
+                </th>
                 <td />
               </tr>
             </tbody>
@@ -483,7 +501,13 @@ export function Experience() {
               {benchmarks.map(([k, v, target, name, url]) => (
                 <tr key={k}>
                   <td>{k}</td>
-                  <td>{v}</td>
+                  <td
+                    className={
+                      k.endsWith("trend") ? direction(parseFloat(v)) : undefined
+                    }
+                  >
+                    {v}
+                  </td>
                   <td>{target}</td>
                   <td>
                     <a href={url} target="_blank" rel="noreferrer">

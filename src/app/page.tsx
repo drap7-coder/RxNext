@@ -16,79 +16,15 @@ import {
   type Case,
 } from "@/lib/studio";
 import "./studio.css";
+import { DriverGraphic, Flow } from "@/components/DriverGraphic";
+import { direction, roundedChange } from "@/lib/format";
+import { signedPercent } from "@/lib/metric-tone";
 import { TrendChart } from "@/components/TrendChart";
 import { WorkspaceNav } from "@/components/WorkspaceNav";
 import { historical, clientSnapshot, current as latest } from "@/lib/employer";
 import { historicalReviews } from "@/lib/studio";
 
 const views = ["Overview", "Actions", "Outcomes", "Brief", "Pilot"];
-const colors = ["#5fe3e0", "#9688ff", "#ffac65", "#70a7ff", "#91a4c1"];
-function Flow({ values }: { values: number[] }) {
-  const total = values.reduce((s, v) => s + Math.abs(v), 0);
-  return (
-    <svg
-      viewBox="0 0 420 240"
-      role="img"
-      aria-label="Monthly variance split across four drivers and the remaining balance"
-    >
-      <defs>
-        {colors.map((c, i) => (
-          <linearGradient key={c} id={"flow" + i}>
-            <stop stopColor="#3477fc" />
-            <stop offset="1" stopColor={c} />
-          </linearGradient>
-        ))}
-      </defs>
-      {values.map((v, i) => {
-        const width = total ? (Math.abs(v) / total) * 150 : 0;
-        const y =
-          45 +
-          (total
-            ? (values.slice(0, i).reduce((sum, x) => sum + Math.abs(x), 0) *
-                150) /
-              total
-            : 0) +
-          width / 2;
-
-        const end = y + (i - 2) * 18;
-        const d = {
-          d: "M12 " + y + " C210 " + y + " 195 " + end + " 402 " + end,
-        };
-        return (
-          <g key={i}>
-            <path
-              {...d}
-              stroke={"url(#flow" + i + ")"}
-              strokeWidth={width}
-              opacity=".84"
-              fill="none"
-            />
-            {width > 0 && (
-              <path
-                {...d}
-                stroke="#fff"
-                opacity=".55"
-                strokeWidth="1.4"
-                fill="none"
-                strokeDasharray="2 13"
-                className="stream"
-              />
-            )}
-            <rect
-              x="402"
-              y={end - width / 2}
-              width="7"
-              height={width}
-              rx="2"
-              fill={colors[i]}
-            />
-          </g>
-        );
-      })}
-      <rect x="5" y="45" width="7" height="150" rx="2" fill="#95baff" />
-    </svg>
-  );
-}
 function Rings({ value }: { value: number }) {
   return (
     <svg
@@ -165,7 +101,7 @@ export default function Studio() {
   const delta = data.delta;
   const balance = data.balance;
   const values = [...drivers.map((x) => x.dollars), balance];
-  const magnitude = values.reduce((sum, v) => sum + Math.abs(v), 0) || 1;
+  const focus = drivers.indexOf(d);
   const share = delta ? Math.round((d.dollars / delta) * 100) : 0;
   function load(p: DemoProjectionInputs) {
     setPlan(p);
@@ -248,13 +184,13 @@ export default function Studio() {
       (d.dollars < 0 ? "offset " : "contributed ") +
       Math.abs(share) +
       "% of the annual increase (" +
-      money(d.dollars * 12, 2) +
+      compact(d.dollars * 12) +
       ")."
     : d.name +
       " accounts for " +
       share +
       "% of the modeled monthly change (" +
-      money(d.dollars, 2) +
+      compact(d.dollars) +
       ").";
   const businessCase = annual
     ? money(annual) +
@@ -313,7 +249,7 @@ export default function Studio() {
     ],
     [
       historyMode ? "2024 versus 2023 · net plan cost" : "Plan outlook",
-      annualChange + " annual change",
+      roundedChange(delta * 12) + " annual change",
       finding,
       historyMode
         ? "Net cost is plan payments plus administration less received rebates. Offsetting declines appear as negative values."
@@ -356,8 +292,7 @@ export default function Studio() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [slide]);
-  const [ring, setRing] = useState(false);
-  const chart = <Flow values={values} />;
+
   const driverSelect = (
     <select
       aria-label="Focus driver"
@@ -384,11 +319,11 @@ export default function Studio() {
         ],
         [
           historyMode ? "Net PMPM trend" : "Projected trend",
-          plan.trendPercent.toFixed(1) + "%",
+          signedPercent(plan.trendPercent),
         ],
         [
           historyMode ? "2024 net PMPM" : "Projected PMPM",
-          money((plan.annualSpend / 12 + delta) / plan.lives, 2),
+          money((plan.annualSpend / 12 + delta) / plan.lives),
         ],
       ].map(([label, n], i) => (
         <div key={label}>
@@ -414,7 +349,9 @@ export default function Studio() {
             />
           </svg>
           <small>{label}</small>
-          <b>{n}</b>
+          <b className={i === 2 ? direction(plan.trendPercent) : undefined}>
+            {n}
+          </b>
         </div>
       ))}
     </div>
@@ -430,17 +367,25 @@ export default function Studio() {
         <section>
           <div>
             <small>{slides[slide][0]}</small>
-            <h1>{slides[slide][1]}</h1>
+            <h1 className={slide === 1 ? direction(delta) : undefined}>
+              {slides[slide][1]}
+            </h1>
             <p>{slides[slide][2]}</p>
           </div>
           <aside>
             {slide < 2 ? (
               <>
-                {chart}
+                <Flow values={values} focus={focus} />
                 <p>
-                  Average monthly variance · {money(delta)}
+                  Average monthly variance ·{" "}
+                  <span className={direction(delta)}>
+                    {roundedChange(delta)}
+                  </span>
                   <br />
-                  {drivers[0].name} leads at {money(drivers[0].dollars)}
+                  {d.name} ·{" "}
+                  <span className={direction(d.dollars)}>
+                    {roundedChange(d.dollars)}
+                  </span>
                 </p>
               </>
             ) : slide === 5 ? (
@@ -451,14 +396,18 @@ export default function Studio() {
               ].map((v) => <h3 key={v}>{v}</h3>)
             ) : (
               [
-                [d.name, money(d.dollars) + " / mo"],
+                [d.name, roundedChange(d.dollars) + " / mo"],
                 ["Annual exposure", money(annual)],
                 ["Modeled net", money(net)],
               ].map(([a, b]) => (
                 <h3 key={a}>
                   {a}
                   <br />
-                  <strong>{b}</strong>
+                  <strong
+                    className={a === d.name ? direction(d.dollars) : undefined}
+                  >
+                    {b}
+                  </strong>
                 </h3>
               ))
             )}
@@ -559,7 +508,9 @@ export default function Studio() {
                       ? "2024 vs 2023 · net plan change"
                       : "Projected annual change"}
                   </small>
-                  <h2>{compact(delta * 12)}</h2>
+                  <h2 title={money(delta * 12, 2)} className={direction(delta)}>
+                    {roundedChange(delta * 12)}
+                  </h2>
                   <p>{finding}</p>
                   <a href={"/reports?driver=" + d.id + "#ledger"}>
                     {d.events
@@ -570,124 +521,14 @@ export default function Studio() {
                     ↗
                   </a>
                 </div>
-                <div className={ring ? "variance" : "flow-view"}>
-                  <div className="graphic-stage">
-                    {ring ? (
-                      <svg
-                        viewBox="0 0 260 260"
-                        role="img"
-                        aria-label="Monthly change by driver. Arc lengths show absolute amounts. Negative values offset increases."
-                      >
-                        <circle
-                          cx="130"
-                          cy="130"
-                          r="123"
-                          fill="none"
-                          stroke="#a5ceff"
-                          opacity=".5"
-                          strokeWidth="5"
-                          strokeDasharray="1 5.44"
-                        />
-                        <circle
-                          cx="130"
-                          cy="130"
-                          r="84"
-                          fill="#071b36"
-                          stroke="#ffffff26"
-                        />
-                        {values.map((v, i) => {
-                          const size = (Math.abs(v) / magnitude) * 100;
-                          const start =
-                            (values
-                              .slice(0, i)
-                              .reduce((a, b) => a + Math.abs(b), 0) /
-                              magnitude) *
-                            100;
-                          const active = drivers[i]?.id === d.id;
-                          return (
-                            <circle
-                              key={i}
-                              transform="rotate(-90 130 130)"
-                              cx="130"
-                              cy="130"
-                              r="101"
-                              pathLength="100"
-                              fill="none"
-                              stroke={colors[i]}
-                              strokeWidth={active ? 28 : 18}
-                              opacity={active ? 1 : 0.8}
-                              strokeDasharray={
-                                Math.max(size * 0.8, size - 0.9) + " 100"
-                              }
-                              strokeDashoffset={-start}
-                              style={{
-                                filter: active
-                                  ? "drop-shadow(0 0 6px " + colors[i] + "66)"
-                                  : undefined,
-                              }}
-                            />
-                          );
-                        })}
-                        <text
-                          x="130"
-                          y="120"
-                          textAnchor="middle"
-                          fill="#b7cee9"
-                          fontSize="11"
-                          letterSpacing="1.8"
-                        >
-                          NET / MONTH
-                        </text>
-                        <text
-                          x="130"
-                          y="151"
-                          textAnchor="middle"
-                          fill="white"
-                          fontSize="25"
-                          fontWeight="750"
-                        >
-                          {money(delta)}
-                        </text>
-                      </svg>
-                    ) : (
-                      chart
-                    )}
-                  </div>
-                  <div
-                    className="graphic-toggle"
-                    role="group"
-                    aria-label="Driver chart"
-                  >
-                    <button aria-pressed={!ring} onClick={() => setRing(false)}>
-                      Flow
-                    </button>
-                    <button aria-pressed={ring} onClick={() => setRing(true)}>
-                      Ring
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  {[
-                    ...drivers.map((x) => x.name),
-                    historyMode ? "Other traditional" : "Unallocated",
-                  ].map((label, i) => (
-                    <button
-                      key={label}
-                      aria-pressed={drivers[i]?.id === d.id}
-                      disabled={i === 4}
-                      onClick={() => go("Overview", drivers[i].id)}
-                    >
-                      <i style={{ background: colors[i] }} />
-                      {label}
-                      <b>{money(values[i])}</b>
-                    </button>
-                  ))}
-                  <small>
-                    {ring ? "Arc size" : "Flow width"} = absolute monthly change
-                    <br />
-                    Net / month · {money(delta)}
-                  </small>
-                </div>
+                <DriverGraphic
+                  drivers={drivers}
+                  values={values}
+                  focus={focus}
+                  historyMode={historyMode}
+                  delta={delta}
+                  choose={(id) => go("Overview", id)}
+                />
               </div>
               {kpis}
               {historyMode && (
@@ -696,7 +537,7 @@ export default function Studio() {
                   <div className="trend-note">
                     50,000 distinct members ·{" "}
                     {data.count.toLocaleString("en-US")} transactions ·{" "}
-                    {money(latest.net / 100)} in 2024 net plan cost
+                    {compact(latest.net / 100)} in 2024 net plan cost
                   </div>
                 </>
               )}

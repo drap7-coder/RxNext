@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { months } from "@/lib/employer";
-import { money } from "@/lib/format";
+import { signedPercent } from "@/lib/metric-tone";
+import { money, direction, compactMoney } from "@/lib/format";
 
 const names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const metrics = ["Net cost", "PMPM", "Fills"];
@@ -48,12 +49,18 @@ export function TrendChart() {
         {[1, 0].map((j) => (
           <span key={j}>
             <i style={{ background: j ? "#225bea" : "#8399bc" }} />
-            {2023 + j} <b>{fmt(data[index + j * 12])}</b>
+            {2023 + j}{" "}
+            <b>
+              {metric === 0
+                ? compactMoney(data[index + j * 12])
+                : metric === 1
+                  ? money(data[index + j * 12])
+                  : fmt(data[index + j * 12])}
+            </b>
           </span>
         ))}
-        <strong>
-          {change > 0 ? "+" : ""}
-          {change.toFixed(1)}%
+        <strong className={direction(Number(change.toFixed(1)))}>
+          {signedPercent(Number(change.toFixed(1)))}
         </strong>
       </div>
       <div className="trend-plot">

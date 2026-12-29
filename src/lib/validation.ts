@@ -1,3 +1,5 @@
+import { signedPercent } from "@/lib/metric-tone";
+import { pct } from "@/lib/format";
 import pressure from "./pressure.json";
 import { current, prior } from "./employer";
 export const [oldMix, mix] = pressure;
@@ -20,7 +22,7 @@ export function settlement(
     balance: Math.max(0, Math.max(minimum, pool.earned) - pool.received),
   };
 }
-const pct = (n: number) => (100 * n).toFixed(1) + "%";
+
 const usd = (n: number) => "$" + (n / 100).toFixed(2);
 const kent =
   "https://www-s3-live.kent.edu/s3fs-root/s3fs-public/file/RFP%202003%20-Kent%20State%202023%20Annual%20Business%20review.pdf?VersionId=xK8nObSUq3iWhj8vpwrKp3iIOmVHzmuP";
@@ -89,7 +91,7 @@ export const comparison = [
   ],
   ...(["Brand", "Generic", "Specialty"] as const).map((k, i) => [
     k + " ingredient per fill · trend",
-    pct(avg(mix.classes[k]) / avg(oldMix.classes[k]) - 1),
+    signedPercent(100 * (avg(mix.classes[k]) / avg(oldMix.classes[k]) - 1)),
     ["13.7%", "0.6%", "−0.33%"][i],
     "ProAct ’24",
     proact,
