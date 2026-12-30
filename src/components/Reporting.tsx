@@ -2,8 +2,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { ReportingHistory } from "@/lib/employer";
 import { compare, modes, monthLabel, monthNames, selection, type Comparison, type Mode, type Selection } from "@/lib/periods";
-import { money, pct, summaryMoney } from "@/lib/format";
-import { Change } from "./Change";
+import { display, metrics, value } from "@/lib/scorecard";
 import "./reporting.css";
 
 const notify = "rxnext-period";
@@ -30,50 +29,20 @@ export function usePeriod(report?: ReportingHistory) {
 }
 
 type Props = {period:Comparison; update:(next:Selection)=>void};
-const count = (n:number) => n.toLocaleString("en-US");
-const measures = ["Net plan cost", "Net PMPM", "Net fills", "Members with fills"];
-type Figures = Pick<ReportingHistory["current"],"net"|"lives"|"fills"|"users">;
-const figures = (m:Figures) => [m.net/100, m.net/m.lives/100, m.fills, m.users];
-const format = (n:number, i:number) => i===0 ? summaryMoney(n) : i===1 ? money(n,2) : count(n);
-const destinations = ["financials","financials","utilization","utilization"];
-
-export function Scorecard({period}:Pick<Props,"period">) {
-  const {history:{current,prior}, mix, priorLabel, currentLabel, length} = period;
-  const before = figures(prior);
-  const stats = [
-    ["Active lives / month",count(current.lives/length),"utilization"],
-    ["Net cost / fill",money(current.net/current.fills/100,2),"financials"],
-    ["Generic fill rate¹",pct(current.generic/current.traditional),"drugmix"],
-    ["Specialty cost share",pct((mix.breakdown.type.Specialty?.net??0)/current.net),"drugmix"],
-  ];
-  return <section className="rx-score" aria-label="Key metrics" aria-live="polite">
-    <div className="rx-main">
-      {figures(current).map((value,i)=>
-        <a key={i} href={"/reports#"+destinations[i]} title={measures[i]+" · "+currentLabel+" · "+(i===0?money(value,2):format(value,i))}>
-          <span>{measures[i]} <i aria-hidden="true">↗</i></span>
-          <strong>{format(value,i)}</strong>
-          <div><Change format="percent" value={100*(value/before[i]-1)} /> <span>vs {format(before[i],i)}</span></div>
-        </a>)}
-    </div>
-    <div className="rx-sub">{stats.map(([label,value,tab])=>
-      <a key={label} href={"/reports#"+tab}><span>{label}</span><b>{value}</b></a>)}</div>
-    <div className="rx-foot">Change vs {priorLabel} · PMPM is cost per member per month · ¹ Non-specialty fills only</div>
-  </section>;
-}
-
 function Rolling({period,update}:Props) {
   const [metric,setMetric] = useState(0);
   const {rolling,settings} = period;
-  const data = rolling.map(m=>figures(m)[metric]);
+  const {id,unit} = metrics[metric];
+  const data = rolling.map(m=>value(id,m));
   const min = Math.min(...data), max = Math.max(...data);
   const y = (v:number) => min===max ? 50 : 87-74*(v-min)/(max-min);
   const chosen = settings.end+1;
-  const label = (i:number) => monthLabel(rolling[i].month)+" · "+format(data[i],metric);
+  const label = (i:number) => monthLabel(rolling[i].month)+" · "+display(data[i],unit);
   const line = data.map((v,i)=>(i?"L":"M")+i*100+" "+y(v)).join(" ");
   return <div className="rx-roll">
     <div className="rx-line">
       <label>Trailing 12 months <select aria-label="Rolling metric" value={metric} onChange={e=>setMetric(+e.target.value)}>
-        {measures.map((name,i)=><option value={i} key={name}>{name}</option>)}</select></label>
+        {metrics.map(({label},i)=><option value={i} key={label}>{label}</option>)}</select></label>
       <b aria-live="polite">Through {label(chosen)}</b>
     </div>
     <div className="rx-plot" aria-label="12-month totals by end month">

@@ -475,7 +475,7 @@ export function Experience({report}:{report:ReportingHistory}) {
                 </tr>
               </thead>
               <tbody>
-                {utilization.filter(([k])=>full || !(k.startsWith("Top 1%") || k.includes("days covered"))).map(([k, get]) => (
+                {utilization.filter(([k])=>full || !k.includes("days covered")).map(([k, get]) => (
                   <tr key={k}>
                     <td>{k}</td>
                     <td>{get(a)}</td>
@@ -789,7 +789,7 @@ export function Experience({report}:{report:ReportingHistory}) {
               Generic lipid coverage pools covered days from first annual fill
               to eligibility end or year-end for members with at least two fills
               and 90 days of follow-up. Overlap carries forward within the year
-              only. Top 1% uses annual net spend ranked over all eligible
+              only. Top 1% uses period net spend ranked over all eligible
               members, rounded up. Neither measure is risk adjusted.
             </p>
           </details>}

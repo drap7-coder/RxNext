@@ -6,11 +6,12 @@ export function reportingPeriods(months, members) {
   const people = new Map(members.map(([id,,,,, first, last]) => {
     const eligible = months.reduce((mask, { month }, i) =>
       month >= first && month <= last ? mask | (1 << i) : mask, 0);
-    return [id, { eligible, users: 0, groups: {} }];
+    return [id, { eligible, users: 0, groups: {}, costs:new Float64Array(months.length) }];
   }));
   const monthly = [];
   function start(month) {
-    const bit = 1 << monthly.length;
+    const i = monthly.length;
+    const bit = 1 << i;
     const groups = {}, breakdown = {}, active = new Map();
     monthly.push({ groups, breakdown });
     return {
@@ -29,6 +30,7 @@ export function reportingPeriods(months, members) {
         g.events++;
         g.fills += sign;
         if (!sign) return;
+        people.get(r[1]).costs[i] += Number(r[19]);
         const product = g.products[r[5]] ??= [0,0,0];
         product[0] += sign * +r[11];
         product[1] += +r[19] + +r[14];
@@ -57,28 +59,57 @@ export function reportingPeriods(months, members) {
       },
     };
   }
+  // Count membership transitions once per person, including overlapping rolling
+  // windows. Distinguish changes in coverage from changes in utilization.
+  function movements(before, after) {
+    const out = { sharedUsers:0, entrantsWithFills:0, exitsWithFills:0,
+      sharedEligible:0 };
+    for (const {eligible,users} of people.values()) {
+      if ((users & before) && (users & after)) out.sharedUsers++;
+      if ((eligible & before) && (eligible & after)) out.sharedEligible++;
+      else if (eligible & after) {
+        if (users & after) out.entrantsWithFills++;
+      } else if (eligible & before) {
+        if (users & before) out.exitsWithFills++;
+      }
+    }
+    return out;
+  }
   function finish(years) {
-    const counts = {};
+    const counts = {}, flows = {};
     for (let start = 0; start < months.length; start++) {
+      const running = new Float64Array(people.size);
       for (let end = start; end < Math.min(start + 12, months.length); end++) {
         const mask = ((1 << (end - start + 1)) - 1) << start;
         const c = counts[start + "-" + end] = { eligible:0, users:0, groups:{} };
+        const ranked = new Float64Array(people.size);
+        let i = 0;
         for (const p of people.values()) {
-          if (p.eligible & mask) c.eligible++;
+          running[i] += p.costs[end];
+          if (p.eligible & mask) ranked[c.eligible++] = running[i];
+          i++;
           if (!(p.users & mask)) continue;
           c.users++;
           for (const id in p.groups)
             if (p.groups[id] & mask) c.groups[id] = (c.groups[id] || 0) + 1;
         }
+        // Re-rank the eligible population in each span. Only the sum leaves the build.
+        const ordered = ranked.subarray(0,c.eligible).sort();
+        c.top1 = ordered.subarray(-Math.ceil(c.eligible/100)).reduce((n,v)=>n+v,0);
+        // Calendar spans compare to the prior year, earlier rolling windows to 2023.
+        if (start >= 12 || (start > 0 && end === start + 11)) {
+          flows[start+"-"+end] = movements(start >= 12 ? mask >>> 12 : (1 << 12)-1, mask);
+        }
         if (start % 12 === 0 && end === start + 11) {
           const y = years[start / 12];
+          assert.equal(c.top1, y.top1);
           assert.equal(c.users, y.users);
           assert.equal(c.eligible, y.eligible);
           assert.equal(c.groups.glp1, y.glpUsers);
         }
       }
     }
-    return {monthly, counts};
+    return {monthly, counts, flows};
   }
   return {start, finish};
 }

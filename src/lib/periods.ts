@@ -15,12 +15,15 @@ type Category = { fills:number; net:number; days:number; awp:number; ingredient:
 type Facet = keyof typeof pressure[number]["breakdown"];
 export type Breakdown = Record<Facet, Record<string, Category>>;
 export type Mix = { breakdown: Breakdown };
-type Counts = { eligible:number; users:number; groups:Partial<Record<Group, number>> };
+type Counts = { eligible:number; users:number; top1:number; groups:Partial<Record<Group, number>> };
 type Monthly = {
   breakdown: Partial<Record<Facet, Record<string, number[]>>>;
   groups: Partial<Record<Group, {events:number; fills:number; products:Record<string, number[]>}>>;
 };
-type Index = { monthly: Monthly[]; counts: Record<string, Counts> };
+type Index = { monthly: Monthly[]; counts: Record<string, Counts>;
+  flows: Record<string, typeof summit.flows["12-23"]> };
+export type MetricInputs = Pick<ReportYear,"net"|"lives"|"users"|"generic"|"traditional"|"glp1"|"eligible"|"memberPaid"|"top1"> &
+  {specialtyNet:number};
 type Month = ReportingHistory["months"][number];
 
 export function selection(raw: string): Selection {
@@ -77,10 +80,10 @@ function interval(report: ReportingHistory, index: Index, from:number, to:number
     channel.fills += r.fills;
     channel.net += r.net;
   }
-  // Concentration and adherence are published only in full calendar-year reports.
+  // Adherence is published only in full calendar-year reports.
   const summary: ReportYear = from===0 && to===11 ? report.prior : from===12 && to===23 ? report.current : {
     ...totals, users:count.users, eligible:count.eligible, glpUsers:count.groups.glp1 ?? 0,
-    channels, groups, drugs:breakdown.drug, pdcDays:0, pdcWindow:0, maintenanceUsers:0, top1:0,
+    channels, groups, drugs:breakdown.drug, pdcDays:0, pdcWindow:0, maintenanceUsers:0, top1:count.top1,
   };
   const first=months[0].month, last=months.at(-1)!.month;
   const label = first===last ? monthLabel(first) :
@@ -109,16 +112,31 @@ export function compare(report:ReportingHistory, settings:Selection) {
   // Align calendar months for drilldowns. Shared months in a rolling window
   // compare to themselves, leaving just the months entering and leaving.
   const aligned = b.months.map(m=>a.months.find(base=>base.month.slice(5)===m.month.slice(5))!);
-  const rolling = mode==="rolling" ? report.months.slice(11).map((m,i)=>{
-    const span = report.months.slice(i,i+12);
-    return { month:m.month, net:span.reduce((n,t)=>n+t.net,0),
-      fills:span.reduce((n,t)=>n+t.fills,0), lives:span.reduce((n,t)=>n+t.lives,0),
-      users:index.counts[i+"-"+(i+11)].users };
-  }) : [];
+  function inputs(first:number,last:number):MetricInputs {
+    const {users,eligible,top1} = index.counts[first+"-"+last];
+    const sum = {net:0, fills:0, lives:0, generic:0, traditional:0, specialtyNet:0,
+      users, eligible, top1, glp1:0, memberPaid:0};
+    for (let i=first;i<=last;i++) {
+      const m = report.months[i];
+      for (const key of ["net","fills","lives","generic","traditional","glp1","memberPaid"] as const) sum[key]+=m[key];
+      // Specialty includes adalimumab as well as the other specialty cost driver.
+      sum.specialtyNet += index.monthly[i].breakdown.type?.Specialty?.[1] ?? 0;
+    }
+    return sum;
+  }
+  const pairedMonths = [...aligned,...b.months];
+  const rolling = mode==="rolling" ? report.months.slice(11).map((m,i)=>({
+    month:m.month, ...inputs(i,i+11),
+  })) : [];
   return {
+    flows:index.flows[from+"-"+to],
+    monthly:pairedMonths.map(m=>{
+      const i=report.months.indexOf(m);
+      return inputs(i,i);
+    }),
     settings, history, rolling, length, full, overlap:Math.max(0,baseline+length-from),
     currentLabel:b.label, priorLabel:a.label, caption:b.label+" vs "+a.label,
-    months:[...aligned,...b.months], endMonth:b.months.at(-1)!.month,
+    months:pairedMonths, endMonth:b.months.at(-1)!.month,
     mix:b.mix, oldMix:a.mix, attribution:[a.attribution,b.attribution],
   };
 }

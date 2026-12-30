@@ -9,23 +9,38 @@ const browser = await chromium.launch({channel:process.env.CHROME_CHANNEL || und
 const count = n=>n.toLocaleString("en-US");
 const usd = n=>n.toLocaleString("en-US",{style:"currency",currency:"USD"});
 const sums = new Map();
+const roster=readFileSync("public/experience/members.csv","utf8").trimEnd().split("\n").slice(1).map(s=>s.split(","));
+const pct=n=>n.toFixed(1)+"%";
+function expected(x) {
+  return [usd(x.net/x.lives/100),"$"+Number((x.net/1e8).toFixed(2))+"M",pct(x.spec/x.net*100),
+    pct(x.glp1/x.net*100),usd(x.member/x.lives/100),pct(x.users/x.eligible*100),
+    pct(100*x.generic/x.traditional),pct(100*x.top1/x.net)];
+}
 function source(start,end) {
   const key = start+"-"+end;
   if (!sums.has(key)) {
-    let net=0, fills=0, lives=0;
+    let net=0,fills=0,lives=0,spec=0,glp1=0,member=0,generic=0,traditional=0;
+    const costs=new Map(roster.filter(r=>r[5]<=months[end].month && r[6]>=months[start].month).map(r=>[r[0],0]));
     const members=new Map();
     for(const m of months.slice(start,end+1)) {
-      lives+=m.lives;
+      lives+=roster.filter(r=>r[5]<=m.month && r[6]>=m.month).length;
       const file=gunzipSync(readFileSync("public/experience/"+m.month+".csv.gz")).toString();
       for(const line of file.trimEnd().split("\n").slice(1)) {
         const row=line.split(",");
         const signed = {Paid:1,Reversal:-1,Rejected:0}[row[3]];
         members.set(row[1],(members.get(row[1])??0)+signed);
+        costs.set(row[1],costs.get(row[1]) + +row[19]);
+        if(row[22]==="Specialty") spec+=+row[19];
+        else traditional+=signed;
+        if(row[7]==="glp1") glp1+=+row[19];
+        if(row[22]==="Generic") generic+=signed;
+        member+=+row[14];
         fills+=signed;
         net+=+row[19];
       }
     }
-    sums.set(key,{net,fills,lives,users:[...members.values()].filter(n=>n>0).length});
+    const top1=[...costs.values()].sort((a,b)=>b-a).slice(0,Math.ceil(costs.size/100)).reduce((n,v)=>n+v,0);
+    sums.set(key,{net,fills,lives,spec,glp1,member,generic,traditional,eligible:costs.size,top1,users:[...members.values()].filter(n=>n>0).length});
   }
   return sums.get(key);
 }
@@ -48,31 +63,82 @@ async function test(width,height) {
     assert.doesNotMatch(await page.locator("body").innerText(),/NaN|undefined|Infinity/);
     assert.deepEqual(errors,[]);
   };
+  const cards=page.locator(".metric-grid button");
+  const dialog=page.getByRole("dialog");
   const score=async(start,end)=>{
-    const {net,lives,fills,users}=source(start,end);
-    const figures=page.locator(".rx-main strong");
-    assert.deepEqual(await figures.allTextContents(),["$"+Number((net/1e8).toFixed(2))+"M",usd(net/lives/100),count(fills),count(users)]);
-    assert.ok((await page.locator(".rx-main a").first().getAttribute("title")).endsWith(usd(net/100)));
-    assert.deepEqual(await page.locator(".rx-sub b").allTextContents().then(a=>a.slice(0,2)),["23,000",usd(net/100/fills)]);
+    const actual=source(start,end), current=expected(actual);
+    const prior=expected(source(Math.max(start-12,0),start<12?11:end-12));
+    assert.equal(await cards.count(),8);
+    const amounts=await page.locator(".metric-grid button:first-child .metric-base b,.metric-grid button:not(:first-child) strong").allTextContents();
+    assert.deepEqual(amounts,current);
+    assert.deepEqual(await page.locator(".metric-base>span").allTextContents(),prior.map(n=>"vs "+n));
+    assert.ok((await cards.nth(1).getAttribute("title")).endsWith(usd(actual.net/100)));
+    assert.match(await page.locator(".metric-context").innerText(),/23,000/);
   };
+  async function drillAll(isControl=false) {
+    const current=isControl?["$1,000.00","$6,000","0.0%","100.0%","$0.00","100.0%","0.0%","100.0%"]:expected(source(12,23));
+    const prior=isControl?current:expected(source(0,11));
+    for (let i=0;i<8;i++) {
+      const card=cards.nth(i);
+      if(!isControl) {
+        const direction=[2,6,7].includes(i)?"negative":"positive";
+        const change=card.locator(".metric-change");
+        assert.match(await change.getAttribute("class"),new RegExp(direction));
+        const magnitude=["5.6%","5.6%","6.5%","21.6%","3.9%","0.9%","0.6%","7.0%"][i];
+        assert.equal((await change.innerText()).replace(/\s/g,""),direction==="negative"?"↓("+magnitude+")":"↑"+magnitude);
+      }
+      await card.click();
+      await dialog.waitFor();
+      assert.equal(await dialog.evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
+      assert.deepEqual((await dialog.locator(".metric-numbers strong").allTextContents()).slice(0,2),[current[i],prior[i]]);
+      assert.ok(await dialog.locator(".metric-row").count()>=1);
+      assert.ok((await dialog.locator(".metric-insight").innerText()).length>20);
+      assert.match(await dialog.locator(".metric-action a.s-primary").getAttribute("href"),/^\/reports/);
+      if(i===3) {
+        assert.match(await dialog.locator(".metric-model").innerText(),/Full year 2024/);
+        if (!isControl) assert.match(await dialog.locator(".metric-aside").innerText(),/1.9%/);
+      }
+      await dialog.locator(".metric-monthly summary").click();
+      assert.equal(await dialog.locator(".metric-pair").count(),isControl?6:12);
+      await fit();
+      if(i%2) await page.keyboard.press("Escape");
+      else await mode("Close metric details");
+      await dialog.waitFor({state:"hidden"});
+    }
+  }
   const shot=async name=>{if(process.env.OUT) await page.screenshot({path:process.env.OUT+"/rx-"+name+"-"+width+".png"})};
   await page.goto(url,{waitUntil:"networkidle"});
   await caption("Jan–Dec 2024 vs Jan–Dec 2023");
   await score(12,23);
-  assert.ok(await page.locator(".rx-main").evaluate(el=>el.getBoundingClientRect().bottom<innerHeight));
+  assert.ok(await page.locator(".metric-grid").evaluate(el=>el.getBoundingClientRect().bottom<innerHeight));
   assert.equal(await page.locator(".trend-panel").isVisible(),false);
   await shot("dashboard");
+  await drillAll();
+  await page.locator(".metric-context button").click();
+  await dialog.locator(".metric-model").click();
+  await page.waitForURL(/solutions.*opp=glp1/);
+  await page.getByRole("heading",{name:"GLP-1 pricing",exact:true}).first().waitFor();
+  await tab("Overview");
+  await caption("Jan–Dec 2024 vs Jan–Dec 2023");
+  await cards.nth(6).click();
+  await dialog.locator(".metric-monthly summary").click();
+  await dialog.locator(".metric-pair a").last().click();
+  await page.waitForURL(/month=2024-12.*value=Generic.*ledger/);
+  await page.locator("#ledger tbody tr").first().waitFor();
+  await page.getByText(/Remove type filter · Generic/).waitFor();
+  await tab("Overview");
+  await caption("Jan–Dec 2024 vs Jan–Dec 2023");
   await mode("Rolling 12");
   assert.equal(await page.locator(".rx-plot button").count(),13);
   await date("Through",5);
   await caption("Jul 2023–Jun 2024 vs Jan–Dec 2023");
   await score(6,17);
   assert.match(await page.locator(".rx-overlap").innerText(),/share 6 months/);
-  await date("Rolling metric",2);
+  await date("Rolling metric",7);
   await page.locator(".rx-plot button").nth(3).click();
   await caption("Apr 2023–Mar 2024 vs Jan–Dec 2023");
   await score(3,14);
-  assert.ok((await page.locator(".rx-roll b").first().innerText()).includes(count(source(3,14).fills)));
+  assert.ok((await page.locator(".rx-roll b").first().innerText()).includes(expected(source(3,14))[7]));
   await shot("roll");
   await page.locator(".review-more summary").click();
   await page.locator(".driver-months button").first().click();
@@ -81,7 +147,8 @@ async function test(width,height) {
   await date("Through",5);
   await caption("Jan–Jun 2024 vs Jan–Jun 2023");
   await score(12,17);
-  await page.locator(".rx-main a").first().click();
+  await cards.first().click();
+  await dialog.locator(".metric-action a.s-primary").click();
   await caption("Jan–Jun 2024 vs Jan–Jun 2023");
   await page.getByLabel("Show exact period dollars").check();
   await mode("Period totals");
@@ -128,7 +195,7 @@ async function test(width,height) {
   await mode("YTD");
   await date("Through",5);
   await caption("Jan–Jun 2024 vs Jan–Jun 2023");
-  assert.deepEqual(await page.locator(".rx-main strong").allTextContents(),["$6,000","$1,000.00","6","1"]);
+  await drillAll(true);
   assert.match(await page.locator(".price-link").innerText(),/\$1,200/);
   await mode("Custom");
   await date("From",3);
@@ -143,7 +210,7 @@ async function test(width,height) {
   await caption("Jan–Dec 2024 vs Jan–Dec 2023");
   await fit();
   await page.close();
-  console.log(width+" px · dashboard, annual, rolling, YTD, custom, monthly claims, analytics, employer isolation and annual pricing passed");
+  console.log(width+" px · all eight dashboard comparisons and drilldowns, annual, rolling, YTD, custom, monthly claims, analytics, employer isolation and annual pricing passed");
 }
 try {
   for(const view of [[1360,850],[390,844]]) await test(...view);
