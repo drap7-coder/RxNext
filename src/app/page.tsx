@@ -21,9 +21,11 @@ import { compare, initial } from "@/lib/periods";
 import { DriverGraphic, Flow } from "@/components/DriverGraphic";
 import { trend } from "@/lib/plan-review";
 import { SpendTrend, OpportunityShelf } from "@/components/PlanReview";
-import { PortfolioBrief, PortfolioPlan, PortfolioSwitch, reach, recommendation } from "@/components/Portfolio";
+import { PortfolioBrief, PortfolioPlan, PortfolioSwitch } from "@/components/Portfolio";
 import { usePortfolio } from "@/components/usePortfolio";
-import { portfolioKey } from "@/lib/portfolio";
+import {ReviewSelect, ReviewBrief, ReviewDeck} from "@/components/BusinessReview";
+import {reviewMode, sections, type ReviewMode} from "@/lib/business-review";
+import {modelPortfolio, portfolioKey} from "@/lib/portfolio";
 import { Decision, StressTest } from "@/components/Decision";
 import { Change } from "@/components/Change";
 import { netResult } from "@/lib/metric-tone";
@@ -78,6 +80,8 @@ export default function Studio() {
   const [view, setView] = useState("Overview");
   const [selected, setSelected] = useState("");
   const [records, setRecords] = useState<Record<string, Case>>({});
+  const [mode,setMode]=useState<ReviewMode>("full");
+  const [scopeOverride,setScopeOverride]=useState("");
   const [slide, setSlide] = useState(-1);
   const [prompt, setPrompt] = useState("");
   const [asked, setAsked] = useState("");
@@ -128,7 +132,8 @@ export default function Studio() {
   };
   const { net, gross, simulated } = economics(annual, current);
   const call = decision(annual, current);
-  const analysis = useMemo(()=>period ? trend(period) : original ? trend(compare(original,initial)) : undefined,[period,original]);
+  const fullYear=useMemo(()=>original && compare(original,initial),[original]);
+  const analysis = useMemo(()=>period ? trend(period) : fullYear && trend(fullYear),[period,fullYear]);
   const evidence = analysis?.summary ?? "";
   const modeled = netResult(net);
   const attained = netResult(simulated);
@@ -157,6 +162,9 @@ export default function Studio() {
     const t = setTimeout(() => {
       load(readSelectedPlan());
       const q = new URLSearchParams(location.search);
+      setScopeOverride("");
+      setMode(reviewMode(q.get("review")));
+      setNotes(false);
       setSelected(q.get("driver") || "");
       setView(views.find((v) => v.toLowerCase() === q.get("view")) || views[0]);
       if (q.has("present")) setSlide(0);
@@ -165,6 +173,9 @@ export default function Studio() {
       setAnswer("");
       setPrompt("");
       const q = new URLSearchParams(location.search);
+      setScopeOverride("");
+      setMode(reviewMode(q.get("review")));
+      setNotes(false);
       setSelected(q.get("driver") || "");
       setView(views.find((v) => v.toLowerCase() === q.get("view")) || views[0]);
       setSlide(q.has("present") ? 0 : -1);
@@ -200,7 +211,8 @@ export default function Studio() {
     setPrompt("");
     setMessage("");
     setSlide(-1);
-    history.pushState(null, "", "/?view=" + v.toLowerCase() + "&driver=" + id);
+    setScopeOverride("");
+    history.pushState(null, "", "/?view=" + v.toLowerCase() + "&driver=" + id + (mode==="full"?"":"&review="+mode));
     if (v!=="Overview" || !id || !period) window.scrollTo(0, 0);
   }
   function switchPlan(p: DemoProjectionInputs) {
@@ -265,24 +277,26 @@ export default function Studio() {
     );
   }
   const internal = view === "Pilot";
-  const slides = portfolioView ? [
-    [plan.planName, recommendation(portfolio), reach(portfolio), "Confirm which opportunities the client wants to validate."],
-    ["Selected portfolio", portfolio.selected.length+" of "+portfolio.rows.length+" opportunities",
-      portfolio.selected.map(r=>r.item.name).join(" · "), "Review the scope before discussing savings."],
-    ["Annual comparison", summaryMoney(portfolio.potential/100), portfolio.priced ?
-      "Repricing selected fills from "+summaryMoney(portfolio.current/100)+" to "+summaryMoney(portfolio.alternative/100)+" at full adoption." :
-      "Projected exposure before adoption and pricing assumptions.", "Keep the gross opportunity separate from the net result."],
-    ["Modeled year-one net", summaryMoney(portfolio.net/100), summaryMoney(portfolio.beforeCosts/100)+" after adoption, pricing and attainment, less "+summaryMoney(portfolio.cost/100)+" in program costs.",
-      "Check assumptions and costs for each offer."],
-    ["Accountability","Assign the next review",portfolio.selected.map(r=>(r.record.owner||"Unassigned")+" · "+(r.record.due||"Date pending")).join("\n"),
-      "Confirm ownership and timing with each lead."],
-    ["Client decision",recommendation(portfolio),"Track net cost and member access after implementation. Measured results are unavailable.",
-      "Agree on what must be verified before launch."],
-  ] : [
+  const executiveBrief=view==="Brief" && mode==="executive";
+  const defaultScope=portfolioView || (view==="Overview" && !report?.control) ? "portfolio" : d.id;
+  const scope=slide>=0 && scopeOverride ? scopeOverride : defaultScope;
+  const review={
+    mode,plan,period:selection,annual:fullYear,scope,
+    portfolio:scope==="portfolio"?portfolio:modelPortfolio(plan,portfolio.rows,[scope]),
+  };
+  function changeMode(nextMode:ReviewMode) {
+    setMode(nextMode);
+    setNotes(false);
+    if(slide>=0) setSlide(0);
+    const url=new URL(location.href);
+    url.searchParams.set("review",nextMode);
+    history.replaceState(null,"",url);
+  }
+  const pilotSlides = [
     [
-      internal ? "Consulting strategy" : plan.planName,
-      internal ? "A repeatable review for every client" : call.title,
-      internal ? "Trace a cost change, compare interventions and agree on an accountable next step." : d.name + " · " + call.rationale,
+      "Consulting strategy",
+      "A repeatable review for every client",
+      "Trace a cost change, compare interventions and agree on an accountable next step.",
       "Start with the client question. Where should the benefits team focus its next hour?",
     ],
     [
@@ -311,27 +325,25 @@ export default function Studio() {
       measure + " Next review " + current.due + ".",
       "Explain the action plan’s outcomes tab. Client savings require a validated baseline and measured experience.",
     ],
-    internal ? [
+    [
       "Internal decision",
       "Sponsor a 90-day pilot",
       "Assign a consulting lead, a pharmacy analyst and a data governance reviewer. Test two fictional cases before requesting access to approved data.",
       "Ask for sponsorship, a named owner and a date to review results. Leave the pilot scorecard on screen.",
-    ] : [
-      "Client decision", call.title,
-      call.rationale + " Ask " + (current.owner || "the team") + " to review " + (current.candidate === "Pending diligence" ? d.name : current.candidate) + (current.due ? " by " + current.due : "") + ".",
-      "Confirm scope, owner and review date before closing.",
     ],
   ];
+  const lastSlide=(internal ? pilotSlides.length : sections[mode].length)-1;
   useEffect(() => {
     if (slide < 0) return;
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSlide(-1);
-      if (e.key === "ArrowRight") setSlide(Math.min(5, slide + 1));
+      if(e.target instanceof HTMLSelectElement) return;
+      if (e.key === "ArrowRight") setSlide(Math.min(lastSlide, slide + 1));
       if (e.key === "ArrowLeft") setSlide(Math.max(0, slide - 1));
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [slide]);
+  }, [slide,lastSlide]);
 
   const driverSelect = (
     <select
@@ -395,28 +407,27 @@ export default function Studio() {
       ))}
     </div>
   );
+  if (slide>=0 && !internal) return <ReviewDeck {...review} index={slide} setIndex={setSlide}
+    notes={notes} toggleNotes={()=>setNotes(!notes)} changeMode={changeMode} changeScope={setScopeOverride}
+    selectedCount={portfolio.selected.length} openBrief={()=>go("Brief",scope)}/>;
   if (slide >= 0)
     return (
       <main className="studio s-show">
         <header>
           <b>RxNext / {plan.planName}</b>
-          <span>Synthetic client · {slide + 1} / 6</span>
+          <span>Synthetic client · {slide + 1} / {pilotSlides.length}</span>
           <button onClick={() => setSlide(-1)}>Exit ×</button>
         </header>
         <section>
           <div>
-            <small>{slides[slide][0]}</small>
+            <small>{pilotSlides[slide][0]}</small>
             <h1>
-              {slides[slide][1]}
+              {pilotSlides[slide][1]}
             </h1>
-            <p>{slides[slide][2]}</p>
+            <p>{pilotSlides[slide][2]}</p>
           </div>
           <aside>
-            {portfolioView ? <>
-              <h3>{portfolio.selected.length} selected</h3>
-              <h3>Modeled net<br/><strong className={netResult(portfolio.net/100).className}>{summaryMoney(portfolio.net/100)}</strong></h3>
-              <h3>Synthetic estimates</h3>
-            </> : slide < 2 ? (
+            {slide < 2 ? (
               <>
                 {report?.control
                   ? <h3>{report.current.fills} paid fills · {money(report.current.net / 100)} per period</h3>
@@ -427,7 +438,7 @@ export default function Studio() {
                   {analysis?.largest.label ?? d.name} · <Change value={analysis ? analysis.largest.cents/100 : d.dollars * duration} />
                 </p>
               </>
-            ) : slide === 5 && internal ? (
+            ) : slide === lastSlide ? (
               [
                 "01   Establish baseline",
                 "02   Compare reviews",
@@ -442,7 +453,7 @@ export default function Studio() {
             )}
           </aside>
         </section>
-        {notes && <p>{slides[slide][3]}</p>}
+        {notes && <p>{pilotSlides[slide][3]}</p>}
         <footer>
           <button onClick={() => setNotes(!notes)}>
             {notes ? "Hide" : "Show"} speaker notes
@@ -452,9 +463,9 @@ export default function Studio() {
           </button>
           <button
             className="s-primary"
-            onClick={() => (slide === 5 ? go(internal ? "Pilot" : "Brief",portfolioView?"portfolio":d.id) : setSlide(slide + 1))}
+            onClick={() => (slide === lastSlide ? go("Pilot") : setSlide(slide + 1))}
           >
-            {slide === 5 ? (internal ? "Open pilot plan" : "Open client brief") : "Next →"}
+            {slide === lastSlide ? "Open pilot plan" : "Next →"}
           </button>
         </footer>
       </main>
@@ -465,6 +476,7 @@ export default function Studio() {
         active={view}
         driver={portfolioView?"portfolio":d.id}
         report={original}
+        review={mode}
         reset={reset}
       />
       <div className="s-body">
@@ -489,15 +501,19 @@ export default function Studio() {
           {!historyMode && (
             <a href="/reports?edit=1">Edit assumptions</a>
           )}
+          <div className="br-launch">
+          {!internal && <ReviewSelect mode={mode} change={changeMode}/>}
           <button
             className="s-primary"
             onClick={() => {
+              setScopeOverride("");
               setNotes(false);
               setSlide(0);
             }}
           >
             ▷ Present
           </button>
+          </div>
         </header>
         <section className="s-content">
           <div className={"s-title"+(period?" dashboard-title":"")}>
@@ -519,7 +535,7 @@ export default function Studio() {
                 }
               </h1>
             </div>
-            {view !== "Pilot" && !period && driverSelect}
+            {view !== "Pilot" && view !== "Brief" && !period && driverSelect}
             {view === "Pilot" && (
               <button className="s-primary" onClick={() => window.print()}>
                 Print / PDF
@@ -656,9 +672,11 @@ export default function Studio() {
               </div>
             </>
           )}
-          {portfolioView && (view==="Brief" ? <PortfolioBrief p={portfolio}/> :
+          {view==="Brief" && <ReviewBrief {...review}/>}
+          {view==="Brief" && !executiveBrief && <div className="br-appendix"><h2>Opportunity assumptions and notes</h2>{driverSelect}</div>}
+          {!executiveBrief && portfolioView && (view==="Brief" ? <PortfolioBrief p={portfolio}/> :
             <PortfolioPlan p={portfolio} edit={editCase} open={id=>go("Actions",id)} message={message}/>)}
-          {planning && !portfolioView && <PortfolioSwitch p={portfolio} id={d.id}/>}
+          {planning && !executiveBrief && !portfolioView && <PortfolioSwitch p={portfolio} id={d.id}/>}
           {!portfolioView && (view === "Actions" || view === "Outcomes") && (
             <>
               <div className="plan-tabs">
@@ -821,12 +839,12 @@ export default function Studio() {
               </article>
             </div>
           )}
-          {!portfolioView && view === "Brief" && (
+          {!executiveBrief && !portfolioView && view === "Brief" && (
             <article className="client-paper">
               <div className="paper-top">
                 <small>{d.name} · {steps[current.stage]}</small>
                 <h2>{title}</h2>
-                <p>{finding} {evidence}</p>
+                <p>{screen?"Full year 2024 · Pricing assumptions":finding}</p>
               </div>
               {screen && <p><b>{proof}</b> {priceBasis}</p>}
               <div className="paper-metrics">

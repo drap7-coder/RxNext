@@ -85,8 +85,9 @@ async function review(width) {
   await link("View client brief →");
   await check(".pf-brief","$590K","Portfolio lead");
   await click("▷ Present");
-  await check(".s-show","345 distinct members");
-  for(let i=0;i<5;i++) await click("Next →");
+  await check(".br-deck","Slide 1 / 8","EXECUTIVE SUMMARY");
+  for(let i=0;i<7;i++) await click("Next →");
+  await check(".br-deck","Slide 8 / 8","Portfolio lead");
   await click("Open client brief");
   await check(".pf-brief","$590K");
   await page.close();

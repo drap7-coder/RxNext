@@ -390,7 +390,7 @@ async function runViewport(browser, label, size) {
   await page.locator(".sensitivity h2").filter({hasText:"65%"}).waitFor();
   await page.locator(".paper-top small").filter({hasText:"Pilot"}).waitFor();
   await page.getByText("▷ Present").click();
-  for (let i=0; i<5; i++) await page.getByText("Next →",{exact:true}).click();
+  for (let i=0; i<7; i++) await page.getByText("Next →",{exact:true}).click();
   await page.getByText("Open client brief").click();
   await page.locator(".client-paper").waitFor();
   log("Five pages, driver, decision, owner, economics and presentation passed");

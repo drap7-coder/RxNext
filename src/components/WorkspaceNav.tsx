@@ -42,11 +42,13 @@ function Icon({ id }: { id: number }) {
 export function WorkspaceNav({
   active,
   driver = "",
+  review = "full",
   report,
   reset,
 }: {
   active: string;
   driver?: string;
+  review?: import("@/lib/business-review").ReviewMode;
   report?: ReportingHistory;
   reset?: () => void;
 }) {
@@ -78,9 +80,10 @@ export function WorkspaceNav({
     || (active==="Overview" && !report?.control) || (active==="Analytics" && !!report && !report.control);
   const focus = driver && driver!=="portfolio" ? encodeURIComponent(driver) : "";
   const context = focus ? "&driver=" + focus : "";
-  const overview = (v: string) => "/?view=" + v + context;
+  const format=review==="full"?"":"&review="+review;
+  const overview = (v: string) => "/?view=" + v + context + format;
   const analytics = "/reports" + (focus ? "?driver=" + focus : "");
-  const planning = (v:string) => portfolio ? "/?view="+v+"&driver=portfolio" : overview(v);
+  const planning = (v:string) => portfolio ? "/?view="+v+"&driver=portfolio"+format : overview(v);
   const pages = [
     ["Overview", overview("overview"), "Overview"],
     ["Analytics", analytics, "Analytics"],
@@ -122,7 +125,7 @@ export function WorkspaceNav({
     ["Opportunity portfolio", "/solutions"],
     ...tools,
     ...extra,
-    ["Present", "/?present=1" + context],
+    ["Present", (active==="Brief"?planning("brief"):overview("overview"))+"&present=1"],
     ...(q && report
       ? Object.keys(report.current.drugs).map((drug) => [
           drug,
