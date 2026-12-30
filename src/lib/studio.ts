@@ -2,7 +2,7 @@ import {
   defaultProjectionInputs as base,
   type DemoProjectionInputs,
 } from "./claims";
-import { employer, restoreEmployer } from "./employer";
+import { employer, historical, restoreEmployer } from "./employer";
 export const clients: DemoProjectionInputs[] = [
   employer,
   base,
@@ -54,6 +54,7 @@ export type Case = {
   adoption: number;
   reduction: number;
   cost: number;
+  implementation?: number;
   candidate: string;
   decision?: { solution: string; stage: number; net: number; updated: string };
   progress: number;
@@ -86,7 +87,7 @@ export function readCase(
     stage: 0,
     adoption: 35,
     reduction: 18,
-    cost: 85000,
+    cost: historical(plan) && (id === "rebate" || id === "biosimilar") ? 0 : 85000,
     candidate: "Pending diligence",
     progress: 75,
     notes: "",
@@ -100,17 +101,24 @@ export function readCase(
     return initial;
   }
 }
-export function economics(annual: number, c: Case) {
-  const gross = (Math.max(0, annual) * c.adoption * c.reduction) / 10000;
-  return {
-    gross,
-    net: gross - c.cost,
-    simulated: (gross * c.progress) / 100 - c.cost,
-  };
+type Terms = Pick<Case, "adoption" | "reduction" | "progress" | "cost">;
+export function economics(annual: number, c: Terms) {
+  // Use the same unrounded inputs for full and selected attainment.
+  const exposure = Math.round(Math.max(0, annual) * 100);
+  const cost = Math.round(c.cost * 100);
+  const gross = exposure * c.adoption * c.reduction;
+  const full = Math.round(gross / 10000);
+  const selected = Math.round(gross * c.progress / 1000000);
+  return { gross: full / 100, net: (full - cost) / 100, simulated: (selected - cost) / 100 };
 }
 
 export const historicalReviews: typeof recommendations = {
   ...recommendations,
+  other: [
+    "Review traditional drug costs",
+    "Compare the largest product increases with changes in days supplied. Reprice the same products across eligible channels and check rebate exclusions.",
+    "Track cost per day, member payments and refill gaps outside GLP-1 and specialty.",
+  ],
   specialty: [
     "Review specialty utilization",
     "Compare drug mix, days supplied and unit costs in the specialty channel excluding adalimumab. Validate high-cost outliers with the account team.",
@@ -127,3 +135,34 @@ export const historicalReviews: typeof recommendations = {
     "Monitor changes in net cost per fill and access.",
   ],
 };
+
+// Whole percentages are the smallest increments on the scenario sliders.
+// Compute the smallest feasible rate by checking the same model as the UI.
+export function decision(annual: number, c: Terms, timing = false) {
+  const { net, gross, simulated } = economics(annual, c);
+  const limit = economics(annual, {...c, cost:0}).simulated;
+  const threshold = (key: "progress" | "adoption") => {
+    for (let rate = 0; rate <= 100; rate++) {
+      if (economics(annual, { ...c, [key]: rate }).simulated >= 0) return rate;
+    }
+    return null;
+  };
+  const adoption = threshold("adoption");
+  const attainment = threshold("progress");
+  const gap = Math.max(0, -simulated);
+  const title = timing ? "Reconcile outstanding credits"
+    : annual <= 0 ? "Monitor the offset"
+    : gross === 0 ? "Validate the assumptions"
+    : net < 0 ? "Renegotiate before committing"
+    : simulated < 0 ? "Hold funding until the case improves"
+    : simulated === 0 ? "Build a margin above break-even"
+    : "Validate a limited pilot";
+  const rationale = timing ? "Match the balance to remittances. Collecting an earned credit creates no recurring savings."
+    : annual <= 0 ? "There is no positive increase to target. Confirm the trend and check member access."
+    : gross === 0 ? "The current adoption and reduction assumptions generate no gross savings."
+    : net < 0 ? "Even full attainment falls short of the proposed cost."
+    : simulated < 0 ? "The full case covers costs, but the selected attainment does not."
+    : simulated === 0 ? "The selected case just covers costs. Test a lower fee before proceeding."
+    : "The selected case covers costs. Confirm eligible volume, access protections and pricing before funding.";
+  return { title, rationale, limit, gap, adoption, attainment };
+}

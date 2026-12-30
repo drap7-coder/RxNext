@@ -15,7 +15,7 @@ Member history uses a single indexed partition. The strict synthetic parser vali
 ## Remaining priorities
 
 1. **Separate scenario state from rendering.** [Overview](src/app/page.tsx) still owns plan switching, browser history, local records, guided formulas and slides. [Solutions](src/app/solutions/page.tsx) and [Reports](src/components/Experience.tsx) are also large. Extract one typed route and client-state hook before adding screens. In [employer.ts](src/lib/employer.ts) historical mode depends on JSON equality with the current fixture. Version saved scenarios and key historical mode by explicit ID. Test a saved client after regenerated data, a custom scenario and browser Back.
-2. **Make the next visual explain the recommendation.** Add a price, volume and mix bridge for the selected driver, with separate rebates and an explicit residual for new or discontinued products. Require exact reconciliation to annual change and a claims link for each component. Reuse the graphic in the brief. Avoid extra decorative animation competing with the driver flow.
+2. **Validate driver attribution externally.** The [cost breakdown](src/components/CostDrivers.tsx) now reconciles volume, mix, daily cost and member changes. The [strategy audit](STRATEGY-AUDIT.md) records the convention for new products and identifies differences from public employer data. Test the sensitivity to decomposition order and formulary changes before inferring price effects.
 
 ## Before real client use
 

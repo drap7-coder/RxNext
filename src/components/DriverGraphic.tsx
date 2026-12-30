@@ -8,7 +8,7 @@ export function Flow({ values, focus }: { values: number[]; focus: number }) {
     <svg
       viewBox="0 0 420 240"
       role="img"
-      aria-label="Annual cost change split across four drivers and the remaining balance"
+      aria-label="Annual cost change split across five components"
     >
       <defs>
         {colors.map((c, i) => (
@@ -183,7 +183,7 @@ export function DriverGraphic({
         </div>
         {[
           ...drivers.map((x) => x.name),
-          historyMode ? "Other traditional" : "Unallocated",
+          ...(historyMode ? [] : ["Unallocated"]),
         ].map((label, i) => (
           <button
             key={label}

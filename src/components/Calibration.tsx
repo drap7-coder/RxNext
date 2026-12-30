@@ -93,7 +93,7 @@ export function Calibration() {
                         [
                           "Fills per member-year",
                           "Net plan PMPM",
-                          "Total PMPM trend",
+                          "Plan + member PMPM trend, excl. admin",
                           "Top 1% net share",
                           "Specialty net share",
                           "Non-specialty generic rate",

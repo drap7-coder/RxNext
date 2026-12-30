@@ -7,8 +7,6 @@ export type Opportunity = {
   annual: number;
   owner: string;
   stage: string;
-  confidence: number;
-  due: string;
 };
 
 export const opportunities: Opportunity[] = [
@@ -21,8 +19,6 @@ export const opportunities: Opportunity[] = [
     annual: 3440000,
     owner: "Clinical strategy",
     stage: "Evidence review",
-    confidence: 94,
-    due: "Nov 14",
   },
   {
     id: "specialty",
@@ -33,8 +29,6 @@ export const opportunities: Opportunity[] = [
     annual: 2219000,
     owner: "Network strategy",
     stage: "Requirements set",
-    confidence: 91,
-    due: "Nov 21",
   },
   {
     id: "rebate",
@@ -45,8 +39,6 @@ export const opportunities: Opportunity[] = [
     annual: 486400,
     owner: "Finance",
     stage: "Monitoring",
-    confidence: 99,
-    due: "Oct 31",
   },
   {
     id: "biosimilar",
@@ -57,8 +49,6 @@ export const opportunities: Opportunity[] = [
     annual: 1043000,
     owner: "Formulary",
     stage: "Market screened",
-    confidence: 88,
-    due: "Nov 28",
   },
 ];
 
@@ -66,9 +56,5 @@ export function summarize(opportunities: Opportunity[]) {
   return {
     identifiedValue: opportunities.reduce((sum, item) => sum + item.value, 0),
     annualExposure: opportunities.reduce((sum, item) => sum + item.annual, 0),
-    inDecision: opportunities.filter((item) => item.stage !== "Monitoring")
-      .length,
-    nextDeadline: "Oct 31",
-    nextDeadlineLabel: "Rebate settlement controls",
   };
 }

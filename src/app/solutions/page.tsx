@@ -8,7 +8,7 @@ import {
   annualDelta,
   type Group,
 } from "@/lib/employer";
-import { caseKey, readCase, projectionKey } from "@/lib/studio";
+import { caseKey, readCase, projectionKey, steps, economics } from "@/lib/studio";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -21,69 +21,14 @@ import { compactMoney, money } from "@/lib/format";
 import { netResult } from "@/lib/metric-tone";
 import { Change } from "@/components/Change";
 import { summarize } from "@/lib/opportunities";
-import { solutions, type Solution } from "@/lib/solutions";
+import { Decision } from "@/components/Decision";
+import { objectives, solutions, type Solution } from "@/lib/solutions";
 import {
   detectOpportunityGaps,
   rankSolutionsForGaps,
 } from "@/lib/solution-matching";
 import "../product.css";
 import {Portfolio,Shortlist} from "@/components/ReviewCharts";
-
-const weights = [
-  { key: "economic", label: "Economic impact", weight: 30 },
-  { key: "clinical", label: "Clinical fit", weight: 20 },
-  { key: "experience", label: "Member experience", weight: 15 },
-  { key: "implementation", label: "Implementation", weight: 15 },
-  { key: "data", label: "Data readiness", weight: 10 },
-  { key: "contract", label: "Contract transparency", weight: 10 },
-];
-
-const evidence: Record<
-  string,
-  { score: number; confidence: string; reviewed: string; facts: string[] }
-> = {
-  waltz: {
-    score: 86,
-    confidence: "Medium-high",
-    reviewed: "Oct 18, 2026",
-    facts: [
-      "Specialty routing capability documented",
-      "Marketplace model aligns to channel intervention",
-      "Commercial terms require validation",
-    ],
-  },
-  levrx: {
-    score: 82,
-    confidence: "Medium",
-    reviewed: "Oct 16, 2026",
-    facts: [
-      "Strong member navigation fit",
-      "Works alongside incumbent PBM",
-      "Savings attribution requires diligence",
-    ],
-  },
-  scripta: {
-    score: 79,
-    confidence: "Medium-high",
-    reviewed: "Oct 17, 2026",
-    facts: [
-      "Claims-driven savings identification",
-      "Lower implementation burden",
-      "Limited specialty orchestration",
-    ],
-  },
-};
-
-const defaults = {
-  score: 74,
-  confidence: "Preliminary",
-  reviewed: "Oct 14, 2026",
-  facts: [
-    "Public product information reviewed",
-    "Economic assumptions not yet validated",
-    "RFI evidence required",
-  ],
-};
 
 type ModelFilter = "all" | "navigation" | "specialty" | "transparent";
 type WorkspaceTab = "candidates" | "diligence" | "economics" | "decision";
@@ -116,12 +61,12 @@ const modelFilters: {
 ];
 
 const gates = [
-  "Problem validated",
-  "Requirements set",
-  "Market screened",
+  "Driver selected",
+  "Criteria loaded",
+  "Catalog ranked",
   "Evidence diligence",
   "Commercial modeling",
-  "Clinical approval",
+  "Access review",
   "Decision recorded",
 ];
 
@@ -140,13 +85,14 @@ export default function Solutions() {
   const [revision, bump] = useState(0);
   const [scenario, setScenario] = useState({
     inputs: employer,
+    loaded: false,
     id: "",
   });
   useEffect(() => {
     const timer = setTimeout(
       () =>
         setScenario({
-          inputs: readProjectionInputs(),
+          loaded: true, inputs: readProjectionInputs(),
           id: new URLSearchParams(location.search).get("opp") || "",
         }),
       0,
@@ -154,7 +100,7 @@ export default function Solutions() {
     const restore = () => {
       bump((v) => v + 1);
       setScenario({
-        inputs: readProjectionInputs(),
+        loaded: true, inputs: readProjectionInputs(),
         id: new URLSearchParams(location.search).get("opp") || "",
       });
     };
@@ -164,6 +110,7 @@ export default function Solutions() {
       window.removeEventListener("popstate", restore);
     };
   }, []);
+  if (!scenario.loaded) return <main aria-busy="true">Loading opportunities…</main>;
   return (
     <Pipeline
       key={revision + JSON.stringify(scenario)}
@@ -177,7 +124,9 @@ function restoreReview(plan: DemoProjectionInputs, id: string) {
   const saved = readCase(plan, id, "");
   const solution = solutions.find(s => s.name === saved.candidate);
   const decision = saved.decision;
+  const annual = clientSnapshot(plan).opportunities.find(o=>o.id===id)?.annual ?? 0;
   const stage = solution && decision && decision.solution === solution.name &&
+    Math.round(decision.net*100) === Math.round(economics(annual,saved).net*100) &&
     [4, 5, 6, 7].includes(decision.stage) ? decision.stage : 3;
   return { saved, solution, stage, notes: saved.notes.split("\n").filter(Boolean) };
 }
@@ -198,6 +147,11 @@ function Pipeline({
   );
   const historyMode = historical(projectionInputs);
   const portfolioTotals = summarize(opportunities);
+  const worklist = opportunities.map(item => ({
+    item, record: readCase(projectionInputs, item.id, item.owner),
+  }));
+  const earliest = worklist.filter(x => x.record.due)
+    .sort((a,b) => a.record.due.localeCompare(b.record.due))[0];
   const [opportunityId, setOpportunityId] = useState<string | null>(
     initial || null,
   );
@@ -210,19 +164,19 @@ function Pipeline({
       ? (rankSolutionsForGaps(
           solutions,
           detectOpportunityGaps(item, projectionInputs),
-        ).sort((a, b) => b.fit - a.fit)[0]?.solution ?? null)
+        )[0]?.solution ?? null)
       : null;
   });
   const [query, setQuery] = useState("");
   const [modelFilter, setModelFilter] = useState<ModelFilter>("all");
   const [workspace, setWorkspace] = useState<WorkspaceTab>("candidates");
-  const [stage, setStage] = useState(review.stage);
+  const [savedStage, setStage] = useState(review.stage);
   const router = useRouter();
   const [adoption, setAdoption] = useState(saved.adoption);
   const [reduction, setReduction] = useState(saved.reduction);
-  const [fee, setFee] = useState(Math.max(0, saved.cost - 20000));
+  const [fee, setFee] = useState(saved.cost - (saved.implementation ?? Math.min(saved.cost, 20000)));
   const [implementation, setImplementation] = useState(
-    Math.min(20000, saved.cost),
+    saved.implementation ?? Math.min(20000, saved.cost),
   );
   const [note, setNote] = useState("");
   const [notes, setNotes] = useState<string[]>(review.notes);
@@ -234,66 +188,31 @@ function Pipeline({
   }, [notice]);
   const opportunity =
     opportunities.find((item) => item.id === opportunityId) ?? null;
-  const assignment = opportunity ? readCase(projectionInputs, opportunity.id, opportunity.owner) : null;
-  const annualBase = opportunity?.annual ?? 3440000;
-  const gapSignals = useMemo(
-    () =>
-      opportunity ? detectOpportunityGaps(opportunity, projectionInputs) : [],
-    [opportunity, projectionInputs],
+  const assignment = worklist.find(x=>x.item.id === opportunity?.id)?.record;
+  const annualBase = opportunity?.annual ?? 0;
+  const gapSignals = opportunity ? detectOpportunityGaps(opportunity, projectionInputs) : [];
+  const gapMatches = rankSolutionsForGaps(solutions, gapSignals);
+  const matcher = modelFilters.find(filter => filter.id === modelFilter)?.match ?? modelFilters[0].match;
+  const ranked = gapMatches.filter(({ solution: s }) =>
+    matcher(s) && [s.name, s.category, s.model].join(" ").toLowerCase().includes(query.toLowerCase()),
   );
-  const gapMatches = useMemo(
-    () => rankSolutionsForGaps(solutions, gapSignals),
-    [gapSignals],
-  );
-  const matchById = useMemo(
-    () => new Map(gapMatches.map((match) => [match.solution.id, match])),
-    [gapMatches],
-  );
-
-  const ranked = useMemo(() => {
-    const matcher =
-      modelFilters.find((filter) => filter.id === modelFilter)?.match ??
-      modelFilters[0].match;
-    return solutions
-      .map((s) => ({
-        s,
-        e: evidence[s.id] ?? defaults,
-        fit: matchById.get(s.id)?.fit ?? (evidence[s.id] ?? defaults).score,
-        reasons: matchById.get(s.id)?.reasons ?? [],
-      }))
-      .filter(
-        (x) =>
-          matcher(x.s) &&
-          (!query ||
-            `${x.s.name} ${x.s.category} ${x.s.model}`
-              .toLowerCase()
-              .includes(query.toLowerCase())),
-      )
-      .sort((a, b) => b.fit - a.fit || b.e.score - a.e.score);
-  }, [query, modelFilter, matchById]);
-
-  const gross = (annualBase * adoption * reduction) / 10000;
+  const match = gapMatches.find(row => row.solution.id === active?.id);
   const totalCost = fee + implementation;
-  const net = gross - totalCost;
+  const terms = { adoption, reduction, cost: totalCost, progress: assignment?.progress ?? 75 };
+  const {gross, net, simulated} = economics(annualBase, terms);
+  // A completed commercial review cannot carry over to changed commercial terms.
+  const unchanged = assignment && assignment.adoption === adoption && assignment.reduction === reduction &&
+    assignment.cost === totalCost && (assignment.implementation ?? Math.min(20000, assignment.cost)) === implementation;
+  const stage = unchanged ? savedStage : Math.min(savedStage, 4);
   const modeled = netResult(net);
-  const low = netResult(gross * 0.68 - totalCost);
-  const high = netResult(gross * 1.31 - totalCost);
-  const activeEvidence = active ? (evidence[active.id] ?? defaults) : defaults;
+  const selectedResult = netResult(simulated);
+  const higherAdoption = netResult(economics(annualBase, {...terms, adoption: Math.min(100, adoption + 10)}).net);
 
   function changeModelFilter(next: ModelFilter) {
     setModelFilter(next);
-    const matcher =
-      modelFilters.find((filter) => filter.id === next)?.match ??
-      modelFilters[0].match;
-    const first = solutions
-      .map((s) => ({
-        s,
-        e: evidence[s.id] ?? defaults,
-        fit: matchById.get(s.id)?.fit ?? (evidence[s.id] ?? defaults).score,
-      }))
-      .filter((x) => matcher(x.s))
-      .sort((a, b) => b.fit - a.fit || b.e.score - a.e.score)[0];
-    chooseSolution(first?.s ?? null);
+    setQuery("");
+    const matcher = modelFilters.find(filter => filter.id === next)?.match ?? modelFilters[0].match;
+    chooseSolution(gapMatches.find(({solution}) => matcher(solution))?.solution ?? null);
   }
 
   function chooseSolution(solution: Solution | null) {
@@ -315,6 +234,7 @@ function Pipeline({
           adoption,
           reduction,
           cost: totalCost,
+          implementation,
           candidate: active?.name || prev.candidate,
           notes: [
             ...new Set(
@@ -324,9 +244,11 @@ function Pipeline({
           stage: advanceTo ? Math.max(1, prev.stage) : prev.stage,
           decision: advanceTo && active
             ? { stage: advanceTo, solution: active.name, net, updated: new Date().toISOString() }
-            : prev.decision?.solution === active?.name ? prev.decision : undefined,
+            : unchanged && prev.decision?.solution === active?.name && prev.decision?.net === net
+              ? prev.decision : undefined,
         }),
       );
+      if (!advanceTo && !unchanged) setStage(3);
       return true;
     } catch {
       setNotice("Could not save this review. Check browser storage.");
@@ -346,7 +268,7 @@ function Pipeline({
         next === 4
           ? "commercial modeling"
           : next === 5
-            ? "clinical approval"
+            ? "access review"
             : next === 6 ? "decision review" : "decision recorded"
       }.`,
     );
@@ -369,11 +291,8 @@ function Pipeline({
     const stored = restored.saved;
     setAdoption(stored.adoption);
     setReduction(stored.reduction);
-    setFee(Math.max(0, stored.cost - 20000));
-    setImplementation(Math.min(20000, stored.cost));
-    setNote("");
-    setModelFilter("all");
-    setQuery("");
+    setFee(stored.cost - (stored.implementation ?? Math.min(20000, stored.cost)));
+    setImplementation(stored.implementation ?? Math.min(20000, stored.cost));
     setOpportunityId(id);
     history.pushState(null, "", "/solutions?opp=" + id);
     const selectedOpportunity = opportunities.find((item) => item.id === id);
@@ -381,11 +300,6 @@ function Pipeline({
       const [first] = rankSolutionsForGaps(
         solutions,
         detectOpportunityGaps(selectedOpportunity, projectionInputs),
-      ).sort(
-        (a, b) =>
-          b.fit - a.fit ||
-          (evidence[b.solution.id] ?? defaults).score -
-            (evidence[a.solution.id] ?? defaults).score,
       );
       setActive(restored.solution ?? first?.solution ?? null);
     }
@@ -412,7 +326,7 @@ function Pipeline({
       contextRight={
         <>
           <i className="warn" />
-          Synthetic · illustrative vendor evidence
+          Synthetic · illustrative matching
         </>
       }
     >
@@ -427,7 +341,9 @@ function Pipeline({
             <h1>{opportunity ? opportunity.name : "Opportunities"}</h1>
             <p>
               {opportunity
-                ? `Compare interventions against the ${money(opportunity.value)} monthly exposure`
+                ? opportunity.annual
+                  ? `Average monthly exposure ${money(opportunity.value)} · Illustrative assumptions apply to all candidates`
+                  : opportunity.stage === "Reconcile" ? "Reconcile receipts. No recurring savings assumed." : "Monitor this driver. No positive exposure to model."
                 : "Prioritize pharmacy interventions across cost, clinical impact, and execution readiness"}
             </p>
           </div>
@@ -461,9 +377,9 @@ function Pipeline({
         </header>
 
         {opportunity && workspace==="candidates" && <Shortlist
-          options={ranked.map(({s,e,fit,reasons})=>({id:s.id,name:s.name,fit,score:e.score,hint:reasons[0]||e.facts[0]}))}
+          options={ranked.map(({solution:s,capabilityScore,fit,reasons})=>({id:s.id,name:s.name,fit,score:capabilityScore,hint:reasons[0]}))}
           selected={active?.id}
-          choose={id=>chooseSolution(ranked.find(row=>row.s.id===id)?.s??null)}
+          choose={id=>chooseSolution(ranked.find(row=>row.solution.id===id)?.solution??null)}
           review={()=>setWorkspace("diligence")}
         />}
         {opportunity ? (
@@ -474,14 +390,14 @@ function Pipeline({
               <small>Illustrative match</small>
             </div>
             <div>
-              <span>Year one · {modeled.label}</span>
+              <span>Full attainment · {modeled.label}</span>
               <strong className={modeled.className}>{modeled.amount}</strong>
               <small>Modeled after program costs</small>
             </div>
             <div>
               <span>Decision owner</span>
               <b>{assignment?.owner}</b>
-              <small>Due {assignment?.due}</small>
+              <small>{assignment?.due ? "Due "+assignment.due : "Set a review date"}</small>
             </div>
             <div>
               <span>Stage</span>
@@ -491,7 +407,7 @@ function Pipeline({
                   : stage === 4
                     ? "Commercial modeling"
                     : stage === 5
-                      ? "Clinical approval"
+                      ? "Access review"
                       : stage === 6 ? "Ready for decision" : "Decision recorded"}
               </b>
               <small>
@@ -503,7 +419,7 @@ function Pipeline({
 
         {opportunity ? (
           <details className="review-basis">
-            <summary>Evidence and matching method</summary>
+            <summary>Review basis and matching method</summary>
           <section
             className="gap-analysis"
             aria-label="Opportunity gap analysis"
@@ -523,7 +439,7 @@ function Pipeline({
                   <small>
                     {opportunity.id === "rebate"
                       ? "Change in outstanding earned credits"
-                      : "Annual net change after earned credits, before shortfalls"}
+                      : "Annual plan change after earned credits, excluding receipt timing"}
                   </small>
                   <Link href={"/reports?driver=" + opportunity.id + "#ledger"}>
                     Trace to transactions →
@@ -543,12 +459,12 @@ function Pipeline({
               )}
               <article className="match-method">
                 <span>Matching method</span>
-                <strong>Gap → capability → fit</strong>
+                <strong>60% objectives + 40% tag match</strong>
                 <small>
-                  Candidate ranking uses illustrative capability tags. Verify
-                  vendor evidence independently.
+                  Objective fit averages selected demo ratings out of five. Each criterion gives 50 points for
+                  the main keyword and up to 50 for supporting keywords in catalog text. Tag match averages those points.
                 </small>
-                <i>Illustrative recommendation logic</i>
+                <i>Illustrative screen only. Request evidence and pricing from each vendor.</i>
               </article>
             </div>
           </section>
@@ -563,36 +479,35 @@ function Pipeline({
                 <span>Monthly exposure</span>
                 <strong>{money(portfolioTotals.identifiedValue)}</strong>
                 <small>
-                  Across {opportunities.length} active opportunit
-                  {opportunities.length === 1 ? "y" : "ies"}
+                  Across {opportunities.filter(o=>o.annual>0).length} positive drivers
                 </small>
               </article>
               <article>
                 <span>Annualized exposure</span>
                 <strong>{compactMoney(portfolioTotals.annualExposure)}</strong>
-                <small>Positive changes only</small>
+                <small>{historyMode ? "Excludes rebate timing and offsets" : "Positive changes only"}</small>
               </article>
               <article>
-                <span>In decision</span>
-                <strong>{portfolioTotals.inDecision}</strong>
-                <small>Illustrative workflow</small>
+                <span>In client review or later</span>
+                <strong>{worklist.filter(x=>x.record.stage>0).length}</strong>
+                <small>Saved action plans</small>
               </article>
               <article>
                 <span>Next deadline</span>
-                <strong>{portfolioTotals.nextDeadline}</strong>
-                <small>{portfolioTotals.nextDeadlineLabel}</small>
+                <strong>{earliest?.record.due || "Unset"}</strong>
+                <small>{earliest?.item.driver || "No deadline"}</small>
               </article>
             </div>
 
             <div className="opportunity-list">
               <header>
                 <div>
-                  <span>ACTIVE OPPORTUNITIES</span>
+                  <span>REVIEWS AND MONITORING</span>
                   <h2>Ranked by monthly exposure</h2>
                 </div>
                 <span>Highest first</span>
               </header>
-              {opportunities.map((item, index) => (
+              {worklist.map(({item,record}, index) => (
                 <button
                   className="opportunity-row"
                   key={item.id}
@@ -607,13 +522,9 @@ function Pipeline({
                     </span>
                   </div>
                   <strong>{money(item.value)}</strong>
-                  <span>{item.owner}</span>
-                  <em>{item.stage}</em>
-                  <small>
-                    {historyMode
-                      ? "Synthetic"
-                      : item.confidence + "% confidence"}
-                  </small>
+                  <span>{record.owner || "Unassigned"}</span>
+                  <em>{record.stage ? steps[record.stage] : item.stage}</em>
+                  <small>{record.due || "Unset"}</small>
                   <u>Open →</u>
                 </button>
               ))}
@@ -685,7 +596,7 @@ function Pipeline({
                   </div>
                   {ranked.length ? (
                     <div className="candidate-grid">
-                      {ranked.map(({ s, e, fit, reasons }) => (
+                      {ranked.map(({ solution:s, capabilityScore, fit, reasons }) => (
                         <button
                           key={s.id}
                           type="button"
@@ -717,9 +628,9 @@ function Pipeline({
                           ) : null}
                           <footer>
                             <span>
-                              <i /> {e.confidence}
+                              Tag match {capabilityScore}/100
                             </span>
-                            <b>Updated {e.reviewed.replace(", 2026", "")}</b>
+                            <b>{s.implementation} setup</b>
                             <em>→</em>
                           </footer>
                         </button>
@@ -762,29 +673,28 @@ function Pipeline({
                   <>
                     <header>
                       <div>
-                        <span>SOLUTION OBJECT</span>
+                        <span>ILLUSTRATIVE PROFILE</span>
                         <h2>{active.name}</h2>
                       </div>
-                      <button type="button" aria-label="More solution actions">
-                        •••
-                      </button>
+                      <a href={active.url} target="_blank" rel="noreferrer">Vendor site ↗</a>
                     </header>
                     <div className="diligence-status">
                       <span>Assessment status</span>
                       <b>{stage === 3 ? "Evidence review" : "In diligence"}</b>
-                      <small>Last reviewed {activeEvidence.reviewed}</small>
+                      <small>Unverified · request supporting documents</small>
                     </div>
                     <section>
                       <span>Potential role</span>
                       <p>{active.bestFor}</p>
                     </section>
                     <section>
-                      <span>Evidence on file</span>
-                      {activeEvidence.facts.map((f) => (
+                      <span>Questions to verify</span>
+                      {active.considerations.map((f) => (
                         <p className="fact" key={f}>
                           <i /> {f}
                         </p>
                       ))}
+                      <span>Review notes · shared across this driver</span>
                       {notes.map((item, index) => (
                         <p className="fact user" key={`${item}-${index}`}>
                           <i /> {item}
@@ -792,18 +702,15 @@ function Pipeline({
                       ))}
                     </section>
                     <div className="weighted">
-                      <span>Weighted assessment</span>
-                      {weights.map((w) => (
-                        <div key={w.key}>
-                          <b>{w.label}</b>
-                          <small>{w.weight}%</small>
-                          <i>
-                            <em
-                              style={{
-                                width: `${Math.max(54, activeEvidence.score - (w.weight % 13))}%`,
-                              }}
-                            />
-                          </i>
+                      <span>Illustrative fit · {match?.fit}/100</span>
+                      {match && [
+                        ["Objective average (60%)", match.objectiveScore],
+                        ["Tag match (40%)", match.capabilityScore],
+                        ...match.objectives.map(id => [objectives.find(x=>x.id===id)?.label, active.scores[id]*20]),
+                      ].map(([label,score]) => (
+                        <div key={label}>
+                          <b>{label}</b><small>{score}</small>
+                          <i><em style={{width: score+"%"}}/></i>
                         </div>
                       ))}
                     </div>
@@ -847,6 +754,8 @@ function Pipeline({
               </aside>
             ) : null}
 
+            {(workspace === "economics" || workspace === "decision") &&
+              <Decision annual={annualBase} record={terms} timing={historyMode && opportunity.id==="rebate"}/>}
             {workspace === "economics" ? (
               <section className="beta-panel scenario standalone">
                 <header>
@@ -855,7 +764,7 @@ function Pipeline({
                     <h2>Year-one intervention case</h2>
                   </div>
                   <span>
-                    Illustrative gross savings × 0.68 / 1.00 / 1.31, less costs
+                    Exposure × adoption × reduction, less costs. All assumptions are illustrative.
                   </span>
                 </header>
                 <div className="scenario-body">
@@ -865,8 +774,8 @@ function Pipeline({
                       <b>{adoption}%</b>
                       <input
                         type="range"
-                        min={10}
-                        max={80}
+                        min={0}
+                        max={100}
                         value={adoption}
                         onChange={(e) => setAdoption(Number(e.target.value))}
                       />
@@ -876,8 +785,8 @@ function Pipeline({
                       <b>{reduction}%</b>
                       <input
                         type="range"
-                        min={5}
-                        max={35}
+                        min={0}
+                        max={100}
                         value={reduction}
                         onChange={(e) => setReduction(Number(e.target.value))}
                       />
@@ -886,7 +795,7 @@ function Pipeline({
                       <span>Annual vendor fee</span>
                       <b>{money(fee)}</b>
                       <input
-                        type="number"
+                        type="number" min={0} step="0.01"
                         value={fee}
                         onChange={(e) =>
                           setFee(Math.max(0, Number(e.target.value)))
@@ -897,7 +806,7 @@ function Pipeline({
                       <span>Implementation cost</span>
                       <b>{money(implementation)}</b>
                       <input
-                        type="number"
+                        type="number" min={0} step="0.01"
                         value={implementation}
                         onChange={(e) =>
                           setImplementation(Math.max(0, Number(e.target.value)))
@@ -906,14 +815,12 @@ function Pipeline({
                     </label>
                   </div>
                   <div className="scenario-results">
-                    {[low, modeled, high].map((result, i) => (
+                    {[selectedResult, modeled, higherAdoption].map((result, i) => (
                       <div key={i} className={i === 1 ? "base" : undefined}>
-                        <span>{["Low", "Base", "High"][i]} · {result.label}</span>
+                        <span>{["Selected", "Full", "Higher adoption"][i]} · {result.label}</span>
                         <strong className={result.className}>{result.amount}</strong>
                         <small>
-                          {i === 1 && totalCost > 0 && net >= 0.5
-                            ? `${(net / totalCost).toFixed(1)}× return on investment`
-                            : ["68%", "100%", "131%"][i] + " of gross savings less costs"}
+                          {[terms.progress+"% attainment", "100% attainment", Math.min(100,adoption+10)+"% adoption at full attainment"][i]}
                         </small>
                       </div>
                     ))}

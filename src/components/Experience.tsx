@@ -5,6 +5,7 @@ import { Composition, Channels, Classes, Calendar } from "./AnalyticsVisuals";
 import { DrugMix, Ranking, Highlights, type Facet } from "./MixReport";
 import { ContractModel } from "./ContractModel";
 import { FinancialReview } from "./FinancialReview";
+import { CostDrivers } from "./CostDrivers";
 import { ReportPulse } from "./ReportPulse";
 import { pct } from "@/lib/format";
 import { useState, useEffect, useMemo } from "react";
@@ -287,7 +288,7 @@ export function Experience() {
       driver={focus}
       organizationName={employer.planName}
       contextLeft={<strong>Analytics</strong>}
-      contextRight={<Link href={focus === "other" ? "/solutions" : "/solutions?opp=" + focus}>Opportunities →</Link>}
+      contextRight={<Link href={"/solutions?opp=" + focus}>Opportunities →</Link>}
     >
       <div className="exp">
         <header className="analytics-head">
@@ -314,10 +315,19 @@ export function Experience() {
               }}>{label}</a>)}
         </nav>
         {tab==="financials" && <div id="financials">
-        <ReportPulse select={setFocus} month={month} choose={choose} focus={focus} />
+        <ReportPulse select={id=>{
+          setFocus(id);
+          setFilter(id);
+          setQuery("");
+          setStatus("");
+          setSlice(undefined);
+          setPage(0);
+          window.history.replaceState(null, "", link(month,id,"","",null).replace("#ledger","#financials"));
+        }} month={month} choose={choose} focus={focus} />
+        <CostDrivers id={focus} inspect={(m,value)=>choose(m,focus,"","",true,{facet:"drug",value})}/>
         <div className="analytics-next">
           <strong>{names[focus]}</strong>
-          <a href={focus === "other" ? "/solutions" : "/solutions?opp=" + focus}>Compare opportunities →</a>
+          <a href={"/solutions?opp=" + focus}>Compare opportunities →</a>
         </div>
         <section id="bridge">
           <small>2024 vs 2023 · Annual cost</small>
@@ -379,6 +389,10 @@ export function Experience() {
         <section id="bench">
           <small>Commercial reference points · source years shown</small>
           <h2>How does Summit compare?</h2>
+          <p>Summit’s employer cost rose <Change value={employer.trendPercent} format="percent"/> per member per month.
+            Including member payments and excluding administration gives <Change value={trend(basis(a),basis(b))} format="percent"/> against
+            Navitus’s 7.0% commercial trend. These reports helped calibrate the demo. Differences in populations,
+            fees and rebate accounting prevent a performance ranking.</p>
           <table>
             <thead>
               <tr>
@@ -553,7 +567,7 @@ export function Experience() {
             >
               Copy link
             </button>
-            {filter && filter !== "other" && (
+            {filter && (
               <>
                 <a href={"/solutions?opp=" + filter}>Compare options</a>
                 <a href={"/?view=actions&driver=" + filter}>Action plan →</a>

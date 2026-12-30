@@ -164,8 +164,12 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
           <Highlights items={[
             ["Plan cost",<Change key="plan" value={planChange/100} />,"After full settlement"],
             ["Member cost",<Change key="member" value={memberChange/100} />,memberChange>0?"Members pay more":memberChange<0?"Members pay less":"No change"],
-            ["Combined cost",<Change key="combined" value={combinedChange/100} />,combinedChange>0?"Higher total cost":combinedChange<0?"Plan and member savings":"No change in total cost"],
+            ["Combined cost",<Change key="combined" value={combinedChange/100} />,combinedChange>0?"Higher total cost":combinedChange<0?"Lower total cost":"No change in total cost"],
           ]}/>
+          {combinedChange!==0 && memberChange>0 && planChange<0 && <p className="transfer-note">
+            <b>Members pay more.</b> Plan cost falls by {usd(-planChange)} while member cost rises by {usd(memberChange)}.
+            Combined cost {combinedChange<0?"falls":"rises"} by {usd(Math.abs(combinedChange))}.
+          </p>}
           {combinedChange===0 && memberChange!==0 && <p className="transfer-note">
             <b>Cost shift only.</b> The {memberChange>0?"plan saves":"members save"} {usd(Math.abs(memberChange))} and {memberChange>0?"members pay":"the plan pays"} the same amount more.
           </p>}

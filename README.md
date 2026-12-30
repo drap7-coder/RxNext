@@ -9,11 +9,13 @@ Summit Industries is the default fictional employer. The other clients in the
 selector are separate assumption-driven scenarios and do not have claim histories.
 No confidential or real member data belongs in this public demonstration.
 
+See the [employer review and strategy audit](STRATEGY-AUDIT.md) for the decision, public benchmarks, reconciliation and limitations.
+
 ## Reproduce the files
 
 Use Node 24. After npm ci, run npm run experience to regenerate monthly CSVs,
 annual gzip files, the eligibility roster, pricing tape and src/lib/experience.json.
-The same command refreshes analytics and history. After changing the simulation,
+The same command refreshes analytics, src/lib/attribution.json and history. After changing the simulation,
 run node scripts/stress.mjs to refresh the ten replications.
 Verify with node scripts/audit-experience.mjs and node scripts/check-history.mjs. Commit
 the generator and JSON together. npm run build regenerates the files, fails
@@ -48,7 +50,12 @@ The rx field is a member/product grouping, not a real prescription number.
 Net employer cost = ingredient + dispensing fee − member payment + administration
 − received rebates. The variance bridge deducts earned rebates then adds unpaid
 rebates once. Net change for each driver is divided by 12 for the monthly view.
-Positive changes feed the opportunity list. Declines offset total trend.
+All five components have review paths. Only positive drug-group changes
+enter the intervention model. Rebate timing is a reconciliation item and
+declines offset total trend. Each group splits change into days, product
+mix, within-product daily cost and member cost sharing. These effects use
+earned credits. The product rankings inside the attribution panel show the
+same dollars by product. Drug mix tables use received credits.
 The financial intervention assumptions, solution scores, decisions and outcome
 simulations are hypothetical and are not measured savings.
 

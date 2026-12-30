@@ -74,7 +74,7 @@ export function WorkspaceNav({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
-  const focus = driver && driver !== "other" ? encodeURIComponent(driver) : "";
+  const focus = driver ? encodeURIComponent(driver) : "";
   const context = focus ? "&driver=" + focus : "";
   const overview = (v: string) => "/?view=" + v + context;
   const analytics = "/reports" + (focus ? "?driver=" + focus : "");

@@ -21,6 +21,18 @@ export function detectOpportunityGaps(
   const trendGap = projection.trendPercent - 8;
   const specialtyGap = projection.specialtySharePercent - 48;
 
+  if (opportunity.id === "other") {
+    return [{
+      id: "traditional",
+      label: "Traditional drug costs",
+      observed: "Increased spend outside GLP-1 and specialty",
+      target: "Validate cost per day and alternatives",
+      difference: "Review required",
+      objectives: ["lower-cost", "transparency", "member-experience"],
+      capabilityTerms: ["claims", "analytics", "navigation", "cost", "formulary"],
+    }];
+  }
+
   if (/glp|obesity|diabetes/.test(text)) {
     return [
       {
@@ -165,7 +177,8 @@ export function detectOpportunityGaps(
 export function rankSolutionsForGaps(
   catalog: Solution[],
   gaps: GapSignal[],
-): Array<{ solution: Solution; fit: number; reasons: string[] }> {
+) {
+  if (!gaps.length) return [];
   const objectives = [...new Set(gaps.flatMap((gap) => gap.objectives))];
   return catalog
     .map((solution) => {
@@ -185,9 +198,9 @@ export function rankSolutionsForGaps(
           const supportingMatches = supporting.filter((term) =>
             solutionText.includes(term.toLowerCase()),
           ).length;
-          const supportingScore =
-            (Math.min(supportingMatches, 2) / Math.min(supporting.length, 2)) *
-            50;
+          const supportingScore = supporting.length
+            ? (Math.min(supportingMatches, 2) / Math.min(supporting.length, 2)) * 50
+            : 0;
           return total + primaryScore + supportingScore;
         }, 0) / gaps.length,
       );
@@ -195,6 +208,9 @@ export function rankSolutionsForGaps(
 
       return {
         solution,
+        objectiveScore,
+        capabilityScore,
+        objectives,
         fit: Math.round(objectiveScore * 0.6 + capabilityScore * 0.4),
         reasons: gaps.slice(0, 2).map((gap) => {
           const matched = gap.capabilityTerms.filter((term) =>

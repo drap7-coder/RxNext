@@ -4,7 +4,7 @@ import {
   buildProjectionSnapshot,
   type DemoProjectionInputs,
 } from "./claims";
-import { opportunities } from "./opportunities";
+
 
 export const { months, years } = experience;
 export const [prior, current] = years;
@@ -32,7 +32,7 @@ export const names = {
   glp1: "GLP-1 therapies",
   specialty: "Other specialty",
   biosimilar: "Adalimumab",
-  rebate: "Rebate shortfall",
+  rebate: "Rebate timing",
   other: "Other traditional",
 };
 export type Group = keyof typeof names;
@@ -56,35 +56,33 @@ export function clientSnapshot(plan: DemoProjectionInputs) {
       count: p.ledger.length,
     };
   }
-  const drivers = opportunities.map((o) => {
-    const id = o.id as Exclude<Group, "other">;
-    return {
-      id,
-      name: names[id],
-      owner: o.owner,
-      dollars: annualDelta(id) / 12,
-      events:
-        id === "rebate"
-          ? 0
-          : years.reduce((s, y) => s + y.groups[id].events, 0),
-    };
-  });
+  const reviews = [
+    ["glp1", "OPP-2094", "Clinical strategy"],
+    ["specialty", "OPP-2088", "Network strategy"],
+    ["biosimilar", "OPP-2071", "Formulary"],
+    ["rebate", "OPP-2079", "Finance"],
+    ["other", "OPP-2095", "Pharmacy strategy"],
+  ] as const;
+  const drivers = reviews.map(([id, code, owner]) => ({
+    id, code, owner, name: names[id], dollars: annualDelta(id) / 12,
+    events: id === "rebate" ? 0 : years.reduce((s, y) => s + y.groups[id].events, 0),
+  }));
   return {
     drivers,
-    opportunities: opportunities.map((o) => {
-      const d = drivers.find((x) => x.id === o.id)!;
-      const annual = Math.max(0, annualDelta(d.id));
+    opportunities: drivers.map(({id, code, owner, name}) => {
+      // Settlement timing and declines are reviews, never a recurring savings base.
+      const annual = id === "rebate" ? 0 : Math.max(0, annualDelta(id));
       return {
-        ...o,
-        name: d.name + " review",
-        driver: d.name,
+        id, code, owner,
+        name: name + " review",
+        driver: name,
         value: annual / 12,
         annual,
-        stage: annual ? "Validate" : "Monitoring",
+        stage: id === "rebate" ? "Reconcile" : annual ? "Validate" : "Monitoring",
       };
     }),
     delta: (current.net - prior.net) / 1200,
-    balance: annualDelta("other") / 12,
+    balance: 0,
     count: prior.events + current.events,
   };
 }

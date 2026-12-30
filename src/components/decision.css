@@ -1,0 +1,36 @@
+.funding-decision {
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:24px;
+  background:#edf5ff; border-left:4px solid #2161cf; border-radius:4px 14px 14px 4px;
+  padding:20px 24px; margin:18px 0; color:#10284a; break-inside:avoid;
+}
+:is(.studio,.beta-app) .funding-decision small {font:600 11px/1.5 var(--font-geist-mono),monospace; text-transform:uppercase; letter-spacing:.065em; color:#204e98}
+:is(.studio,.beta-app) .funding-decision h3 {font-size:21px; line-height:1.15; font-weight:750; margin:6px 0; letter-spacing:-.025em}
+:is(.studio,.beta-app) .funding-decision p {font-size:14px; color:#39516e; line-height:1.5; margin:0; max-width:62ch}
+.funding-decision dl {font-size:13px; min-width:320px}
+.funding-decision dl div {display:flex; gap:16px; justify-content:space-between; padding:5px 0}
+.funding-decision dl div + div {border-top:1px solid #cadaee}
+.funding-decision dd {font-weight:750; text-align:right; font-variant-numeric:tabular-nums}
+@media(max-width:1050px){
+  .funding-decision {grid-template-columns:minmax(0,1fr); gap:12px; padding:16px}
+  .funding-decision dl {min-width:0}
+}
+@media print {
+  .funding-decision {margin:8px 0; padding:10px; grid-template-columns:1fr 275px}
+  .funding-decision dl,:is(.studio,.beta-app) .funding-decision p {font-size:11px}
+  :is(.studio,.beta-app) .funding-decision h3 {font-size:16px}
+}
+.scenario-grid {display:grid; grid-template-columns:1fr 1.2fr; align-items:center; gap:30px}
+.scenario-grid table {width:100%; table-layout:fixed; border-collapse:separate; border-spacing:5px; font-size:13px}
+.scenario-grid th {color:#455c7d; text-align:center}
+.scenario-grid button[aria-pressed] {width:100%; min-height:44px; padding:4px 0; background:#f2f5fa; border-radius:8px; font-variant-numeric:tabular-nums}
+.scenario-grid button.delta--negative {background:#ffebeb}
+.scenario-grid button.delta--positive {background:#ddf7eb}
+.scenario-grid button[aria-pressed=true],.scenario-grid button[aria-pressed]:hover {outline:2px solid #285ad7}
+.scenario-grid div[aria-live] {font-size:14px}
+.scenario-grid strong {display:block; font-size:21px; margin:3px 0 15px}
+.scenario-grid .s-primary:disabled {background:#edf2fa; color:#445f84; box-shadow:none}
+@media(max-width:1160px) { .scenario-grid {grid-template-columns:minmax(0,1fr); gap:15px} }
+@media(max-width:620px) {
+ .scenario-grid table {font-size:11px; border-spacing:4px}
+ .scenario-grid th:first-child[rowspan] {width:56px}
+}

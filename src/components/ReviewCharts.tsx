@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {months, type Group} from "@/lib/employer";
 import {money,changeDisplay,compactMoney} from "@/lib/format";
-import {economics,steps,type Case} from "@/lib/studio";
+import {economics,decision,steps,type Case} from "@/lib/studio";
 import {Change} from "./Change";
 import {changeClass, netResult} from "@/lib/metric-tone";
 import "./review-charts.css";
@@ -53,7 +53,7 @@ export function Roadmap({annual,record,update,brief}:CaseProps & {brief:()=>void
         <button key={s} aria-pressed={record.stage===i} onClick={()=>update({stage:i})}>
           <b>{record.stage>i?"✓":i+1}</b>{s}</button>)}</div>
     </div>
-    <div><small>Year one · {record.candidate}</small>
+    <div><small>Full attainment · {record.candidate}</small>
       <h2 aria-live="polite"><span className={modeled.className}>{modeled.summary}</span></h2>
       {[gross,record.cost].map((v,i)=><div className="review-track" key={i}>{i?"Program costs":"Gross savings"}<strong>{money(v)}</strong>
         <span><i style={{width:100*v/scale+"%",background:i?"#ffc27a":"#6ae6cf"}}/></span></div>)}
@@ -65,13 +65,13 @@ export function Roadmap({annual,record,update,brief}:CaseProps & {brief:()=>void
 export function Sensitivity({annual,record,update}:CaseProps){
   const {gross,simulated}=economics(annual,record);
   const attained=netResult(simulated);
-  const threshold=gross?Math.ceil(100*record.cost/gross):Infinity;
+  const threshold=decision(annual,record).attainment;
   const max=Math.max(1,record.cost,gross-record.cost);
   const points=Array.from(new Set([0,25,50,75,100,record.progress])).sort((a,b)=>a-b);
   return <div className="review-chart sensitivity">
     <div><small>Year one · {attained.label}</small>
       <h2 aria-live="polite"><span className={attained.className}>{attained.amount}</span> at {record.progress}%</h2>
-      <p>{!record.cost?"No program cost to recover.":threshold>100?"Even full attainment falls short of program costs.":"At least "+threshold+"% of modeled gross savings covers program costs."}</p>
+      <p>{!record.cost?"No program cost to recover.":threshold===null?"Even full attainment falls short of program costs.":"At least "+threshold+"% of modeled gross savings covers program costs."}</p>
       <label>Test attainment · updates this plan
         <input aria-label="Brief attainment" type="range" min="0" max="100" value={record.progress} onChange={e=>update({progress:Number(e.target.value)})}/></label>
     </div>
@@ -96,11 +96,11 @@ export function Shortlist({options,selected,choose,review}:{options:Option[];sel
     <div><small>Illustrative comparison · Out of 100</small>
       <h2>{current?.name??"Choose a match"}</h2>
       {current&&<><p>{current.hint}</p>
-        <p>Fit {current.fit} / 100　·　Evidence {current.score} / 100</p>
+        <p>Fit {current.fit} / 100　·　Tag match {current.score} / 100</p>
         <button className="review-next" onClick={review}>Review evidence →</button></>}
     </div>
     <div><div className="review-sort">{(["fit","score"] as const).map(k=>
-      <button key={k} aria-pressed={k===metric} onClick={()=>set(k)}>{k==="fit"?"Best fit":"Strongest evidence"}</button>)}</div>
+      <button key={k} aria-pressed={k===metric} onClick={()=>set(k)}>{k==="fit"?"Best fit":"Tag match"}</button>)}</div>
       {top.map(o=><button className="comparison" key={o.id} onClick={()=>choose(o.id)} aria-pressed={o.id===selected}>
         {o.name}<span><i style={{width:o[metric]+"%"}}/></span><b>{o[metric]}</b></button>)}
     </div>
@@ -112,8 +112,8 @@ export function Portfolio({items,open}:{items:{id:string;driver:string;annual:nu
   const total=items.reduce((s,x)=>s+x.annual,0);
   const fmt=(n:number)=>compactMoney(n/(yearly?1:12));
   return <div className="review-chart night">
-    <div><small>Cost increases · {yearly?"annual":"monthly"}</small><h2>{fmt(total)}</h2>
-      <p>Choose a driver to compare interventions. Cost decreases stay on the watchlist at zero exposure.</p>
+    <div><small>Review exposure · {yearly?"annual":"monthly"}</small><h2>{fmt(total)}</h2>
+      <p>Select a review. Exposure includes positive changes eligible for modeling. Savings depend on adoption, impact and fees.</p>
       <div className="review-sort">{[true,false].map(y=><button key={String(y)} aria-pressed={yearly===y} onClick={()=>set(y)}>{y?"Annual":"Monthly"}</button>)}</div>
     </div>
     <div>{items.map(o=><button key={o.id} className="comparison" onClick={()=>open(o.id)}>

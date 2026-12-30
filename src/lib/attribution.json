@@ -1,0 +1,1264 @@
+[
+  {
+    "other": {
+      "users": 17294,
+      "products": {
+        "atomoxetine 40mg": {
+          "days": 135060,
+          "combined": 21624498,
+          "member": 4050900,
+          "month": "2023-12"
+        },
+        "montelukast 10mg": {
+          "days": 145890,
+          "combined": 8282395,
+          "member": 4144050,
+          "month": "2023-12"
+        },
+        "escitalopram 10mg": {
+          "days": 128130,
+          "combined": 7216848,
+          "member": 3621150,
+          "month": "2023-12"
+        },
+        "Xarelto 20mg": {
+          "days": 29190,
+          "combined": 37124859,
+          "member": 4565100,
+          "month": "2023-12"
+        },
+        "rosuvastatin 10mg": {
+          "days": 138210,
+          "combined": 7753552,
+          "member": 3909600,
+          "month": "2023-12"
+        },
+        "meloxicam 15mg": {
+          "days": 133890,
+          "combined": 5870629,
+          "member": 3820050,
+          "month": "2023-12"
+        },
+        "glipizide ER 5mg": {
+          "days": 144810,
+          "combined": 6809193,
+          "member": 4120200,
+          "month": "2023-12"
+        },
+        "fluoxetine 20mg": {
+          "days": 129540,
+          "combined": 7247467,
+          "member": 3678750,
+          "month": "2023-12"
+        },
+        "Breztri Aerosphere": {
+          "days": 37440,
+          "combined": 43929034,
+          "member": 6021600,
+          "month": "2023-12"
+        },
+        "lamotrigine 100mg": {
+          "days": 137070,
+          "combined": 11309001,
+          "member": 3892050,
+          "month": "2023-12"
+        },
+        "omeprazole 20mg": {
+          "days": 141660,
+          "combined": 8082090,
+          "member": 4024350,
+          "month": "2023-12"
+        },
+        "Aimovig 140mg": {
+          "days": 34650,
+          "combined": 41197879,
+          "member": 5468700,
+          "month": "2023-12"
+        },
+        "buspirone 10mg": {
+          "days": 132600,
+          "combined": 7108355,
+          "member": 3771450,
+          "month": "2023-12"
+        },
+        "celecoxib 100mg": {
+          "days": 142980,
+          "combined": 16095169,
+          "member": 4077450,
+          "month": "2023-12"
+        },
+        "losartan 50mg": {
+          "days": 134400,
+          "combined": 7555227,
+          "member": 3798450,
+          "month": "2023-12"
+        },
+        "azithromycin 250mg": {
+          "days": 18075,
+          "combined": 6900128,
+          "member": 3253500,
+          "month": "2023-12"
+        },
+        "benzonatate 100mg": {
+          "days": 24619,
+          "combined": 7413372,
+          "member": 3164400,
+          "month": "2023-12"
+        },
+        "bupropion XL 150mg": {
+          "days": 125100,
+          "combined": 10264554,
+          "member": 3528900,
+          "month": "2023-12"
+        },
+        "methylphenidate ER 18mg": {
+          "days": 150450,
+          "combined": 40603177,
+          "member": 4512600,
+          "month": "2023-12"
+        },
+        "Vraylar 1.5mg": {
+          "days": 34770,
+          "combined": 120046379,
+          "member": 8973200,
+          "month": "2023-12"
+        },
+        "cefdinir 250mg/5mL": {
+          "days": 33410,
+          "combined": 12389212,
+          "member": 3006900,
+          "month": "2023-12"
+        },
+        "amlodipine 5mg": {
+          "days": 116040,
+          "combined": 6586705,
+          "member": 3282750,
+          "month": "2023-12"
+        },
+        "valsartan 80mg": {
+          "days": 127440,
+          "combined": 9748657,
+          "member": 3632850,
+          "month": "2023-12"
+        },
+        "pantoprazole 40mg": {
+          "days": 135360,
+          "combined": 7243082,
+          "member": 3854250,
+          "month": "2023-12"
+        },
+        "sertraline 50mg": {
+          "days": 130770,
+          "combined": 7357409,
+          "member": 3720600,
+          "month": "2023-12"
+        },
+        "levothyroxine 75mcg": {
+          "days": 145710,
+          "combined": 8260898,
+          "member": 4123800,
+          "month": "2023-12"
+        },
+        "amoxicillin 400mg/5mL": {
+          "days": 34210,
+          "combined": 7214981,
+          "member": 3078900,
+          "month": "2023-12"
+        },
+        "montelukast 5mg": {
+          "days": 197820,
+          "combined": 10731925,
+          "member": 5733900,
+          "month": "2023-12"
+        },
+        "ondansetron 4mg": {
+          "days": 14224,
+          "combined": 6075526,
+          "member": 3199500,
+          "month": "2023-12"
+        },
+        "atorvastatin 20mg": {
+          "days": 129570,
+          "combined": 7444064,
+          "member": 3715650,
+          "month": "2023-12"
+        },
+        "simvastatin 20mg": {
+          "days": 129090,
+          "combined": 5587443,
+          "member": 3646350,
+          "month": "2023-12"
+        },
+        "fluticasone 50mcg": {
+          "days": 104940,
+          "combined": 8429980,
+          "member": 3146300,
+          "month": "2023-12"
+        },
+        "latanoprost 0.005%": {
+          "days": 150540,
+          "combined": 12629424,
+          "member": 4382550,
+          "month": "2023-12"
+        },
+        "metoprolol ER 50mg": {
+          "days": 130350,
+          "combined": 7762149,
+          "member": 3692700,
+          "month": "2023-12"
+        },
+        "pregabalin 75mg": {
+          "days": 137130,
+          "combined": 19301179,
+          "member": 3890700,
+          "month": "2023-12"
+        },
+        "metformin ER 500mg": {
+          "days": 143580,
+          "combined": 9552859,
+          "member": 4084200,
+          "month": "2023-12"
+        },
+        "cetirizine 10mg": {
+          "days": 155190,
+          "combined": 8846780,
+          "member": 4404150,
+          "month": "2023-12"
+        },
+        "ibuprofen 100mg/5mL": {
+          "days": 17340,
+          "combined": 4195024,
+          "member": 3121200,
+          "month": "2023-12"
+        },
+        "trazodone 50mg": {
+          "days": 123390,
+          "combined": 7159277,
+          "member": 3519100,
+          "month": "2023-12"
+        },
+        "allopurinol 100mg": {
+          "days": 146610,
+          "combined": 6868951,
+          "member": 4153500,
+          "month": "2023-12"
+        },
+        "ibuprofen 600mg": {
+          "days": 18295,
+          "combined": 4420117,
+          "member": 3292200,
+          "month": "2023-12"
+        },
+        "Nurtec ODT 75mg": {
+          "days": 35550,
+          "combined": 76903325,
+          "member": 5694000,
+          "month": "2023-12"
+        },
+        "fexofenadine 180mg": {
+          "days": 143040,
+          "combined": 9926870,
+          "member": 4050450,
+          "month": "2023-12"
+        },
+        "venlafaxine ER 75mg": {
+          "days": 126030,
+          "combined": 9136816,
+          "member": 3559050,
+          "month": "2023-12"
+        },
+        "prednisone 10mg": {
+          "days": 18450,
+          "combined": 4825225,
+          "member": 3321000,
+          "month": "2023-12"
+        },
+        "topiramate 50mg": {
+          "days": 127260,
+          "combined": 8901474,
+          "member": 3624750,
+          "month": "2023-12"
+        },
+        "Restasis 0.05%": {
+          "days": 30870,
+          "combined": 34631725,
+          "member": 4866600,
+          "month": "2023-12"
+        },
+        "dorzolamide 2%": {
+          "days": 139860,
+          "combined": 18490058,
+          "member": 4053150,
+          "month": "2023-12"
+        },
+        "Trintellix 10mg": {
+          "days": 33450,
+          "combined": 35305533,
+          "member": 5362500,
+          "month": "2023-12"
+        },
+        "Ubrelvy 100mg": {
+          "days": 35190,
+          "combined": 79842593,
+          "member": 5611200,
+          "month": "2023-12"
+        },
+        "amoxicillin 500mg": {
+          "days": 25340,
+          "combined": 5100794,
+          "member": 3257100,
+          "month": "2023-12"
+        },
+        "ezetimibe 10mg": {
+          "days": 134730,
+          "combined": 7646261,
+          "member": 3834000,
+          "month": "2023-12"
+        },
+        "famotidine 20mg": {
+          "days": 140880,
+          "combined": 6631738,
+          "member": 4010850,
+          "month": "2023-12"
+        },
+        "hydrochlorothiazide 25mg": {
+          "days": 124980,
+          "combined": 7122136,
+          "member": 3553200,
+          "month": "2023-12"
+        },
+        "gabapentin 300mg": {
+          "days": 140910,
+          "combined": 12044420,
+          "member": 3990150,
+          "month": "2023-12"
+        },
+        "sumatriptan 50mg": {
+          "days": 160200,
+          "combined": 11225702,
+          "member": 4624200,
+          "month": "2023-12"
+        },
+        "doxycycline 100mg": {
+          "days": 25123,
+          "combined": 6852049,
+          "member": 3230100,
+          "month": "2023-12"
+        },
+        "valacyclovir 500mg": {
+          "days": 157920,
+          "combined": 14632754,
+          "member": 4495050,
+          "month": "2023-12"
+        },
+        "duloxetine 30mg": {
+          "days": 125070,
+          "combined": 9597148,
+          "member": 3577500,
+          "month": "2023-12"
+        },
+        "Myrbetriq 50mg": {
+          "days": 32880,
+          "combined": 31995953,
+          "member": 8531250,
+          "month": "2023-12"
+        },
+        "pravastatin 40mg": {
+          "days": 126030,
+          "combined": 6355735,
+          "member": 3593700,
+          "month": "2023-12"
+        },
+        "Breo Ellipta 100mcg": {
+          "days": 39330,
+          "combined": 27395427,
+          "member": 10446600,
+          "month": "2023-12"
+        },
+        "pioglitazone 15mg": {
+          "days": 153600,
+          "combined": 8631960,
+          "member": 4329450,
+          "month": "2023-12"
+        },
+        "Eliquis 5mg": {
+          "days": 31740,
+          "combined": 44779539,
+          "member": 4990800,
+          "month": "2023-12"
+        },
+        "Trelegy Ellipta 100mcg": {
+          "days": 29820,
+          "combined": 32134617,
+          "member": 4737300,
+          "month": "2023-12"
+        },
+        "hydroxychloroquine 200mg": {
+          "days": 143910,
+          "combined": 17457652,
+          "member": 4071150,
+          "month": "2023-12"
+        },
+        "lisinopril 10mg": {
+          "days": 140790,
+          "combined": 8035723,
+          "member": 4019850,
+          "month": "2023-12"
+        },
+        "Entresto 49/51mg": {
+          "days": 37410,
+          "combined": 52736478,
+          "member": 5880600,
+          "month": "2023-12"
+        },
+        "oxybutynin ER 5mg": {
+          "days": 149580,
+          "combined": 8899941,
+          "member": 4223250,
+          "month": "2023-12"
+        },
+        "Linzess 145mcg": {
+          "days": 33840,
+          "combined": 35251034,
+          "member": 5363700,
+          "month": "2023-12"
+        },
+        "Farxiga 10mg": {
+          "days": 28410,
+          "combined": 27224248,
+          "member": 4456800,
+          "month": "2023-12"
+        },
+        "Jardiance 10mg": {
+          "days": 34800,
+          "combined": 34278335,
+          "member": 5547900,
+          "month": "2023-12"
+        },
+        "Januvia 100mg": {
+          "days": 35820,
+          "combined": 28366079,
+          "member": 9341250,
+          "month": "2023-12"
+        },
+        "Symbicort 160/4.5mcg": {
+          "days": 34770,
+          "combined": 17255525,
+          "member": 9206250,
+          "month": "2023-12"
+        }
+      }
+    },
+    "glp1": {
+      "users": 849,
+      "products": {
+        "Ozempic 1mg": {
+          "days": 63812,
+          "combined": 116454302,
+          "member": 11592600,
+          "month": "2023-12"
+        },
+        "Trulicity 1.5mg": {
+          "days": 24948,
+          "combined": 45521846,
+          "member": 4552200,
+          "month": "2023-12"
+        },
+        "Wegovy 2.4mg": {
+          "days": 66304,
+          "combined": 187347375,
+          "member": 19908300,
+          "month": "2023-12"
+        },
+        "Mounjaro 5mg": {
+          "days": 29400,
+          "combined": 58344358,
+          "member": 5328300,
+          "month": "2023-12"
+        }
+      }
+    },
+    "specialty": {
+      "users": 264,
+      "products": {
+        "Ibrance 125mg": {
+          "days": 728,
+          "combined": 34472280,
+          "member": 347500,
+          "month": "2023-12"
+        },
+        "Kesimpta 20mg": {
+          "days": 2604,
+          "combined": 54985249,
+          "member": 1198500,
+          "month": "2023-12"
+        },
+        "Biktarvy 50mg": {
+          "days": 4732,
+          "combined": 59049640,
+          "member": 2240000,
+          "month": "2023-12"
+        },
+        "Fasenra 30mg": {
+          "days": 3696,
+          "combined": 29259204,
+          "member": 900000,
+          "month": "2023-12"
+        },
+        "Otezla 30mg": {
+          "days": 6860,
+          "combined": 76107548,
+          "member": 3237500,
+          "month": "2023-12"
+        },
+        "Praluent 75mg": {
+          "days": 2100,
+          "combined": 3256875,
+          "member": 888000,
+          "month": "2023-12"
+        },
+        "Skyrizi 150mg": {
+          "days": 6636,
+          "combined": 103424978,
+          "member": 1115000,
+          "month": "2023-12"
+        },
+        "Cosentyx 300mg": {
+          "days": 3388,
+          "combined": 56022989,
+          "member": 1595000,
+          "month": "2023-12"
+        },
+        "Enbrel 50mg": {
+          "days": 4508,
+          "combined": 63862340,
+          "member": 2077700,
+          "month": "2023-12"
+        },
+        "Taltz 80mg": {
+          "days": 2240,
+          "combined": 36154635,
+          "member": 1053900,
+          "month": "2023-12"
+        },
+        "Genvoya combination": {
+          "days": 330,
+          "combined": 3518449,
+          "member": 145000,
+          "month": "2023-12"
+        },
+        "Tecfidera 240mg": {
+          "days": 360,
+          "combined": 5580132,
+          "member": 165000,
+          "month": "2023-12"
+        },
+        "Rinvoq 15mg": {
+          "days": 5124,
+          "combined": 79421302,
+          "member": 2352950,
+          "month": "2023-12"
+        },
+        "Dupixent 300mg": {
+          "days": 11844,
+          "combined": 127834542,
+          "member": 5582900,
+          "month": "2023-12"
+        },
+        "Repatha 140mg": {
+          "days": 5796,
+          "combined": 8485985,
+          "member": 2429654,
+          "month": "2023-12"
+        },
+        "Xeljanz XR 11mg": {
+          "days": 2850,
+          "combined": 39036534,
+          "member": 1255000,
+          "month": "2023-12"
+        },
+        "Dovato 50/300mg": {
+          "days": 1740,
+          "combined": 14875253,
+          "member": 770000,
+          "month": "2023-12"
+        },
+        "Stelara 90mg": {
+          "days": 5768,
+          "combined": 151260565,
+          "member": 1407500,
+          "month": "2023-12"
+        },
+        "Xolair 150mg": {
+          "days": 3808,
+          "combined": 32566910,
+          "member": 1773700,
+          "month": "2023-12"
+        },
+        "Verzenio 150mg": {
+          "days": 1204,
+          "combined": 57470312,
+          "member": 567500,
+          "month": "2023-12"
+        },
+        "Trikafta combination": {
+          "days": 280,
+          "combined": 25751590,
+          "member": 125000,
+          "month": "2023-11"
+        },
+        "Tagrisso 80mg": {
+          "days": 180,
+          "combined": 9292878,
+          "member": 82500,
+          "month": "2023-08"
+        }
+      }
+    },
+    "biosimilar": {
+      "users": 81,
+      "products": {
+        "Humira 40mg": {
+          "days": 22064,
+          "combined": 247401780,
+          "member": 10343400,
+          "month": "2023-12"
+        }
+      }
+    }
+  },
+  {
+    "other": {
+      "users": 17415,
+      "products": {
+        "atorvastatin 20mg": {
+          "days": 132990,
+          "combined": 7526484,
+          "member": 3810150,
+          "month": "2024-12"
+        },
+        "Linzess 145mcg": {
+          "days": 33750,
+          "combined": 36872216,
+          "member": 5325300,
+          "month": "2024-12"
+        },
+        "fexofenadine 180mg": {
+          "days": 146040,
+          "combined": 10003901,
+          "member": 4135050,
+          "month": "2024-12"
+        },
+        "atomoxetine 40mg": {
+          "days": 139800,
+          "combined": 22074671,
+          "member": 4192200,
+          "month": "2024-12"
+        },
+        "glipizide ER 5mg": {
+          "days": 145110,
+          "combined": 6733631,
+          "member": 4124700,
+          "month": "2024-12"
+        },
+        "fluticasone 50mcg": {
+          "days": 110430,
+          "combined": 8746723,
+          "member": 3311100,
+          "month": "2024-12"
+        },
+        "valsartan 80mg": {
+          "days": 129000,
+          "combined": 9744009,
+          "member": 3680550,
+          "month": "2024-12"
+        },
+        "meloxicam 15mg": {
+          "days": 138570,
+          "combined": 5982417,
+          "member": 3945600,
+          "month": "2024-12"
+        },
+        "cefdinir 250mg/5mL": {
+          "days": 33060,
+          "combined": 12085609,
+          "member": 2975400,
+          "month": "2024-12"
+        },
+        "levothyroxine 75mcg": {
+          "days": 145620,
+          "combined": 8134388,
+          "member": 4123800,
+          "month": "2024-12"
+        },
+        "venlafaxine ER 75mg": {
+          "days": 130350,
+          "combined": 9337933,
+          "member": 3690450,
+          "month": "2024-12"
+        },
+        "topiramate 50mg": {
+          "days": 131160,
+          "combined": 9068451,
+          "member": 3744450,
+          "month": "2024-12"
+        },
+        "Restasis 0.05%": {
+          "days": 32880,
+          "combined": 38690284,
+          "member": 5155800,
+          "month": "2024-12"
+        },
+        "ibuprofen 100mg/5mL": {
+          "days": 17760,
+          "combined": 4245894,
+          "member": 3196800,
+          "month": "2024-12"
+        },
+        "benzonatate 100mg": {
+          "days": 25368,
+          "combined": 7546169,
+          "member": 3260700,
+          "month": "2024-12"
+        },
+        "pregabalin 75mg": {
+          "days": 140940,
+          "combined": 19493359,
+          "member": 3988350,
+          "month": "2024-12"
+        },
+        "bupropion XL 150mg": {
+          "days": 132090,
+          "combined": 10695526,
+          "member": 3721950,
+          "month": "2024-12"
+        },
+        "Xarelto 20mg": {
+          "days": 29220,
+          "combined": 39013034,
+          "member": 4583100,
+          "month": "2024-12"
+        },
+        "Ubrelvy 100mg": {
+          "days": 36870,
+          "combined": 87846367,
+          "member": 5879700,
+          "month": "2024-12"
+        },
+        "omeprazole 20mg": {
+          "days": 146250,
+          "combined": 8234568,
+          "member": 4152600,
+          "month": "2024-12"
+        },
+        "metformin ER 500mg": {
+          "days": 147720,
+          "combined": 9658764,
+          "member": 4187250,
+          "month": "2024-12"
+        },
+        "lamotrigine 100mg": {
+          "days": 144540,
+          "combined": 11772441,
+          "member": 4102650,
+          "month": "2024-12"
+        },
+        "amoxicillin 500mg": {
+          "days": 25949,
+          "combined": 5164392,
+          "member": 3334500,
+          "month": "2024-12"
+        },
+        "sumatriptan 50mg": {
+          "days": 161430,
+          "combined": 11164966,
+          "member": 4659750,
+          "month": "2024-12"
+        },
+        "azithromycin 250mg": {
+          "days": 17840,
+          "combined": 6725181,
+          "member": 3210300,
+          "month": "2024-12"
+        },
+        "amlodipine 5mg": {
+          "days": 120540,
+          "combined": 6718836,
+          "member": 3412800,
+          "month": "2024-12"
+        },
+        "pantoprazole 40mg": {
+          "days": 137370,
+          "combined": 7260755,
+          "member": 3912750,
+          "month": "2024-12"
+        },
+        "valacyclovir 500mg": {
+          "days": 159570,
+          "combined": 14570131,
+          "member": 4539600,
+          "month": "2024-12"
+        },
+        "amoxicillin 400mg/5mL": {
+          "days": 34220,
+          "combined": 7118666,
+          "member": 3079800,
+          "month": "2024-12"
+        },
+        "duloxetine 30mg": {
+          "days": 128130,
+          "combined": 9690624,
+          "member": 3664800,
+          "month": "2024-12"
+        },
+        "pravastatin 40mg": {
+          "days": 126030,
+          "combined": 6257903,
+          "member": 3585150,
+          "month": "2024-12"
+        },
+        "buspirone 10mg": {
+          "days": 134040,
+          "combined": 7086742,
+          "member": 3810150,
+          "month": "2024-12"
+        },
+        "ondansetron 4mg": {
+          "days": 14704,
+          "combined": 6204808,
+          "member": 3307500,
+          "month": "2024-12"
+        },
+        "famotidine 20mg": {
+          "days": 143820,
+          "combined": 6669166,
+          "member": 4087350,
+          "month": "2024-12"
+        },
+        "sertraline 50mg": {
+          "days": 134220,
+          "combined": 7446112,
+          "member": 3814650,
+          "month": "2024-12"
+        },
+        "prednisone 10mg": {
+          "days": 17870,
+          "combined": 4622377,
+          "member": 3216600,
+          "month": "2024-12"
+        },
+        "montelukast 5mg": {
+          "days": 200280,
+          "combined": 10711854,
+          "member": 5797800,
+          "month": "2024-12"
+        },
+        "Breo Ellipta 100mcg": {
+          "days": 38070,
+          "combined": 27824961,
+          "member": 10126250,
+          "month": "2024-12"
+        },
+        "metoprolol ER 50mg": {
+          "days": 133560,
+          "combined": 7863047,
+          "member": 3785850,
+          "month": "2024-12"
+        },
+        "Breztri Aerosphere": {
+          "days": 38250,
+          "combined": 47059664,
+          "member": 6117500,
+          "month": "2024-12"
+        },
+        "fluoxetine 20mg": {
+          "days": 131910,
+          "combined": 7316506,
+          "member": 3755700,
+          "month": "2024-12"
+        },
+        "celecoxib 100mg": {
+          "days": 140550,
+          "combined": 15605743,
+          "member": 4011050,
+          "month": "2024-12"
+        },
+        "ibuprofen 600mg": {
+          "days": 18115,
+          "combined": 4330892,
+          "member": 3259800,
+          "month": "2024-12"
+        },
+        "hydrochlorothiazide 25mg": {
+          "days": 128310,
+          "combined": 7195818,
+          "member": 3645450,
+          "month": "2024-12"
+        },
+        "cetirizine 10mg": {
+          "days": 158220,
+          "combined": 8916786,
+          "member": 4489200,
+          "month": "2024-12"
+        },
+        "lisinopril 10mg": {
+          "days": 140670,
+          "combined": 7921633,
+          "member": 4014450,
+          "month": "2024-12"
+        },
+        "Aimovig 140mg": {
+          "days": 36360,
+          "combined": 45336898,
+          "member": 5665800,
+          "month": "2024-12"
+        },
+        "methylphenidate ER 18mg": {
+          "days": 156930,
+          "combined": 41757189,
+          "member": 4706100,
+          "month": "2024-12"
+        },
+        "Vraylar 1.5mg": {
+          "days": 35700,
+          "combined": 129535877,
+          "member": 9224800,
+          "month": "2024-12"
+        },
+        "losartan 50mg": {
+          "days": 136170,
+          "combined": 7558181,
+          "member": 3849750,
+          "month": "2024-12"
+        },
+        "rosuvastatin 10mg": {
+          "days": 143190,
+          "combined": 7907479,
+          "member": 4046850,
+          "month": "2024-12"
+        },
+        "trazodone 50mg": {
+          "days": 127890,
+          "combined": 7297312,
+          "member": 3644100,
+          "month": "2024-12"
+        },
+        "Nurtec ODT 75mg": {
+          "days": 37290,
+          "combined": 84668575,
+          "member": 5947500,
+          "month": "2024-12"
+        },
+        "oxybutynin ER 5mg": {
+          "days": 152850,
+          "combined": 8973848,
+          "member": 4308400,
+          "month": "2024-12"
+        },
+        "pioglitazone 15mg": {
+          "days": 156060,
+          "combined": 8650114,
+          "member": 4396500,
+          "month": "2024-12"
+        },
+        "montelukast 10mg": {
+          "days": 147780,
+          "combined": 8269798,
+          "member": 4198050,
+          "month": "2024-12"
+        },
+        "ezetimibe 10mg": {
+          "days": 138360,
+          "combined": 7776988,
+          "member": 3938850,
+          "month": "2024-12"
+        },
+        "allopurinol 100mg": {
+          "days": 153120,
+          "combined": 7097974,
+          "member": 4345650,
+          "month": "2024-12"
+        },
+        "gabapentin 300mg": {
+          "days": 140040,
+          "combined": 11837862,
+          "member": 3969450,
+          "month": "2024-12"
+        },
+        "latanoprost 0.005%": {
+          "days": 154020,
+          "combined": 12744625,
+          "member": 4484250,
+          "month": "2024-12"
+        },
+        "Entresto 49/51mg": {
+          "days": 37950,
+          "combined": 56131834,
+          "member": 5944800,
+          "month": "2024-12"
+        },
+        "simvastatin 20mg": {
+          "days": 131520,
+          "combined": 5639840,
+          "member": 3717900,
+          "month": "2024-12"
+        },
+        "Trelegy Ellipta 100mcg": {
+          "days": 29970,
+          "combined": 33905106,
+          "member": 4830000,
+          "month": "2024-12"
+        },
+        "dorzolamide 2%": {
+          "days": 148200,
+          "combined": 19302981,
+          "member": 4294350,
+          "month": "2024-12"
+        },
+        "doxycycline 100mg": {
+          "days": 25200,
+          "combined": 6781502,
+          "member": 3240000,
+          "month": "2024-12"
+        },
+        "Januvia 100mg": {
+          "days": 39240,
+          "combined": 32581900,
+          "member": 10185000,
+          "month": "2024-12"
+        },
+        "escitalopram 10mg": {
+          "days": 133170,
+          "combined": 7430876,
+          "member": 3762450,
+          "month": "2024-12"
+        },
+        "hydroxychloroquine 200mg": {
+          "days": 146700,
+          "combined": 17581966,
+          "member": 4154400,
+          "month": "2024-12"
+        },
+        "Symbicort 160/4.5mcg": {
+          "days": 36660,
+          "combined": 19108934,
+          "member": 9742500,
+          "month": "2024-12"
+        },
+        "Farxiga 10mg": {
+          "days": 29520,
+          "combined": 29679778,
+          "member": 4607100,
+          "month": "2024-12"
+        },
+        "Jardiance 10mg": {
+          "days": 35700,
+          "combined": 36906606,
+          "member": 5660400,
+          "month": "2024-12"
+        },
+        "Trintellix 10mg": {
+          "days": 32460,
+          "combined": 35968152,
+          "member": 5217200,
+          "month": "2024-12"
+        },
+        "Myrbetriq 50mg": {
+          "days": 31800,
+          "combined": 32507905,
+          "member": 8263150,
+          "month": "2024-12"
+        },
+        "Eliquis 5mg": {
+          "days": 33720,
+          "combined": 49954847,
+          "member": 5281244,
+          "month": "2024-12"
+        }
+      }
+    },
+    "glp1": {
+      "users": 1003,
+      "products": {
+        "Ozempic 1mg": {
+          "days": 74032,
+          "combined": 141825874,
+          "member": 13429800,
+          "month": "2024-12"
+        },
+        "Trulicity 1.5mg": {
+          "days": 34748,
+          "combined": 66559341,
+          "member": 6347000,
+          "month": "2024-12"
+        },
+        "Wegovy 2.4mg": {
+          "days": 80808,
+          "combined": 239674051,
+          "member": 24098900,
+          "month": "2024-12"
+        },
+        "Mounjaro 5mg": {
+          "days": 34720,
+          "combined": 72279175,
+          "member": 6250500,
+          "month": "2024-12"
+        }
+      }
+    },
+    "specialty": {
+      "users": 264,
+      "products": {
+        "Praluent 75mg": {
+          "days": 2100,
+          "combined": 3362005,
+          "member": 927642,
+          "month": "2024-12"
+        },
+        "Cosentyx 300mg": {
+          "days": 3024,
+          "combined": 51643809,
+          "member": 1432500,
+          "month": "2024-12"
+        },
+        "Genvoya combination": {
+          "days": 90,
+          "combined": 990234,
+          "member": 45000,
+          "month": "2024-05"
+        },
+        "Kesimpta 20mg": {
+          "days": 2212,
+          "combined": 48247329,
+          "member": 1001600,
+          "month": "2024-12"
+        },
+        "Otezla 30mg": {
+          "days": 6692,
+          "combined": 76609074,
+          "member": 3151200,
+          "month": "2024-12"
+        },
+        "Repatha 140mg": {
+          "days": 5964,
+          "combined": 9007729,
+          "member": 2554198,
+          "month": "2024-12"
+        },
+        "Xeljanz XR 11mg": {
+          "days": 2910,
+          "combined": 41142181,
+          "member": 1280000,
+          "month": "2024-12"
+        },
+        "Rinvoq 15mg": {
+          "days": 4760,
+          "combined": 76097901,
+          "member": 2209000,
+          "month": "2024-12"
+        },
+        "Biktarvy 50mg": {
+          "days": 4704,
+          "combined": 60611450,
+          "member": 2220000,
+          "month": "2024-12"
+        },
+        "Xolair 150mg": {
+          "days": 4620,
+          "combined": 40769448,
+          "member": 2175000,
+          "month": "2024-12"
+        },
+        "Fasenra 30mg": {
+          "days": 3752,
+          "combined": 30667123,
+          "member": 905000,
+          "month": "2024-12"
+        },
+        "Dupixent 300mg": {
+          "days": 12460,
+          "combined": 138775744,
+          "member": 5877500,
+          "month": "2024-12"
+        },
+        "Stelara 90mg": {
+          "days": 5880,
+          "combined": 159162764,
+          "member": 1440000,
+          "month": "2024-12"
+        },
+        "Dovato 50/300mg": {
+          "days": 1860,
+          "combined": 16409078,
+          "member": 820000,
+          "month": "2024-12"
+        },
+        "Skyrizi 150mg": {
+          "days": 6636,
+          "combined": 106727698,
+          "member": 1122500,
+          "month": "2024-12"
+        },
+        "Tecfidera 240mg": {
+          "days": 300,
+          "combined": 4798750,
+          "member": 132500,
+          "month": "2024-12"
+        },
+        "Taltz 80mg": {
+          "days": 2352,
+          "combined": 39164951,
+          "member": 1095750,
+          "month": "2024-12"
+        },
+        "Enbrel 50mg": {
+          "days": 3920,
+          "combined": 57307126,
+          "member": 1843100,
+          "month": "2024-12"
+        },
+        "Verzenio 150mg": {
+          "days": 1148,
+          "combined": 56607189,
+          "member": 542500,
+          "month": "2024-12"
+        },
+        "Trikafta combination": {
+          "days": 196,
+          "combined": 18601961,
+          "member": 95000,
+          "month": "2024-08"
+        },
+        "Ibrance 125mg": {
+          "days": 840,
+          "combined": 41030722,
+          "member": 397500,
+          "month": "2024-12"
+        },
+        "Tagrisso 80mg": {
+          "days": 90,
+          "combined": 4795077,
+          "member": 45000,
+          "month": "2024-12"
+        }
+      }
+    },
+    "biosimilar": {
+      "users": 81,
+      "products": {
+        "Humira 40mg": {
+          "days": 15288,
+          "combined": 176975499,
+          "member": 7328850,
+          "month": "2024-12"
+        },
+        "Hyrimoz 40mg": {
+          "days": 7896,
+          "combined": 43423643,
+          "member": 3433900,
+          "month": "2024-12"
+        }
+      }
+    }
+  }
+]

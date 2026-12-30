@@ -42,3 +42,15 @@ describe("gap-to-solution matching", () => {
     expect(ranked[0].solution.id).toBe("navitus");
   });
 });
+
+it("traces all displayed scores to objective ratings and capability keywords", () => {
+  expect(rankSolutionsForGaps(solutions, [])).toEqual([]);
+  for (const opportunity of opportunities) {
+    const gaps = detectOpportunityGaps(opportunity, defaultProjectionInputs);
+    for (const item of rankSolutionsForGaps(solutions,gaps)) {
+      expect(item.fit).toBe(Math.round(item.objectiveScore*.6+item.capabilityScore*.4));
+      expect(item.fit).toBeLessThanOrEqual(100);
+      expect(item.fit).toBeGreaterThanOrEqual(0);
+    }
+  }
+});

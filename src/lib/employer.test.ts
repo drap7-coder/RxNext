@@ -32,9 +32,13 @@ it("reconciles the year-over-year bridge including negative offsets", () => {
   expect(Math.round(sum * 1200)).toBe(current.net - prior.net);
   expect(annualDelta("biosimilar")).toBeLessThan(0);
   expect(s.opportunities.find((o) => o.id === "biosimilar")?.annual).toBe(0);
-  expect(s.opportunities.find((o) => o.id === "rebate")?.annual).toBe(
-    (current.earned - current.received) / 100,
-  );
+  expect(s.drivers).toHaveLength(5);
+  expect(s.balance).toBe(0);
+  expect(s.opportunities.find(o => o.id === "other")?.annual).toBe(609752.90);
+  expect(annualDelta("rebate")).toBe((current.earned-current.received)/100);
+  expect(s.opportunities.find(o => o.id === "rebate")).toMatchObject({annual:0,stage:"Reconcile"});
+  const exposure = s.opportunities.reduce((sum,o)=>sum+o.annual,0);
+  expect(Math.round(100 * (exposure + annualDelta("rebate") + annualDelta("biosimilar")))).toBe(current.net - prior.net);
 });
 it("ties cost, enrollment and channel totals to each calendar year", () => {
   for (const [index, y] of [prior, current].entries()) {

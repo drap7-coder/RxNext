@@ -12,6 +12,7 @@ const read = (f) =>
     .split("\n")
     .slice(1);
 const members = read("members").map((line) => line.split(","));
+const attribution = [];
 const results = years.map((y, index) => {
   const year = String(2023 + index);
   const people = new Map(
@@ -20,6 +21,8 @@ const results = years.map((y, index) => {
       .map((r) => [r[0], { gross: 0, net: 0, fills: 0, special: 0, rare: 0 }]),
   );
   const breakdown = {type:{},tier:{},class:{},lane:{},network:{},drug:{},reason:{}};
+  // Keep only aggregates in the client. Reverse days and fills once, money is already signed.
+  const groups = {};
   const pools = {},
     classes = {},
     prices = {};
@@ -46,6 +49,13 @@ const results = years.map((y, index) => {
       const gross = Number(r[12]) + Number(r[13]);
       const type = r[22],
         drug = r[5];
+      const group = groups[r[7]] ??= { members: new Map(), products: {} };
+      group.members.set(r[1], (group.members.get(r[1]) || 0) + sign);
+      const product = group.products[drug] ??= { days: 0, combined: 0, member: 0, month: "" };
+      product.days += sign * Number(r[11]);
+      product.combined += gross + Number(r[18]) - Number(r[16]);
+      product.member += Number(r[14]);
+      product.month = m.month;
       person.gross += gross;
       person.net += Number(r[19]);
       person.fills += sign;
@@ -84,6 +94,19 @@ const results = years.map((y, index) => {
   const population = [...people.values()];
   const sum = (table, key) =>
     Object.values(table).reduce((n, x) => n + x[key], 0);
+  const summary = {};
+  for (const [id, { members, products }] of Object.entries(groups)) {
+    assert.equal(sum(products, "combined") - sum(products, "member"), y[id]);
+    assert.equal([...members.values()].reduce((a,b) => a+b, 0), y.groups[id].fills);
+    const users = [...members.values()].filter(n => n > 0).length;
+    if (id === "glp1") assert.equal(users, y.glpUsers);
+    summary[id] = { users, products };
+  }
+  const products = Object.values(groups).flatMap(g => Object.values(g.products));
+  assert.equal(sum(products, "days"), y.days);
+  assert.equal(sum(products, "member"), y.memberPaid);
+  assert.equal(sum(products, "combined") - y.memberPaid + y.rebate, y.net);
+  attribution.push(summary);
   assert.equal(population.length, y.eligible);
   assert.equal(sum(classes, "gross"), y.ingredient + y.fee);
   assert.equal(sum(prices, "fills"), y.fills);
@@ -134,12 +157,10 @@ const results = years.map((y, index) => {
   console.log(year, JSON.stringify({ ...out, breakdown: undefined, prices: undefined }));
   return out;
 });
-const path = "src/lib/pressure.json",
-  output = JSON.stringify(results, null, 2) + "\n";
-if (process.argv.includes("--check"))
-  assert.equal(
-    readFileSync(path, "utf8") === output,
-    true,
-    "Pressure metrics changed. Run npm run experience.",
-  );
-else writeFileSync(path, output);
+for (const [file, data] of [["pressure", results], ["attribution", attribution]]) {
+  const path = "src/lib/" + file + ".json";
+  const output = JSON.stringify(data, null, 2) + "\n";
+  if (process.argv.includes("--check"))
+    assert.equal(readFileSync(path, "utf8") === output, true, file + " metrics changed. Run npm run experience.");
+  else writeFileSync(path, output);
+}
