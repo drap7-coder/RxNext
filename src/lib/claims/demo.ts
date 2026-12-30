@@ -17,7 +17,6 @@ export const demoClaimsSnapshot: PbmClaimsSnapshot = {
       delta: 740320,
       deltaLabel: "vs. baseline",
       percent: 18.4,
-      higherIsWorse: true,
     },
     {
       id: "net-pmpm",
@@ -27,7 +26,6 @@ export const demoClaimsSnapshot: PbmClaimsSnapshot = {
       deltaDigits: 2,
       deltaLabel: "vs. baseline",
       percent: 18.4,
-      higherIsWorse: true,
     },
     {
       id: "forecast",
@@ -36,7 +34,6 @@ export const demoClaimsSnapshot: PbmClaimsSnapshot = {
       delta: 2180000,
       deltaLabel: "above plan",
       percent: 4.0,
-      higherIsWorse: true,
     },
     {
       id: "explained",
@@ -44,9 +41,7 @@ export const demoClaimsSnapshot: PbmClaimsSnapshot = {
       valueLabel: "91.8%",
       delta: 679846,
       deltaLabel: "attributed",
-      higherIsWorse: false,
       chipLabel: "High confidence",
-      chipTone: "favorable",
     },
   ],
   drivers: spendDrivers,

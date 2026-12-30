@@ -60,7 +60,7 @@ export function Classes({inspect}:{inspect:Inspect}){
   const change=r[metric]-(prior[name]?.[metric]??0);
   return <div className="viz">
     <div><small>Top six classes · 2024</small><h2>{name} · {fmt(r[metric])}</h2>
-      <p>{metric==="net"?<Change value={change/100} />:<><Change kind="neutral" format="count" value={change} /> fills</>} vs 2023 · {money(r.net/r.fills/100,2)} per fill</p>
+      <p>{metric==="net"?<Change value={change/100} />:<><Change format="count" value={change} /> fills</>} vs 2023 · {money(r.net/r.fills/100,2)} per fill</p>
       <Toggle metric={metric} set={m=>{set(m);pick(0)}}/>
       <button onClick={()=>inspect("class",name,r.month)}>See {r.month} claims →</button></div>
     <div><small>○ 2023　 <em>● 2024</em> · {metric==="net"?"Net cost":"Fills"}</small>
@@ -83,7 +83,6 @@ export function Calendar({month,choose}:{month:string;choose:(m:string)=>void}){
   const fmt = key === "net" ? spend : count;
   const exact = (n:number) => key === "net" ? money(n/100,2) : count(n);
   const idx = months.findIndex(m => m.month === month);
-  const kind = key === "fills" ? "neutral" : "cost";
 
   return <section className="calendar" aria-label="Monthly claims">
     <div className="rank-heading">
@@ -91,7 +90,7 @@ export function Calendar({month,choose}:{month:string;choose:(m:string)=>void}){
         <small>All claims before filters · {calendarMetrics[key]}</small>
         <h2>{monthNames[idx%12]} {month.slice(0,4)} · {exact(data[idx])}</h2>
         {idx >= 12 && <p>
-          <Change as="strong" kind={kind} format={key==="net"?"money":"count"} digits={key==="net"?2:0}
+          <Change as="strong" format={key==="net"?"money":"count"} digits={key==="net"?2:0}
             value={(data[idx]-data[idx-12])/(key==="net"?100:1)} /> vs {monthNames[idx%12]} 2023 · <b>{exact(data[idx-12])}</b>
         </p>}
       </div>
@@ -108,7 +107,7 @@ export function Calendar({month,choose}:{month:string;choose:(m:string)=>void}){
             style={{background:"rgba(68,126,210,"+(.035+.15*(m[key]-lo)/(hi-lo||1))+")"}}>
             {monthNames[j]} {year}
             <b>{fmt(m[key])}</b>
-            {i===1 && data[j]>0 && <Change value={100*(m[key]/data[j]-1)} format="percent" kind={kind} />}
+            {i===1 && data[j]>0 && <Change value={100*(m[key]/data[j]-1)} format="percent" />}
           </button>)}
       </div>
     </div>)}

@@ -59,7 +59,7 @@ export function TrendChart({ driver }: { driver: string }) {
             </b>
           </span>
         ))}
-        <Change as="strong" value={change} format="percent" kind={metric === 2 ? "neutral" : "cost"} />
+        <Change as="strong" value={change} format="percent" />
       </div>
       <div className="trend-plot">
         {Array.from(

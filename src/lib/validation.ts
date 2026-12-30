@@ -80,7 +80,7 @@ export const comparison = [
   ...(["Brand", "Generic", "Specialty"] as const).map((k, i) => [
     k + " ingredient per fill · trend",
     100 * (avg(mix.classes[k]) / avg(oldMix.classes[k]) - 1),
-    ["13.7%", "0.6%", "−0.33%"][i],
+    ["13.7%", "0.6%", "(0.33%)"][i],
     "ProAct ’24",
     proact,
   ] as const),

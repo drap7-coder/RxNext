@@ -534,7 +534,7 @@ function Pipeline({
                   <article key={gap.id}>
                     <span>{gap.label}</span>
                     <strong>{typeof gap.difference === "number"
-                      ? <Change value={gap.difference} format="points" kind={gap.id === "preferred-use" ? "savings" : gap.id === "specialty-share" ? "neutral" : "cost"} />
+                      ? <Change value={gap.difference} format="points" />
                       : gap.difference}</strong>
                     <small>{gap.observed}</small>
                     <i>Target: {gap.target}</i>

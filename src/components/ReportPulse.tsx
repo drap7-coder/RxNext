@@ -35,7 +35,7 @@ export function ReportPulse({ month, choose, focus: active, select }: {
       <div className="cost-story">
         <div className="pulse-focus" aria-live="polite">
           <small>2024 vs 2023 · Net cost <Change value={growth} /></small>
-          <h2>{groups[active]} {change < 0 ? "lowered costs by" : "raised costs by"} <em className={changeClass(change, "cost")}>{compactMoney(Math.abs(change))}</em></h2>
+          <h2>{groups[active]} {change < 0 ? "lowered costs by" : "raised costs by"} <em className={changeClass(change)}>{compactMoney(Math.abs(change))}</em></h2>
           <p>{change < 0
             ? "Without this offset, annual costs would have risen by " + compactMoney(growth-change) + "."
             : "That accounts for " + share + "% of the annual increase in net plan cost."}</p>
@@ -51,7 +51,7 @@ export function ReportPulse({ month, choose, focus: active, select }: {
               {groups[id]}
               <span aria-hidden="true">
                 <i style={{left:zero+"%"}}/>
-                <b className={changeClass(amount,"cost")} style={{left:(amount<0?zero-width:zero)+"%",width:width+"%",background:"currentColor"}}/>
+                <b className={changeClass(amount)} style={{left:(amount<0?zero-width:zero)+"%",width:width+"%",background:"currentColor"}}/>
               </span>
               <Change as="strong" value={amount} />
             </button>
@@ -71,7 +71,7 @@ export function ReportPulse({ month, choose, focus: active, select }: {
             <button key={label} aria-pressed={metric === i} onClick={() => setMetric(i)}>
               <small>{label}</small>
               <strong>{format(value, i)}</strong>
-              <span><Change as="b" value={delta} format="percent" kind={i === 2 ? "neutral" : "cost"} /> vs 2023</span>
+              <span><Change as="b" value={delta} format="percent" /> vs 2023</span>
               <svg viewBox="0 0 110 42" aria-hidden="true">
                 <path d={path + " V42 H0 Z"} fill="currentColor" opacity=".12" />
                 <path d={path} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
@@ -86,8 +86,7 @@ export function ReportPulse({ month, choose, focus: active, select }: {
           <div className="pulse-key" aria-live="polite">
             <b>{names[selected]}</b>
             {[0, 1].map(y => <span key={y}>{2023+y} <b>{format(data[12*y+selected], metric)}</b></span>)}
-            <Change as="strong" value={100 * (data[selected+12]/data[selected] - 1)} format="percent"
-              kind={metric === 2 ? "neutral" : "cost"} />
+            <Change as="strong" value={100 * (data[selected+12]/data[selected] - 1)} format="percent" />
           </div>
           <div className="pulse-months" onMouseLeave={() => setHover(null)} onBlur={() => setHover(null)}>
             {names.map((name, i) => (

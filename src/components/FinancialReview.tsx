@@ -40,15 +40,13 @@ export function FinancialReview() {
   function row([name, key]: (typeof components)[number] | (typeof categories)[number]) {
     const base = dollars(before, before[key]);
     const actual = dollars(after, after[key]);
-    // An increase in payments is adverse for members. Received rebates reduce plan expense.
-    const kind = key === "received" ? "savings" : "cost";
     return (
       <tr key={key} data-component={key}>
         <th scope="row">{name}</th>
         <td>{money(base, 2)}</td>
         <td>{money(actual, 2)}</td>
-        <td><Change value={actual - base} format="money" digits={2} kind={kind} /></td>
-        <td>{base ? <Change value={100 * (actual / base - 1)} format="percent" kind={kind} /> : "—"}</td>
+        <td><Change value={actual - base} format="money" digits={2} /></td>
+        <td>{base ? <Change value={100 * (actual / base - 1)} format="percent" /> : "—"}</td>
       </tr>
     );
   }

@@ -1541,15 +1541,15 @@
   font: 650 10px var(--font-geist-mono);
 }
 
-.report-kpis small.delta--adverse,
-.report-kpis small.good.delta--adverse {
+.report-kpis small.delta--negative,
+.report-kpis small.good.delta--negative {
   color: #9f1239;
   background: #fff1f2;
 }
 
-.report-kpis small.delta--favorable,
+.report-kpis small.delta--positive,
 .report-kpis small.good,
-.report-kpis small.good.delta--favorable {
+.report-kpis small.good.delta--positive {
   color: #047857;
   background: #ecfdf5;
 }

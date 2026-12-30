@@ -39,7 +39,7 @@ export function Ranking({facet,inspect}: {facet:Facet;inspect:Inspect}) {
           {facet==="lane" && <th>Days</th>}</>}
         <th>Claims</th></tr></thead>
       <tbody>{rows.slice(0,all?undefined:8).map(r=><tr key={r.name}>
-        <td><strong>{r.name}</strong><div className="rank-line"><i className={sort==="growth"?changeClass(r.growth,"cost"):undefined} style={{width:100*Math.abs(r[sort])/max+"%",background:sort==="growth"?"currentColor":undefined}} /></div></td>
+        <td><strong>{r.name}</strong><div className="rank-line"><i className={sort==="growth"?changeClass(r.growth):undefined} style={{width:100*Math.abs(r[sort])/max+"%",background:sort==="growth"?"currentColor":undefined}} /></div></td>
         <td>{count(r.fills)}</td>
         {rejected?<td>{pct(r.fills/current.rejects)}</td>:<>
           <td title={money(r.net/100,2)}>{compactMoney(r.net/100)}</td>

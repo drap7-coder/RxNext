@@ -1,3 +1,4 @@
+import { percentLabel } from "../format";
 import { generateLedger, reconcile } from "./ledger";
 import { demoClaimsSnapshot } from "@/lib/claims/demo";
 import type { PbmClaimsSnapshot } from "@/lib/claims/types";
@@ -33,6 +34,7 @@ function usd(value: number, digits = 0): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
+    currencySign: "accounting",
     notation: Math.abs(value) >= 1_000_000 ? "compact" : "standard",
     maximumFractionDigits: Math.abs(value) >= 1_000_000 ? 2 : digits,
   }).format(value);
@@ -139,7 +141,7 @@ export function buildProjectionSnapshot(raw: DemoProjectionInputs) {
       periodLabel: "Illustrative year 1",
       populationLives: input.lives,
       basis: "User-entered assumptions · Illustrative",
-      comparison: `${input.trendPercent.toFixed(1)}% trend projection`,
+      comparison: `${percentLabel(input.trendPercent)} trend projection`,
     },
     kpis: [
       {
@@ -149,7 +151,6 @@ export function buildProjectionSnapshot(raw: DemoProjectionInputs) {
         delta: monthlyDelta,
         deltaLabel: "vs. current baseline",
         percent: input.trendPercent,
-        higherIsWorse: true,
       },
       {
         id: "net-pmpm",
@@ -159,7 +160,6 @@ export function buildProjectionSnapshot(raw: DemoProjectionInputs) {
         deltaDigits: 2,
         deltaLabel: "vs. current baseline",
         percent: input.trendPercent,
-        higherIsWorse: true,
       },
       {
         id: "forecast",
@@ -168,7 +168,6 @@ export function buildProjectionSnapshot(raw: DemoProjectionInputs) {
         delta: monthlyDelta * 12,
         deltaLabel: "annualized variance",
         percent: input.trendPercent,
-        higherIsWorse: true,
       },
       {
         id: "explained",
@@ -176,9 +175,7 @@ export function buildProjectionSnapshot(raw: DemoProjectionInputs) {
         valueLabel: "91.8%",
         delta: explainedDelta,
         deltaLabel: "allocated to illustrative drivers",
-        higherIsWorse: true,
         chipLabel: "Projection",
-        chipTone: "neutral",
       },
     ],
     drivers,

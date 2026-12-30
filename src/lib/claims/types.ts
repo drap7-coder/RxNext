@@ -21,10 +21,7 @@ export type ReportKpi = {
   deltaDigits?: number;
   deltaLabel: string;
   percent?: number;
-  /** Cost KPIs: higher is worse. Savings / explained value: higher is better. */
-  higherIsWorse: boolean | null;
   chipLabel?: string;
-  chipTone?: "favorable" | "adverse" | "neutral";
 };
 
 /** Normalized pharmacy claims analytics snapshot for Reports + Opportunities. */

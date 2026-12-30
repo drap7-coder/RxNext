@@ -79,7 +79,7 @@ export function Sensitivity({annual,record,update}:CaseProps){
       <div className="driver-months">{points.map(p=>{
         const n=economics(annual,{...record,progress:p}).simulated;
         return <button key={p} aria-pressed={p===record.progress} title={netResult(n).summary} aria-label={p+"% attainment, "+netResult(n).summary} onClick={()=>update({progress:p})}>
-          <span>{Math.abs(n)>=0.5 && <i className={changeClass(n,"savings",0)} style={{height:Math.abs(n)*48/max+"%",[n<0?"top":"bottom"]:"50%",background:"currentColor"}}/>}</span>{p}%
+          <span>{Math.abs(n)>=0.5 && <i className={changeClass(n,0)} style={{height:Math.abs(n)*48/max+"%",[n<0?"top":"bottom"]:"50%",background:"currentColor"}}/>}</span>{p}%
         </button>
       })}</div>
     </div>

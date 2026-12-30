@@ -56,16 +56,16 @@ a:focus-visible {
   color: var(--rx-ink);
 }
 
-/* Color reflects impact. Arrows describe numeric movement, including neutral activity. */
+/* Arrows and colors show numeric direction. Absolute amounts use the surrounding text color. */
 :root {
-  --adverse: #b4233c;
-  --favorable: #04734d;
+  --negative: #b4233c;
+  --positive: #04734d;
   --neutral: #475569;
 }
 .s-hero, .s-show, .cost-story, .viz, .review-chart.night,
 .report-highlights > div:first-child {
-  --adverse: #ffafb8;
-  --favorable: #77f0bf;
+  --negative: #ffafb8;
+  --positive: #77f0bf;
   --neutral: #e0eaff;
 }
 .metric-change {
@@ -73,10 +73,10 @@ a:focus-visible {
   white-space: nowrap;
   letter-spacing: inherit;
 }
-.delta--adverse { color: var(--adverse) !important }
-.delta--favorable { color: var(--favorable) !important }
+.delta--negative { color: var(--negative) !important }
+.delta--positive { color: var(--positive) !important }
 .delta--neutral { color: var(--neutral) !important }
 svg .metric-change { fill: currentColor }
-.trend-summary strong.delta--favorable { background: #ddf9ee }
-.trend-summary strong.delta--adverse { background: #ffe6ea }
+.trend-summary strong.delta--positive { background: #ddf9ee }
+.trend-summary strong.delta--negative { background: #ffe6ea }
 .trend-summary strong.delta--neutral { background: #edf2fa }

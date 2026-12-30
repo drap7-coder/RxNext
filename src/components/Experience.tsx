@@ -394,7 +394,7 @@ export function Experience() {
                   <td>{k}</td>
                   <td>
                     {typeof v === "number"
-                      ? <Change value={v} format="percent" kind={k === "Days supplied trend" ? "neutral" : "cost"} />
+                      ? <Change value={v} format="percent" />
                       : v}
                   </td>
                   <td>{target}</td>

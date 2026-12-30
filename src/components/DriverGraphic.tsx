@@ -178,8 +178,8 @@ export function DriverGraphic({
       </div>
       <div>
         <div className="cost-key">
-          <span className="delta--adverse">↑ Higher cost</span>
-          <span className="delta--favorable">↓ Lower cost</span>
+          <span className="delta--positive">↑ Higher cost</span>
+          <span className="delta--negative">↓ Lower cost</span>
         </div>
         {[
           ...drivers.map((x) => x.name),

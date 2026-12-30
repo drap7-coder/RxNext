@@ -172,8 +172,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
         </div>
         <div className="rank-scroll"><table><thead><tr><th>2024 costs and credits</th><th>Contract</th><th>Scenario</th><th>Scenario vs contract</th></tr></thead>
           <tbody>{metrics.map(([label,key])=><tr key={key}><td>{label}</td><td>{usd(base[key])}</td><td>{usd(result[key])}</td><td>
-            <Change value={(result[key]-base[key])/100} format="money" digits={2}
-              kind={key==="balance"?"neutral":key==="earned"||key==="received"?"savings":"cost"} />
+            <Change value={(result[key]-base[key])/100} format="money" digits={2} />
           </td></tr>)}
           <tr><th>Settled PMPM</th><td>{usd(base.settled/current.lives)}</td><td>{usd(result.settled/current.lives)}</td><td><Change value={planChange/current.lives/100} format="money" digits={2} /></td></tr></tbody>
         </table></div>

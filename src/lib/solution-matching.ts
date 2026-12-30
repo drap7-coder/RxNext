@@ -1,3 +1,4 @@
+import { percentLabel } from "./format";
 import type { DemoProjectionInputs } from "@/lib/claims";
 import type { Opportunity } from "@/lib/opportunities";
 import { solutionScore, type Objective, type Solution } from "@/lib/solutions";
@@ -25,7 +26,7 @@ export function detectOpportunityGaps(
       {
         id: "glp-trend",
         label: "GLP-1 trend pressure",
-        observed: `${projection.trendPercent.toFixed(1)}% projected trend`,
+        observed: `${percentLabel(projection.trendPercent)} projected trend`,
         target: "≤8.0% managed trend",
         difference: trendGap,
         objectives: ["glp1", "lower-cost", "member-experience"],
@@ -152,7 +153,7 @@ export function detectOpportunityGaps(
     {
       id: "net-cost",
       label: "Net-cost trend",
-      observed: `${projection.trendPercent.toFixed(1)}% projected trend`,
+      observed: `${percentLabel(projection.trendPercent)} projected trend`,
       target: "≤8.0% reference trend",
       difference: trendGap,
       objectives: ["lower-cost", "transparency", "fast-launch"],

@@ -8,16 +8,24 @@ export function money(n: number, digits = 0) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
+    currencySign: "accounting",
     maximumFractionDigits: digits,
-  }).format(visibleValue(n, digits)).replace("-", "−");
+  }).format(visibleValue(n, digits));
 }
 
 export function compactMoney(n: number): string {
   if (!Number.isFinite(n)) return "—";
-  if (n < 0) return visibleValue(n, 0) ? "−" + compactMoney(-n) : "$0";
+  if (n < 0) return visibleValue(n, 0) ? "(" + compactMoney(-n) + ")" : "$0";
   if (n >= 999_500) return `$${(n / 1_000_000).toFixed(2)}M`;
   if (n >= 1_000) return `$${Math.round(n / 1_000)}k`;
   return money(n);
+}
+
+export function percentLabel(points: number) {
+  if (!Number.isFinite(points)) return "—";
+  const value = visibleValue(points, 1);
+  const body = Math.abs(value).toFixed(1) + "%";
+  return value < 0 ? "(" + body + ")" : body;
 }
 
 export type ChangeFormat = "money" | "compact" | "percent" | "points" | "count";
@@ -35,7 +43,7 @@ export function changeDisplay(value: number, format: ChangeFormat = "compact", d
   const arrow = shown > 0 ? "↑ " : shown < 0 ? "↓ " : "";
   const direction = shown > 0 ? "Increase of " : "Decrease of ";
   const label = shown ? direction + magnitude.replace(" pts", " percentage points") : "No change";
-  return { text: arrow + magnitude, label, precision };
+  return { text: arrow + (shown < 0 ? "(" + magnitude + ")" : magnitude), label, precision };
 }
 
 export const pct = (n: number) => (100 * n).toFixed(1) + "%";

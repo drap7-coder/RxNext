@@ -23,6 +23,7 @@ function compactMoney(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
+    currencySign: "accounting",
     notation: "compact",
     maximumFractionDigits: 2,
   }).format(value);
@@ -39,7 +40,6 @@ function metric(
   delta: number,
   deltaFormat: ReportKpi["deltaFormat"],
   deltaLabel: string,
-  higherIsWorse: boolean | null,
   deltaDigits?: number,
 ): ReportKpi {
   return {
@@ -50,9 +50,7 @@ function metric(
     deltaFormat,
     deltaDigits,
     deltaLabel,
-    higherIsWorse,
     chipLabel: "Modeled",
-    chipTone: "neutral",
   };
 }
 
@@ -98,10 +96,10 @@ export function buildReportViewModel(
       ...defaultModel,
       description: "Modeled prescription volume, utilization intensity, and emerging demand signals.",
       kpis: [
-        metric("scripts", "Projected monthly scripts", scripts.toLocaleString(), 8.2, "percent", "vs. current run rate", null),
-        metric("utilizers", "Active utilizers", utilizers.toLocaleString(), 4.7, "percent", "vs. current population", null),
-        metric("rx-member", "Scripts per member", "1.18", 0.09, "count", "per member", null, 2),
-        metric("adherence", "Modeled adherence", "82.4%", 2.1, "points", "opportunity-adjusted", false),
+        metric("scripts", "Projected monthly scripts", scripts.toLocaleString(), 8.2, "percent", "vs. current run rate"),
+        metric("utilizers", "Active utilizers", utilizers.toLocaleString(), 4.7, "percent", "vs. current population"),
+        metric("rx-member", "Scripts per member", "1.18", 0.09, "count", "per member", 2),
+        metric("adherence", "Modeled adherence", "82.4%", 2.1, "points", "opportunity-adjusted"),
       ],
       trendEyebrow: "Utilization projection",
       trendTitle: "Prescription volume",
@@ -122,10 +120,10 @@ export function buildReportViewModel(
       ...defaultModel,
       description: "Specialty exposure, site-of-care pressure, and modeled intervention value.",
       kpis: [
-        metric("share", "Specialty share", percent(projection.specialtySharePercent, 0), projection.specialtySharePercent - 48, "points", "vs. benchmark", null),
-        metric("specialty-spend", "Annual specialty spend", compactMoney(specialtySpend), specialtySpend - projection.annualSpend * 0.48, "compact", "vs. 48% benchmark", true),
-        metric("site-care", "Site-of-care exposure", compactMoney(opportunity * 12), opportunity * 12, "absolute", "annualized", null),
-        metric("specialty-opportunity", "Modeled opportunity", compactMoney(Math.max(0,opportunity) * 12 * 0.32), Math.max(0,opportunity) * 12 * 0.32, "absolute", "addressable range", null),
+        metric("share", "Specialty share", percent(projection.specialtySharePercent, 0), projection.specialtySharePercent - 48, "points", "vs. benchmark"),
+        metric("specialty-spend", "Annual specialty spend", compactMoney(specialtySpend), specialtySpend - projection.annualSpend * 0.48, "compact", "vs. 48% benchmark"),
+        metric("site-care", "Site-of-care exposure", compactMoney(opportunity * 12), opportunity * 12, "absolute", "annualized"),
+        metric("specialty-opportunity", "Modeled opportunity", compactMoney(Math.max(0,opportunity) * 12 * 0.32), Math.max(0,opportunity) * 12 * 0.32, "absolute", "addressable range"),
       ],
       trendEyebrow: "Specialty projection",
       trendTitle: "Specialty spend trajectory",
@@ -145,10 +143,10 @@ export function buildReportViewModel(
       ...defaultModel,
       description: "Illustrative formulary efficiency, preferred-product adoption, and leakage exposure.",
       kpis: [
-        metric("gdr", "Generic dispensing rate", "88.2%", 1.4, "points", "vs. current estimate", false),
-        metric("preferred", "Preferred utilization", "84.7%", -3.6, "points", "vs. modeled target", false),
-        metric("leakage", "Nonpreferred leakage", compactMoney(biosimilar * 12), biosimilar * 12, "absolute", "annualized exposure", null),
-        metric("conversion", "Modeled conversion value", compactMoney(Math.max(0,biosimilar) * 12 * 0.38), Math.max(0,biosimilar) * 12 * 0.38, "absolute", "addressable", null),
+        metric("gdr", "Generic dispensing rate", "88.2%", 1.4, "points", "vs. current estimate"),
+        metric("preferred", "Preferred utilization", "84.7%", -3.6, "points", "vs. modeled target"),
+        metric("leakage", "Nonpreferred leakage", compactMoney(biosimilar * 12), biosimilar * 12, "absolute", "annualized exposure"),
+        metric("conversion", "Modeled conversion value", compactMoney(Math.max(0,biosimilar) * 12 * 0.38), Math.max(0,biosimilar) * 12 * 0.38, "absolute", "addressable"),
       ],
       trendEyebrow: "Formulary projection",
       trendTitle: "Preferred-product adoption",
@@ -168,10 +166,10 @@ export function buildReportViewModel(
     ...defaultModel,
     description: "Estimated rebate yield, settlement timing, and guarantee exposure under demo assumptions.",
     kpis: [
-      metric("rebates", "Estimated annual rebates", compactMoney(estimatedRebates), estimatedRebates, "absolute", "illustrative gross value", null),
-      metric("yield", "Estimated rebate yield", "18.0%", 1.2, "points", "vs. modeled baseline", false),
-      metric("timing", "Settlement timing exposure", compactMoney(rebate * 12), rebate * 12, "absolute", "annualized", null),
-      metric("guarantee", "Guarantee confidence", "92.0%", 8, "absolute", "8 points of uncertainty", null),
+      metric("rebates", "Estimated annual rebates", compactMoney(estimatedRebates), estimatedRebates, "absolute", "illustrative gross value"),
+      metric("yield", "Estimated rebate yield", "18.0%", 1.2, "points", "vs. modeled baseline"),
+      metric("timing", "Settlement timing exposure", compactMoney(rebate * 12), rebate * 12, "absolute", "annualized"),
+      metric("guarantee", "Guarantee confidence", "92.0%", 8, "absolute", "8 points of uncertainty"),
     ],
     trendEyebrow: "Rebate projection",
     trendTitle: "Gross-to-net realization",

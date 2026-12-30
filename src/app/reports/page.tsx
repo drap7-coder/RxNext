@@ -16,7 +16,6 @@ import {
 } from "@/lib/claims";
 import { money } from "@/lib/format";
 import { Change } from "@/components/Change";
-import { toneClass } from "@/lib/metric-tone";
 import { reportViews, type ReportView } from "@/lib/report-data";
 import { buildReportViewModel } from "@/lib/report-view";
 import "../product.css";
@@ -239,21 +238,20 @@ function Scenario() {
 
           <div className="report-kpis">
             {viewModel.kpis.map((kpi) => {
-              const kind = kpi.higherIsWorse == null ? "neutral" : kpi.higherIsWorse ? "cost" : "savings";
               return (
                 <article key={kpi.id}>
                   <span>{kpi.label}</span>
                   <strong>{kpi.valueLabel}</strong>
                   <p>
                     {kpi.deltaFormat !== "absolute" && (
-                      <Change as="b" value={kpi.delta} kind={kind} format={kpi.deltaFormat ?? "money"} digits={kpi.deltaDigits} />
+                      <Change as="b" value={kpi.delta} format={kpi.deltaFormat ?? "money"} digits={kpi.deltaDigits} />
                     )}{" "}
                     {kpi.deltaLabel}
                   </p>
                   {kpi.chipLabel ? (
-                    <small className={toneClass(kpi.chipTone ?? "neutral")}>{kpi.chipLabel}</small>
+                    <small className="delta--neutral">{kpi.chipLabel}</small>
                   ) : kpi.percent != null ? (
-                    <Change as="small" value={kpi.percent} kind={kind} format="percent" />
+                    <Change as="small" value={kpi.percent} format="percent" />
                   ) : null}
                 </article>
               );
