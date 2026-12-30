@@ -5,7 +5,7 @@ import {
   employer,
   historyFor,
 } from "@/lib/employer";
-import { caseKey, readCase, readSelectedPlan, steps, economics } from "@/lib/studio";
+import { caseKey, readCase, readSelectedPlan, economics } from "@/lib/studio";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -13,10 +13,11 @@ import { AppShell } from "@/components/AppShell";
 import {
   type DemoProjectionInputs,
 } from "@/lib/claims";
-import { compactMoney, money } from "@/lib/format";
+import { summaryMoney } from "@/lib/format";
 import { netResult } from "@/lib/metric-tone";
 import { Change } from "@/components/Change";
-import { summarize } from "@/lib/opportunities";
+import { PortfolioBuilder, PortfolioSwitch } from "@/components/Portfolio";
+import { usePortfolio } from "@/components/usePortfolio";
 import { ClaimProof } from "@/components/ClaimProof";
 import { ContractComparison } from "@/components/ContractModel";
 import { Decision } from "@/components/Decision";
@@ -26,7 +27,7 @@ import {
   rankSolutionsForGaps,
 } from "@/lib/solution-matching";
 import "../product.css";
-import {Portfolio,Shortlist} from "@/components/ReviewCharts";
+import {Shortlist} from "@/components/ReviewCharts";
 
 type ModelFilter = "all" | "navigation" | "specialty" | "transparent";
 type WorkspaceTab = "candidates" | "diligence" | "economics" | "decision";
@@ -133,13 +134,10 @@ function Pipeline({
     [projectionInputs],
   );
   const historyMode = historyFor(projectionInputs);
-  const portfolioTotals = summarize(opportunities);
   const worklist = opportunities.map(item => ({
     item, record: readCase(projectionInputs, item.id, item.owner),
   }));
-  const totalNet = worklist.reduce((sum,{item,record})=>sum+Math.round(economics(item.annual,record).simulated*100),0)/100;
-  const earliest = worklist.filter(x => x.record.due)
-    .sort((a,b) => a.record.due.localeCompare(b.record.due))[0];
+  const portfolio = usePortfolio(projectionInputs,worklist);
   const [opportunityId, setOpportunityId] = useState<string | null>(
     initial || null,
   );
@@ -245,8 +243,9 @@ function Pipeline({
     }
   }
   function sendToPlan() {
-    if (!saveCase()) return;
-    router.push("/?view=actions&driver=" + opportunity?.id);
+    if (!opportunity || !saveCase()) return;
+    if (!portfolio.selected.some(r=>r.item.id===opportunity.id) && !portfolio.toggle(opportunity.id)) return;
+    router.push("/?view=actions&driver=" + opportunity.id);
   }
   function advance() {
     const next = Math.min(stage + 1, gates.length);
@@ -309,7 +308,7 @@ function Pipeline({
           <span>Opportunities</span>
           <b>/</b>
           <strong>
-            {opportunity ? opportunity.code : "Solution evaluation"}
+            {opportunity ? opportunity.code : "Portfolio"}
           </strong>
         </>
       }
@@ -321,18 +320,18 @@ function Pipeline({
       }
     >
       <section className="beta-page">
-        <header className="beta-title">
+        <header className={opportunity?"beta-title":"beta-title pf-page-title"}>
           <div>
             <span>
               {opportunity
                 ? `03 / OPPORTUNITIES · ${opportunity.code}`
-                : "SYNTHETIC PORTFOLIO"}
+                : "03 / SYNTHETIC PORTFOLIO"}
             </span>
             <h1>{opportunity ? opportunity.name : "Opportunities"}</h1>
             <p>
               {opportunity
                 ? screen ? "Compare 2024 fills with a fictional net offer. Validate pricing, eligibility and adoption before committing."
-                  : opportunity.annual ? "Average monthly exposure "+money(opportunity.value) : "Monitor this projected driver."
+                  : opportunity.annual ? "Average monthly exposure "+summaryMoney(opportunity.value) : "Monitor this projected driver."
                 : historyMode ? historyMode.portfolio.totalFills.toLocaleString("en-US")+" paid fills after reversals · "+historyMode.portfolio.members.toLocaleString("en-US")+
                   (historyMode.control ? " member" : " distinct members")+" · "+historyMode.portfolio.overlaps.toLocaleString("en-US")+" fills with competing quotes, counted once"
                   : "Prioritize pharmacy interventions across cost, clinical impact, and execution readiness"}
@@ -344,6 +343,7 @@ function Pipeline({
                 <button
                   type="button"
                   onClick={() => {
+                    window.scrollTo(0,0);
                     setOpportunityId(null);
                     history.pushState(null, "", "/solutions");
                   }}
@@ -356,9 +356,6 @@ function Pipeline({
               </>
             ) : (
               <>
-                <button type="button" onClick={() => window.print()}>
-                  Print brief
-                </button>
                 <Link className="button-link" href="/reports">
                   Review spend drivers
                 </Link>
@@ -367,6 +364,7 @@ function Pipeline({
           </div>
         </header>
 
+        {opportunity && <PortfolioSwitch p={portfolio} id={opportunity.id}/>}
         {screen && historyMode && workspace==="candidates" &&
           <ClaimProof key={screen.id} screen={screen} control={historyMode.control}/>}
         {opportunity && workspace==="candidates" && <Shortlist
@@ -428,7 +426,7 @@ function Pipeline({
               {historyMode ? (
                 <article>
                   <span>2024 · Annual price comparison</span>
-                  <strong>{money(annualBase,2)}</strong>
+                  <strong>{summaryMoney(annualBase)}</strong>
                   <small>Potential before program costs at full adoption. The largest eligible discount wins each fill.</small>
                   <button onClick={()=>{setWorkspace("candidates");window.scrollTo(0,0)}}>Trace to priced claims →</button>
                 </article>
@@ -460,67 +458,7 @@ function Pipeline({
 
         {!opportunity ? (
           <section className="portfolio-pipeline">
-            <Portfolio items={opportunities} open={openOpportunity} priced={!!historyMode}/>
-            <div className="portfolio-overview">
-              <article>
-                <span>{historyMode ? "Monthly gross potential" : "Monthly exposure"}</span>
-                <strong>{money(portfolioTotals.identifiedValue)}</strong>
-                <small>
-                  Across {opportunities.filter(o=>o.annual>0).length} {historyMode ? "priced alternatives" : "positive drivers"}
-                </small>
-              </article>
-              <article>
-                <span>{historyMode ? "Annual gross potential" : "Annualized exposure"}</span>
-                <strong>{historyMode ? money(portfolioTotals.annualExposure,2) : compactMoney(portfolioTotals.annualExposure)}</strong>
-                <small>{historyMode ? "Before adoption and costs" : "Positive changes only"}</small>
-              </article>
-              <article>
-                <span>In client review or later</span>
-                <strong>{worklist.filter(x=>x.record.stage>0).length}</strong>
-                <small>Saved action plans</small>
-              </article>
-              <article>
-                {historyMode ? <>
-                  <span>Modeled year-one net</span>
-                  <strong className={netResult(totalNet).className}>{money(totalNet,2)}</strong>
-                  <small>Saved assumptions · all program costs</small>
-                </> : <>
-                <span>Next deadline</span>
-                <strong>{earliest?.record.due || "Unset"}</strong>
-                <small>{earliest?.item.driver || "No deadline"}</small></>}
-              </article>
-            </div>
-
-            <div className="opportunity-list">
-              <header>
-                <div>
-                  <span>REVIEWS AND MONITORING</span>
-                  <h2>Ranked by {historyMode ? "annual gross potential" : "monthly exposure"}</h2>
-                </div>
-                <span>Highest first</span>
-              </header>
-              {worklist.map(({item,record}, index) => (
-                <button
-                  className="opportunity-row"
-                  key={item.id}
-                  type="button"
-                  onClick={() => openOpportunity(item.id)}
-                >
-                  <i>{String(index + 1).padStart(2, "0")}</i>
-                  <div>
-                    <b>{item.name}</b>
-                    <span>
-                      {item.screen ? item.screen.fills.toLocaleString("en-US")+" fills · "+item.screen.members.toLocaleString("en-US")+" "+(item.screen.members===1?"member":"members") : item.driver+" · "+item.code}
-                    </span>
-                  </div>
-                  <strong>{money(item.screen ? item.annual : item.value)}</strong>
-                  <span>{record.owner || "Unassigned"}</span>
-                  <em>{record.stage ? steps[record.stage] : item.stage}</em>
-                  <small>{record.due || "Unset"}</small>
-                  <u>Open →</u>
-                </button>
-              ))}
-            </div>
+            <PortfolioBuilder p={portfolio} open={openOpportunity}/>
             {historyMode && <ContractComparison report={historyMode}/>}
           </section>
         ) : null}
@@ -757,7 +695,7 @@ function Pipeline({
                     <h2>Year-one intervention case</h2>
                   </div>
                   <span>
-                    {screen ? money(annualBase,2)+" potential × adoption × share of quoted savings, less costs." : "Exposure × adoption × reduction, less costs."}
+                    {screen ? summaryMoney(annualBase)+" potential × adoption × share of quoted savings, less costs." : "Exposure × adoption × reduction, less costs."}
                   </span>
                 </header>
                 <div className="scenario-body">
@@ -786,7 +724,7 @@ function Pipeline({
                     </label>
                     <label>
                       <span>Annual vendor fee</span>
-                      <b>{money(fee)}</b>
+                      <b>{summaryMoney(fee)}</b>
                       <input
                         type="number" min={0} step="0.01"
                         value={fee}
@@ -797,7 +735,7 @@ function Pipeline({
                     </label>
                     <label>
                       <span>Implementation cost</span>
-                      <b>{money(implementation)}</b>
+                      <b>{summaryMoney(implementation)}</b>
                       <input
                         type="number" min={0} step="0.01"
                         value={implementation}
@@ -819,9 +757,9 @@ function Pipeline({
                     ))}
                     <footer>
                       <span>Gross savings</span>
-                      <b>{money(gross,2)}</b>
+                      <b>{summaryMoney(gross)}</b>
                       <span>Total cost</span>
-                      <b>{money(totalCost)}</b>
+                      <b>{summaryMoney(totalCost)}</b>
                     </footer>
                   </div>
                 </div>

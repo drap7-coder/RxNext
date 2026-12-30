@@ -1,4 +1,4 @@
-import { money, visibleValue } from "./format";
+import { summaryMoney, visibleValue } from "./format";
 
 /** Color follows the displayed sign for all changes, including costs, savings and utilization. */
 export function changeClass(value: number, digits = 2) {
@@ -13,9 +13,9 @@ export function netResult(value: number) {
     : shown > 0 ? "Net savings" : shown < 0 ? "Net loss" : "Break-even";
   return {
     label,
-    amount: money(value),
+    amount: summaryMoney(value),
     // In prose, the word "loss" already supplies the direction.
-    summary: Number.isFinite(value) && shown ? label + " of " + money(Math.abs(value)) : label,
+    summary: Number.isFinite(value) && shown ? label + " of " + summaryMoney(Math.abs(value)) : label,
     className: changeClass(value, 0),
   };
 }

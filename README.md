@@ -89,6 +89,22 @@ Full contract scenarios are separate alternatives. Clinical suitability,
 access and real prices would need independent validation. All vendors, offers,
 rankings and outcome scenarios are illustrative.
 
+## Choose an opportunity portfolio
+
+Open `/solutions?client=summit` to select offers. The two largest gross
+opportunities are selected by default. They cover 2,936 fills and 345 unique
+members. The default case shows $1.45M gross and $590K modeled net. Expand
+**Exact amounts** for the unrounded totals. Changing the selection never
+reassigns a fill to a different offer. The build groups members by the exact
+set of offers on their winning fills, so each member counts once in any subset.
+
+The portfolio action plan and printable client brief use the selected offers
+and the same saved assumptions as each individual review. Removing an offer
+preserves its notes and assumptions. Selections are local to each employer
+and browser. No measured savings or medical benefit claims are included.
+Run `node scripts/check-portfolio.mjs` with BASE_URL set to the running site
+to verify the selection, print view, ownership and handoff on desktop and mobile.
+
 ## Published context
 
 [Navitus 2024 commercial snapshot](https://navitus.com/drug-trend-reports/2024-snapshot/)

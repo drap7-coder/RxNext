@@ -45,6 +45,20 @@ function report(control, year) {
       }
     }
   }
+  // Count each distinct set of winning interventions once per member.
+  // Any selection can be unioned exactly without shipping identifiers to the UI.
+  const cohorts = new Map();
+  for (const member of eligible) {
+    const ids = [...byId.values()].filter(o=>o.members.has(member)).map(o=>o.id).sort();
+    const key = ids.join(",");
+    const cohort = cohorts.get(key) ?? {ids, count:0};
+    cohort.count++;
+    cohorts.set(key,cohort);
+  }
+  const coverage = [...cohorts.values()];
+  assert.equal(coverage.reduce((n,c)=>n+c.count,0),eligible.size);
+  for (const o of byId.values())
+    assert.equal(coverage.reduce((n,c)=>n+(c.ids.includes(o.id)?c.count:0),0),o.members.size);
   const items = [...byId.values()].sort((a,b)=>b.saving-a.saving).map(item=>{
     assert.equal(item.current-item.alternative,item.saving);
     return {...item, members:item.members.size, months:Object.values(item.months)};
@@ -54,7 +68,7 @@ function report(control, year) {
   if (control) assert.equal(saving,120000);
   console.log(control?"Control":"Summit",year,{totalFills,members:eligible.size,matched:seen.size,overlaps,saving});
   console.table(items.map(({id,members,fills,current,alternative,saving})=>({id,members,fills,current,alternative,saving})));
-  return {totalFills,members:eligible.size,matched:seen.size,overlaps,saving,items};
+  return {totalFills,members:eligible.size,matched:seen.size,overlaps,saving,items,coverage};
 }
 report(true,2023);
 const control = report(true,2024);

@@ -47,6 +47,7 @@ try {
   await link("Analytics");
   await page.locator("#financials").waitFor();
   await check(".control-check", /24 of 24 months match/);
+  await page.getByLabel("Show exact annual dollars").check();
   await check("#bridge", /\$12,000.00\s+\$12,000.00/);
   await check('[data-component="net"]', /\$1,000.00\s+\$1,000.00/);
   await button("Annual totals");
@@ -110,7 +111,7 @@ try {
   console.log("24 months, two annual archives, eligibility, history, contract replay and all six analytics tabs reconciled");
   await link("Opportunities");
   await page.locator(".claim-proof").waitFor();
-  await check(".claim-proof",/\$1,200.00 potential annual savings/);
+  await check(".claim-proof",/\$1,200 potential annual savings/);
   await button("Inspect priced fills 2024-12");
   await page.locator(".proof-scroll tbody tr").first().waitFor();
   await check(".proof-scroll", /\$900.00/);

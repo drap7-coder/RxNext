@@ -101,6 +101,14 @@
         ],
         "firstFills": 1
       }
+    ],
+    "coverage": [
+      {
+        "ids": [
+          "glp1"
+        ],
+        "count": 1
+      }
     ]
   },
   "summit": {
@@ -774,6 +782,262 @@
           }
         ],
         "firstFills": 38489
+      }
+    ],
+    "coverage": [
+      {
+        "ids": [
+          "contract",
+          "other"
+        ],
+        "count": 1432
+      },
+      {
+        "ids": [
+          "contract"
+        ],
+        "count": 13210
+      },
+      {
+        "ids": [
+          "generic"
+        ],
+        "count": 23
+      },
+      {
+        "ids": [
+          "other"
+        ],
+        "count": 255
+      },
+      {
+        "ids": [
+          "contract",
+          "network"
+        ],
+        "count": 882
+      },
+      {
+        "ids": [
+          "contract",
+          "glp1"
+        ],
+        "count": 652
+      },
+      {
+        "ids": [
+          "glp1"
+        ],
+        "count": 136
+      },
+      {
+        "ids": [
+          "contract",
+          "generic"
+        ],
+        "count": 71
+      },
+      {
+        "ids": [
+          "network"
+        ],
+        "count": 513
+      },
+      {
+        "ids": [
+          "specialty"
+        ],
+        "count": 73
+      },
+      {
+        "ids": [
+          "contract",
+          "specialty"
+        ],
+        "count": 134
+      },
+      {
+        "ids": [
+          "biosimilar",
+          "contract"
+        ],
+        "count": 59
+      },
+      {
+        "ids": [
+          "contract",
+          "glp1",
+          "specialty"
+        ],
+        "count": 6
+      },
+      {
+        "ids": [
+          "generic",
+          "specialty"
+        ],
+        "count": 1
+      },
+      {
+        "ids": [
+          "network",
+          "specialty"
+        ],
+        "count": 6
+      },
+      {
+        "ids": [
+          "contract",
+          "glp1",
+          "other"
+        ],
+        "count": 87
+      },
+      {
+        "ids": [
+          "contract",
+          "network",
+          "other"
+        ],
+        "count": 28
+      },
+      {
+        "ids": [
+          "contract",
+          "generic",
+          "specialty"
+        ],
+        "count": 3
+      },
+      {
+        "ids": [
+          "contract",
+          "generic",
+          "network"
+        ],
+        "count": 9
+      },
+      {
+        "ids": [
+          "contract",
+          "other",
+          "specialty"
+        ],
+        "count": 25
+      },
+      {
+        "ids": [
+          "contract",
+          "generic",
+          "glp1"
+        ],
+        "count": 4
+      },
+      {
+        "ids": [
+          "network",
+          "other"
+        ],
+        "count": 12
+      },
+      {
+        "ids": [
+          "glp1",
+          "other"
+        ],
+        "count": 10
+      },
+      {
+        "ids": [
+          "other",
+          "specialty"
+        ],
+        "count": 4
+      },
+      {
+        "ids": [
+          "contract",
+          "glp1",
+          "other",
+          "specialty"
+        ],
+        "count": 2
+      },
+      {
+        "ids": [
+          "biosimilar",
+          "contract",
+          "network"
+        ],
+        "count": 4
+      },
+      {
+        "ids": [
+          "biosimilar",
+          "contract",
+          "glp1"
+        ],
+        "count": 3
+      },
+      {
+        "ids": [
+          "contract",
+          "network",
+          "specialty"
+        ],
+        "count": 7
+      },
+      {
+        "ids": [
+          "biosimilar",
+          "contract",
+          "other"
+        ],
+        "count": 5
+      },
+      {
+        "ids": [
+          "generic",
+          "network"
+        ],
+        "count": 1
+      },
+      {
+        "ids": [
+          "glp1",
+          "specialty"
+        ],
+        "count": 1
+      },
+      {
+        "ids": [
+          "biosimilar"
+        ],
+        "count": 9
+      },
+      {
+        "ids": [
+          "contract",
+          "generic",
+          "network",
+          "specialty"
+        ],
+        "count": 1
+      },
+      {
+        "ids": [
+          "network",
+          "other",
+          "specialty"
+        ],
+        "count": 1
+      },
+      {
+        "ids": [
+          "biosimilar",
+          "network"
+        ],
+        "count": 1
       }
     ]
   }

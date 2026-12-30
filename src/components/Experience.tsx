@@ -20,7 +20,7 @@ import {
   prior as a, current as b, names, type ReportYear,
   type Group,
 } from "@/lib/employer";
-import { money } from "@/lib/format";
+import { money, summaryMoney } from "@/lib/format";
 import { Change } from "./Change";
 import "../app/experience.css";
 
@@ -61,7 +61,7 @@ const utilization = [
     "Generic lipid therapy days covered",
     (y: ReportYear) => y.pdcWindow ? pct(y.pdcDays / y.pdcWindow) : "—",
   ],
-  ["Rebate credit", (y: ReportYear) => usd(y.earned)],
+  ["Rebate credit", (y: ReportYear) => summaryMoney(y.earned/100)],
 ] as const;
 const benchmarks = [
   ...comparison,
@@ -112,6 +112,8 @@ export function Experience() {
   const base = claimsPath(control);
   const reader = control ? controlReader : demoReader;
   const [month, setMonth] = useState("2024-12");
+  const [exact,setExact] = useState(false);
+  const annualMoney = (cents:number)=>exact ? usd(cents) : summaryMoney(cents/100);
   const [focus, setFocus] = useState<Group>("glp1");
   const [filter, setFilter] = useState("");
   const [query, setQuery] = useState("");
@@ -322,7 +324,9 @@ export function Experience() {
           setPage(0);
           window.history.replaceState(null, "", link(month,id,"","",null).replace("#ledger","#financials"));
         }} month={month} choose={choose} focus={focus} />
-        <CostDrivers id={focus} inspect={(m,value)=>choose(m,focus,"","",true,{facet:"drug",value})}/>
+        <label className="annual-precision"><input type="checkbox" checked={exact} onChange={e=>setExact(e.target.checked)}/>
+          Show exact annual dollars</label>
+        <CostDrivers exact={exact} id={focus} inspect={(m,value)=>choose(m,focus,"","",true,{facet:"drug",value})}/>
         <div className="analytics-next">
           <strong>{names[focus]}</strong>
           <a href={"/solutions?opp=" + focus}>Compare opportunities →</a>
@@ -345,12 +349,12 @@ export function Experience() {
               {groups.map((id) => (
                 <tr key={id} className={id === focus ? "focused-driver" : undefined}>
                   <td>{names[id]}</td>
-                  <td>{usd(groupsOf(a, id))}</td>
-                  <td>{usd(groupsOf(b, id))}</td>
+                  <td>{annualMoney(groupsOf(a, id))}</td>
+                  <td>{annualMoney(groupsOf(b, id))}</td>
                   <td
                     title={money(annualDelta(id), 2)}
                   >
-                    <Change value={annualDelta(id)} />
+                    <Change value={annualDelta(id)} format={exact?"money":"summary"} digits={exact?2:0}/>
                   </td>
                   <td><Change value={trendImpact(id)} format="points" digits={2} /></td>
                   <td>
@@ -362,12 +366,12 @@ export function Experience() {
               ))}
               <tr>
                 <th>Net plan cost</th>
-                <th>{usd(a.net)}</th>
-                <th>{usd(b.net)}</th>
+                <th>{annualMoney(a.net)}</th>
+                <th>{annualMoney(b.net)}</th>
                 <th
                   title={usd(b.net - a.net)}
                 >
-                  <Change value={(b.net - a.net) / 100} />
+                  <Change value={(b.net - a.net) / 100} format={exact?"money":"summary"} digits={exact?2:0}/>
                 </th>
                 <th><Change value={employer.trendPercent} format="percent" digits={2} /></th>
                 <td />
@@ -382,7 +386,7 @@ export function Experience() {
           </p></details>
         </section>
         <div id="support">
-        <FinancialReview />
+        <FinancialReview exact={exact}/>
         {!control && <section id="bench">
           <small>Commercial reference points · source years shown</small>
           <h2>How does Summit compare?</h2>

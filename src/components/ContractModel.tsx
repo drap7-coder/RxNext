@@ -4,7 +4,7 @@ import { baseline as summitTerms, controlTerms, replay, floorKeys, type Terms } 
 import type { ReportingHistory } from "@/lib/employer";
 import { useReport } from "./ReportContext";
 import { claimsPath } from "@/lib/claims/history";
-import { compactMoney, money, pct } from "@/lib/format";
+import { compactMoney, money, pct, summaryMoney } from "@/lib/format";
 import { Change } from "./Change";
 import { Highlights, type Inspect } from "./MixReport";
 
@@ -68,9 +68,9 @@ export function ContractComparison({report}:{report:ReportingHistory}) {
   return <section className="quote-comparison" aria-label="Contract alternative">
     <small>Separate alternative · 2024 contract replay</small>
     {model ? <>
-      <h3>Plan cost {usd(model.base.settled)} → {usd(model.next.settled)}</h3>
+      <h3>Plan cost {summaryMoney(model.base.settled/100)} → {summaryMoney(model.next.settled/100)}</h3>
       <p>{model.edits}</p>
-      <p>Plan change <Change value={plan/100} format="money" digits={2}/> · Member change <Change value={member/100} format="money" digits={2}/> · Combined change <Change value={(plan+member)/100} format="money" digits={2}/></p>
+      <p>Plan change <Change value={plan/100} format="summary"/> · Member change <Change value={member/100} format="summary"/> · Combined change <Change value={(plan+member)/100} format="summary"/></p>
       {plan+member===0 && member!==0 && <b>Cost shift only. Combined savings are $0.</b>}
     </> : failed ? <p>Unable to reconcile the saved contract. Reopen the model to retry.</p> : <h3>Compare a different PBM agreement</h3>}
     <p>Repricing all {report.current.fills.toLocaleString("en-US")} fills overlaps the opportunities above. This comparison stays outside the portfolio total.</p>

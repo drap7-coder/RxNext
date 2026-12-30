@@ -13,6 +13,17 @@ export function money(n: number, digits = 0) {
   }).format(visibleValue(n, digits));
 }
 
+/** Client summaries stay compact. Claim prices and source reports use money() directly. */
+export function summaryMoney(n:number) {
+  if (!Number.isFinite(n)) return "—";
+  if (Math.abs(n)<25000) return money(n);
+  const amount = Math.abs(n);
+  const value = amount>=999500
+    ? "$"+Number((amount/1000000).toFixed(2))+"M"
+    : "$"+Math.round(amount/1000)+"K";
+  return n<0 ? "("+value+")" : value;
+}
+
 export function compactMoney(n: number): string {
   if (!Number.isFinite(n)) return "—";
   if (n < 0) return visibleValue(n, 0) ? "(" + compactMoney(-n) + ")" : "$0";
@@ -28,7 +39,7 @@ export function percentLabel(points: number) {
   return value < 0 ? "(" + body + ")" : body;
 }
 
-export type ChangeFormat = "money" | "compact" | "percent" | "points" | "count";
+export type ChangeFormat = "money" | "summary" | "compact" | "percent" | "points" | "count";
 
 /** Percent and point inputs are already scaled. Announce direction independently of the arrow. */
 export function changeDisplay(value: number, format: ChangeFormat = "compact", digits?: number) {
@@ -37,6 +48,7 @@ export function changeDisplay(value: number, format: ChangeFormat = "compact", d
   const shown = visibleValue(value, precision);
   const amount = Math.abs(shown);
   const magnitude = format === "compact" ? (amount > 0 && amount < 1 ? money(amount, 2) : compactMoney(amount))
+    : format === "summary" ? summaryMoney(amount)
     : format === "money" ? money(amount, precision)
     : amount.toLocaleString("en-US", { minimumFractionDigits: precision, maximumFractionDigits: precision }) +
       (format === "percent" ? "%" : format === "points" ? " pts" : "");

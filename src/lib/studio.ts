@@ -114,6 +114,7 @@ export function readCase(
     progress: report?.control ? 100 : 75,
     notes: "",
   };
+  if (typeof window==="undefined") return initial;
   try {
     const saved = localStorage.getItem(caseKey(plan, id));
     if (saved) return {...initial, ...JSON.parse(saved)};

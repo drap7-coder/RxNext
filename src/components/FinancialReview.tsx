@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReportYear } from "@/lib/employer";
-import { money } from "@/lib/format";
+import { money, summaryMoney } from "@/lib/format";
 import { useReport, type Mix } from "./ReportContext";
 import { Change } from "./Change";
 
@@ -30,11 +30,13 @@ const categories = [
   ["Specialty", "specialtyNet"],
 ] as const;
 
-export function FinancialReview() {
+export function FinancialReview({exact}:{exact:boolean}) {
   const { history:{prior,current,control}, mix, oldMix } = useReport();
   const before = costs(prior, oldMix);
   const after = costs(current, mix);
   const [pmpm, setPmpm] = useState(true);
+  const rounded = !pmpm && !exact;
+  const display = (n:number)=>rounded?summaryMoney(n):money(n,2);
   const unit = pmpm ? "PMPM" : "Annual";
   const dollars = (year: typeof after, cents: number) => cents / 100 / (pmpm ? year.lives : 1);
 
@@ -44,9 +46,9 @@ export function FinancialReview() {
     return (
       <tr key={key} data-component={key}>
         <th scope="row">{name}</th>
-        <td>{money(base, 2)}</td>
-        <td>{money(actual, 2)}</td>
-        <td><Change value={actual - base} format="money" digits={2} /></td>
+        <td>{display(base)}</td>
+        <td>{display(actual)}</td>
+        <td><Change value={actual - base} format={rounded?"summary":"money"} digits={rounded?0:2} /></td>
         <td>{base ? <Change value={100 * (actual / base - 1)} format="percent" /> : "—"}</td>
       </tr>
     );

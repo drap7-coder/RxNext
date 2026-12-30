@@ -492,3 +492,7 @@
   .control-check > div { grid-template-columns:45px repeat(6,1fr) }
   .control-check b { grid-row:span 2 }
 }
+
+.exp .annual-precision {display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:10px 0;color:#315482;font-size:13px;font-weight:600;cursor:pointer}
+.exp .annual-precision input {width:16px;height:16px;accent-color:#195acb}
+@media print { .exp .annual-precision {display:none} }

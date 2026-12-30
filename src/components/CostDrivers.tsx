@@ -5,7 +5,8 @@ import { names, type Group } from "@/lib/employer";
 import { Change } from "./Change";
 import "./cost-drivers.css";
 
-export function CostDrivers({ id, inspect }: {
+export function CostDrivers({ id, inspect, exact }: {
+  exact: boolean;
   id: Group;
   inspect: (month: string, product: string) => void;
 }) {
@@ -16,6 +17,7 @@ export function CostDrivers({ id, inspect }: {
   const { a, b, parts, products, change } = detail;
   const max = Math.max(1, ...parts.map(x => Math.abs(x.cents)));
   const unit = (cents: number) => cents / 100 / (pmpm ? current.lives : 1);
+  const display = pmpm || exact ? { format:"money" as const, digits:2 } : { format:"summary" as const };
   const number = (n: number) => n.toLocaleString("en-US");
   return <section aria-label="Cost attribution" className="attribution-bridge">
     <div className="rank-heading">
@@ -32,22 +34,22 @@ export function CostDrivers({ id, inspect }: {
           <span className="attribution-track" aria-hidden="true">
             <i style={{width: Math.abs(cents) / max * 50 + "%", [cents<0?"right":"left"]:"50%"}} />
           </span>
-          <Change as="b" value={unit(cents)} format="money" digits={2}/>
+          <Change as="b" value={unit(cents)} {...display}/>
         </div>)}
         <div className="attribution-total">Plan impact {pmpm ? "PMPM" : "per year"}
-          <Change as="strong" value={unit(change)} format="money" digits={2}/></div>
+          <Change as="strong" value={unit(change)} {...display}/></div>
       </div>
       <div>
         <small>Largest product changes · {pmpm ? "PMPM" : "annual"}</small>
         {products.slice(0,3).map(({name, cents, month})=>
           <button type="button" title={"Inspect " + month + " claims for " + name} key={name} onClick={()=>inspect(month,name)}>
-            <span>{name} ↗</span><Change value={unit(cents)} format="money" digits={2}/>
+            <span>{name} ↗</span><Change value={unit(cents)} {...display}/>
           </button>)}
       </div>
     </div>
     <p>Members with fills went from <b>{number(a.users)}</b> to <b>{number(b.users)}</b> and days supplied
       from <b>{number(a.days)}</b> to <b>{number(b.days)}</b>. Member payments changed by{" "}
-      <Change value={unit(b.member-a.member)} format="money" digits={2}/> {pmpm ? "PMPM" : "annually"}.
+      <Change value={unit(b.member-a.member)} {...display}/> {pmpm ? "PMPM" : "annually"}.
       Higher member payments reduce plan cost by the same amount.</p>
     <p>Both views use earned credits. Select a product for its latest month of claims.</p>
     <details><summary>How these effects reconcile</summary>

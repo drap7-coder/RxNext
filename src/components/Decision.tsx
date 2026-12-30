@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { netResult } from "@/lib/metric-tone";
-import { compactMoney, money } from "@/lib/format";
+import { compactMoney, money, summaryMoney } from "@/lib/format";
 import { decision, economics, type Case } from "@/lib/studio";
 import "./decision.css";
 
@@ -17,9 +17,9 @@ export function Decision({ annual, record, priced = false }: {
       <p>{result.rationale}</p>
     </div>
     {annual > 0 && <dl>
-      <div><dt>Break-even cost ceiling</dt><dd>{money(result.limit, 2)}</dd></div>
+      <div><dt>Break-even cost ceiling</dt><dd title={money(result.limit,2)}>{summaryMoney(result.limit)}</dd></div>
       <div><dt>{result.gap ? "Cost cut needed" : "Room above cost"}</dt>
-        <dd>{money(result.gap || result.limit - record.cost, 2)}</dd></div>
+        <dd>{summaryMoney(result.gap || result.limit - record.cost)}</dd></div>
       <div><dt>Adoption needed at {record.reduction}% {priced ? "of quote savings" : "reduction"}</dt>
         <dd>{result.adoption === null ? "Infeasible" : result.adoption + "%"}</dd></div>
     </dl>}
@@ -46,7 +46,7 @@ export function StressTest({ annual, record, update, priced }: {
     <div>
       <small>Year one · at {record.progress}% attainment</small>
       <h2>What would change the decision?</h2>
-      <p>Test adoption against {priced ? "the share of quoted savings secured" : "the reduction in net cost"}. Each cell includes {money(record.cost)} in costs. Selecting a cell previews the result.</p>
+      <p>Test adoption against {priced ? "the share of quoted savings secured" : "the reduction in net cost"}. Each cell includes {summaryMoney(record.cost)} in costs. Selecting a cell previews the result.</p>
       <div aria-live="polite">
         <b>{selected.adoption}% adoption · {selected.reduction}% {priced ? "of quoted savings" : "reduction"}</b>
         <strong className={result.className}>{result.amount} · {result.label}</strong>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { money } from "@/lib/format";
+import { money, summaryMoney } from "@/lib/format";
 import { claimsPath } from "@/lib/claims/history";
 import { parseFile } from "@/lib/claims/synthetic.mjs";
 import { offers, screenClaims } from "@/lib/claims/interventions.mjs";
@@ -63,13 +63,13 @@ export function ClaimProof({screen,control}:{screen:Screen;control:boolean}) {
   }
   return <section className="claim-proof" aria-label="Claim pricing evidence">
     <div className="proof-head"><div><small>2024 · Final paid fills · Synthetic prices</small>
-      <h2>{usd(screen.saving)} potential annual savings</h2>
+      <h2 title={usd(screen.saving)}>{summaryMoney(screen.saving/100)} potential annual savings</h2>
       <p>{count(screen.fills)} fills · {count(screen.members)} {screen.members===1?"member":"members"} · {usd(screen.saving/screen.fills)} per fill on average</p>
     </div>
     <button onClick={exportEvidence} disabled={download.startsWith("Reading")}>{download||"Download priced claims ↓"}</button></div>
     <div className="proof-prices">
-      <div><small>Current plan cost</small><strong>{usd(screen.current)}</strong></div>
-      <div><small>Alternative plan cost</small><strong>{usd(screen.alternative)}</strong></div>
+      <div><small>Current plan cost</small><strong title={usd(screen.current)}>{summaryMoney(screen.current/100)}</strong></div>
+      <div><small>Alternative plan cost</small><strong title={usd(screen.alternative)}>{summaryMoney(screen.alternative/100)}</strong></div>
       <div><small>Reduction before costs</small><strong>{(100*screen.saving/screen.current).toFixed(1)}%</strong></div>
     </div>
     <p>{offer.basis} {control && "12 fills × ($1,000 − $900) = $1,200 per year."}</p>
@@ -79,7 +79,7 @@ export function ClaimProof({screen,control}:{screen:Screen;control:boolean}) {
         <span><i style={{height:(100*m.saving/peak)+"%"}}/></span>{label(m.month)}
       </button>)}</div>
     {month ? <div className="proof-ledger">
-      <strong>{month.month} · {count(month.fills)} {month.fills===1?"fill":"fills"} · {usd(month.saving)} potential savings</strong>
+      <strong>{month.month} · {count(month.fills)} {month.fills===1?"fill":"fills"} · {summaryMoney(month.saving/100)} potential savings</strong>
       {failed ? <button onClick={()=>select(month)}>Retry month</button> : !rows ? <p role="status">Reconciling monthly claims…</p> : <>
         <div className="proof-scroll"><table><thead><tr><th>Claim ↗</th><th>Member</th><th>Product</th><th>Current</th><th>Alternative</th><th>Difference</th></tr></thead>
           <tbody>{rows.slice(page*5,page*5+5).map(r=><tr key={r.claim}>
@@ -92,6 +92,7 @@ export function ClaimProof({screen,control}:{screen:Screen;control:boolean}) {
       </>}
     </div> : <p>Choose a month to compare individual fills. Each claim counts once, under its largest eligible price difference.</p>}
     <details><summary>Assumptions and checks</summary>
+      <p>Exact annual comparison · {usd(screen.current)} − {usd(screen.alternative)} = {usd(screen.saving)}.</p>
       <p>{offer.check} {offer.measure}</p>
       <p>Quotes include assumed product credits. Member payment and volume stay fixed. Rejected and reversed fills are excluded. Clinical and coverage eligibility require separate review. All amounts precede adoption, implementation and vendor costs.</p>
       {screen.id==="glp1" && <p>{count(screen.firstFills)} original fills and {count(screen.fills-screen.firstFills)} refills. A refill number alone cannot establish treatment continuity.</p>}

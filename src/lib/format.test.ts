@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { compactMoney, money, changeDisplay, pct, percentLabel } from "./format";
+import { summaryMoney, compactMoney, money, changeDisplay, pct, percentLabel } from "./format";
 
 it("shows direction once while keeping compact units and small values", () => {
   expect(changeDisplay(3829459.87).text).toBe("↑ $3.83M");
@@ -32,4 +32,15 @@ it("uses parentheses for negative changes without doubling the sign", () => {
   expect(changeDisplay(-3.6, "points").text).toBe("↓ (3.6 pts)");
   expect(changeDisplay(11.1, "percent").text).toBe("↑ 11.1%");
   expect(changeDisplay(-0.01, "percent").text).toBe("0.0%");
+});
+
+it("rounds decision summaries without altering claim prices or accounting signs",()=>{
+  expect(changeDisplay(-100000.54,"summary").text).toBe("↓ ($100K)");
+  expect(summaryMoney(100000.54)).toBe("$100K");
+  expect(summaryMoney(590147.89)).toBe("$590K");
+  expect(summaryMoney(1447900.75)).toBe("$1.45M");
+  expect(summaryMoney(-999500)).toBe("($1M)");
+  expect(summaryMoney(-8240.38)).toBe("($8,240)");
+  expect(summaryMoney(1200)).toBe("$1,200");
+  expect(money(100000.54,2)).toBe("$100,000.54");
 });

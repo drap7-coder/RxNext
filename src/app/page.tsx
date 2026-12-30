@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
 import type { DemoProjectionInputs } from "@/lib/claims";
-import { money, compactMoney as compact } from "@/lib/format";
+import { money, summaryMoney, compactMoney as compact } from "@/lib/format";
 import {
   caseKey,
   clients,
@@ -20,6 +20,9 @@ import { offers } from "@/lib/claims/interventions.mjs";
 import { names, type Group } from "@/lib/employer";
 import { DriverGraphic, Flow } from "@/components/DriverGraphic";
 import { explain } from "@/lib/attribution";
+import { PortfolioBrief, PortfolioPlan, PortfolioSwitch, reach, recommendation } from "@/components/Portfolio";
+import { usePortfolio } from "@/components/usePortfolio";
+import { portfolioKey } from "@/lib/portfolio";
 import { Decision, StressTest } from "@/components/Decision";
 import { Change } from "@/components/Change";
 import { netResult } from "@/lib/metric-tone";
@@ -86,6 +89,10 @@ export default function Studio() {
     (a, b) => Math.abs(b.dollars) - Math.abs(a.dollars),
   );
   const planning = view === "Actions" || view === "Outcomes" || view === "Brief";
+  const portfolioView = (view==="Actions" || view==="Brief") && (!selected || selected==="portfolio");
+  const portfolio = usePortfolio(plan,data.opportunities.map(item=>({
+    item, record:records[item.id] ?? readCase(plan,item.id,item.owner),
+  })));
   const drivers = report && planning ? data.opportunities.map(item => ({
     id:item.id, name:item.name, owner:item.owner,
     dollars:trends.find(t => t.id === item.id)?.dollars ?? 0,
@@ -96,8 +103,8 @@ export default function Studio() {
   const screen = opportunity.screen;
   const priceBasis = screen ? offers[screen.id as keyof typeof offers].basis : "";
   const proof = screen ? screen.fills.toLocaleString("en-US") + " fills for " + screen.members.toLocaleString("en-US") +
-    (screen.members === 1 ? " member" : " members") + " · " + money(screen.current/100,2) + " → " +
-    money(screen.alternative/100,2) + " · " + money(annual,2) + " potential annual savings before costs." : "";
+    (screen.members === 1 ? " member" : " members") + " · " + summaryMoney(screen.current/100) + " → " +
+    summaryMoney(screen.alternative/100) + " · " + summaryMoney(annual) + " potential annual savings before costs." : "";
 
   const current = records[d.id] || {
     owner: d.owner,
@@ -161,12 +168,17 @@ export default function Studio() {
     // Initial hydration reads the browser's saved fictional scenario.
   }, []);
   function update(patch: Partial<Case>) {
-    const newCase = { ...current, ...patch };
-    if (newCase.adoption !== current.adoption || newCase.reduction !== current.reduction ||
-        newCase.cost !== current.cost) newCase.decision = undefined;
-    setRecords({ ...records, [d.id]: newCase });
+    editCase(d.id,patch);
+  }
+  function editCase(id:string,patch:Partial<Case>) {
+    const prior = records[id];
+    if (!prior) return;
+    const newCase = { ...prior, ...patch };
+    if (newCase.adoption !== prior.adoption || newCase.reduction !== prior.reduction ||
+        newCase.cost !== prior.cost) newCase.decision = undefined;
+    setRecords(prev=>({ ...prev, [id]: newCase }));
     try {
-      localStorage.setItem(caseKey(plan, d.id), JSON.stringify(newCase));
+      localStorage.setItem(caseKey(plan, id), JSON.stringify(newCase));
       setMessage("Saved in this browser");
     } catch {
       setMessage("Browser storage unavailable. Changes are temporary.");
@@ -194,10 +206,11 @@ export default function Studio() {
       )
     )
       return;
+    localStorage.removeItem(portfolioKey(plan));
     data.opportunities.forEach((x) => localStorage.removeItem(caseKey(plan, x.id)));
     switchPlan(clients[0]);
   }
-  const annualChange = money(delta * 12);
+  const annualChange = summaryMoney(delta * 12);
   const trendName = trend ? names[trend] : d.name;
   const finding = report?.control
     ? data.count + " paid brand GLP-1 claims for one member totaled " + money((report.prior.net + report.current.net) / 100) + " over two years."
@@ -211,15 +224,15 @@ export default function Studio() {
           "% of the net " + (delta < 0 ? "decrease." : "increase.")
         : ".");
   const businessCase = screen
-    ? money(annual,2) + " price difference × " + current.adoption + "% adoption × " + current.reduction +
-      "% of quoted savings = " + money(gross,2) + " gross. Program costs total " + money(current.cost,2) + "."
+    ? summaryMoney(annual) + " price difference × " + current.adoption + "% adoption × " + current.reduction +
+      "% of quoted savings = " + summaryMoney(gross) + " gross. Program costs total " + summaryMoney(current.cost) + "."
     : annual
-    ? money(annual) + " annual exposure × " + current.adoption +
-      "% adoption × " + current.reduction + "% reduction = " + money(gross) +
-      " gross savings. After " + money(current.cost) + " in program costs, the model shows " +
+    ? summaryMoney(annual) + " annual exposure × " + current.adoption +
+      "% adoption × " + current.reduction + "% reduction = " + summaryMoney(gross) +
+      " gross savings. After " + summaryMoney(current.cost) + " in program costs, the model shows " +
       modeled.summary.toLowerCase() + " in year one."
     : "No cost increase to offset. The model assumes zero gross savings and " +
-      money(current.cost) + " in program costs. Continue monitoring.";
+      summaryMoney(current.cost) + " in program costs. Continue monitoring.";
   const questions = [
     "What changed?",
     "What could we save?",
@@ -244,11 +257,11 @@ export default function Studio() {
             ? finding + (" " + evidence) +
               (historyMode && delta
                 ? " In 2024 versus 2023, total net plan cost rose by " +
-                  money(delta * 12, 2) +
+                  summaryMoney(delta * 12) +
                   ". Share of change = " +
-                  money(d.dollars * 12, 2) +
+                  summaryMoney(d.dollars * 12) +
                   " ÷ " +
-                  money(delta * 12, 2) +
+                  summaryMoney(delta * 12) +
                   " ≈ " +
                   share +
                   "%."
@@ -257,7 +270,20 @@ export default function Studio() {
     );
   }
   const internal = view === "Pilot";
-  const slides = [
+  const slides = portfolioView ? [
+    [plan.planName, recommendation(portfolio), reach(portfolio), "Confirm which opportunities the client wants to validate."],
+    ["Selected portfolio", portfolio.selected.length+" of "+portfolio.rows.length+" opportunities",
+      portfolio.selected.map(r=>r.item.name).join(" · "), "Review the scope before discussing savings."],
+    ["Annual comparison", summaryMoney(portfolio.potential/100), portfolio.priced ?
+      "Repricing selected fills from "+summaryMoney(portfolio.current/100)+" to "+summaryMoney(portfolio.alternative/100)+" at full adoption." :
+      "Projected exposure before adoption and pricing assumptions.", "Keep the gross opportunity separate from the net result."],
+    ["Modeled year-one net", summaryMoney(portfolio.net/100), summaryMoney(portfolio.beforeCosts/100)+" after adoption, pricing and attainment, less "+summaryMoney(portfolio.cost/100)+" in program costs.",
+      "Check assumptions and costs for each offer."],
+    ["Accountability","Assign the next review",portfolio.selected.map(r=>(r.record.owner||"Unassigned")+" · "+(r.record.due||"Date pending")).join("\n"),
+      "Confirm ownership and timing with each lead."],
+    ["Client decision",recommendation(portfolio),"Track net cost and member access after implementation. Measured results are unavailable.",
+      "Agree on what must be verified before launch."],
+  ] : [
     [
       internal ? "Consulting strategy" : plan.planName,
       internal ? "A repeatable review for every client" : call.title,
@@ -315,9 +341,10 @@ export default function Studio() {
   const driverSelect = (
     <select
       aria-label="Focus driver"
-      value={d.id}
+      value={portfolioView ? "portfolio" : d.id}
       onChange={(e) => go(view, e.target.value)}
     >
+      {(view==="Actions" || view==="Brief") && <option value="portfolio">Selected portfolio ({portfolio.selected.length})</option>}
       {drivers.map((x) => (
         <option key={x.id} value={x.id}>
           {x.name}
@@ -390,7 +417,11 @@ export default function Studio() {
             <p>{slides[slide][2]}</p>
           </div>
           <aside>
-            {slide < 2 ? (
+            {portfolioView ? <>
+              <h3>{portfolio.selected.length} selected</h3>
+              <h3>Modeled net<br/><strong className={netResult(portfolio.net/100).className}>{summaryMoney(portfolio.net/100)}</strong></h3>
+              <h3>Synthetic estimates</h3>
+            </> : slide < 2 ? (
               <>
                 {report?.control
                   ? <h3>{data.count} paid fills · {money((report.prior.net + report.current.net) / 100)} over two years</h3>
@@ -409,8 +440,8 @@ export default function Studio() {
               ].map((v) => <h3 key={v}>{v}</h3>)
             ) : (
               <>
-                <h3>{d.name}<br />{screen ? money(screen.current/100) + " → " + money(screen.alternative/100) : <Change as="strong" value={d.dollars * 12} />}</h3>
-                <h3>{screen ? "Gross potential" : "Annual exposure"}<br /><strong>{money(annual)}</strong></h3>
+                <h3>{d.name}<br />{screen ? summaryMoney(screen.current/100) + " → " + summaryMoney(screen.alternative/100) : <Change as="strong" value={d.dollars * 12} />}</h3>
+                <h3>{screen ? "Gross potential" : "Annual exposure"}<br /><strong>{summaryMoney(annual)}</strong></h3>
                 <h3>{modeled.label} · year one<br /><strong className={modeled.className}>{modeled.amount}</strong></h3>
               </>
             )}
@@ -426,7 +457,7 @@ export default function Studio() {
           </button>
           <button
             className="s-primary"
-            onClick={() => (slide === 5 ? go(internal ? "Pilot" : "Brief") : setSlide(slide + 1))}
+            onClick={() => (slide === 5 ? go(internal ? "Pilot" : "Brief",portfolioView?"portfolio":d.id) : setSlide(slide + 1))}
           >
             {slide === 5 ? (internal ? "Open pilot plan" : "Open client brief") : "Next →"}
           </button>
@@ -437,7 +468,7 @@ export default function Studio() {
     <main className="studio s-shell">
       <WorkspaceNav
         active={view}
-        driver={d.id}
+        driver={portfolioView?"portfolio":d.id}
         report={report}
         reset={reset}
       />
@@ -479,7 +510,7 @@ export default function Studio() {
               <small>
                 {view === "Pilot"
                   ? "Internal strategy"
-                  : view === "Brief" ? plan.planName + " · Synthetic" : view === "Overview" ? "Annual review" : d.name}
+                  : view === "Brief" ? plan.planName + " · Synthetic" : view === "Overview" ? "Annual review" : portfolioView ? plan.planName+" · Selected portfolio" : d.name}
               </small>
               <h1>
                 {
@@ -540,18 +571,21 @@ export default function Studio() {
               </div>
               {screen && <div className="price-link">
                 <div><small>2024 · {opportunity.name} · fictional offer</small>
-                  <strong>{money(screen.current/100)} → {money(screen.alternative/100)}</strong>
-                  <p>{screen.fills.toLocaleString("en-US")} eligible fills · {money(annual,2)} potential annual savings before program costs</p>
+                  <strong>{summaryMoney(screen.current/100)} → {summaryMoney(screen.alternative/100)}</strong>
+                  <p>{screen.fills.toLocaleString("en-US")} eligible fills · {summaryMoney(annual)} potential annual savings before program costs</p>
                 </div>
-                <a className="s-primary" href={"/solutions?opp="+d.id}>Inspect opportunity →</a>
+                <div className="s-links">
+                  <a className="s-primary" href={"/solutions?opp="+d.id}>Inspect opportunity →</a>
+                  <a href="/solutions">Build portfolio →</a>
+                </div>
               </div>}
               <div className="review-call">
                 <div>
                   <small>{d.name} · year one at {current.progress}% attainment</small>
                   <h2>{call.title}</h2>
                   <p>{annual && call.gap
-                    ? "At " + current.adoption + "% adoption and " + current.reduction + (screen ? "% of quoted savings" : "% reduction") + ", cap total cost at " +
-                      money(call.limit,2) + " to break even. The model assumes " + money(current.cost,2) + "."
+                    ? "At " + current.adoption + "% adoption and " + current.reduction + (screen ? "% of quoted savings" : "% reduction") + ", the break-even cost is about " +
+                      summaryMoney(call.limit) + ". The model assumes " + summaryMoney(current.cost) + "."
                     : call.rationale}</p>
                 </div>
                 <div>
@@ -635,7 +669,10 @@ export default function Studio() {
               </div>
             </>
           )}
-          {(view === "Actions" || view === "Outcomes") && (
+          {portfolioView && (view==="Brief" ? <PortfolioBrief p={portfolio}/> :
+            <PortfolioPlan p={portfolio} edit={editCase} open={id=>go("Actions",id)} message={message}/>)}
+          {planning && !portfolioView && <PortfolioSwitch p={portfolio} id={d.id}/>}
+          {!portfolioView && (view === "Actions" || view === "Outcomes") && (
             <>
               <div className="plan-tabs">
                 <button aria-pressed={view === "Actions"} onClick={() => go("Actions")}>Plan &amp; ownership</button>
@@ -648,7 +685,7 @@ export default function Studio() {
               <Roadmap record={current} annual={annual} update={update} brief={()=>go("Brief")}/>
             </>
           )}
-          {view === "Actions" && (
+          {!portfolioView && view === "Actions" && (
             <>
               <div className="s-grid">
                 <article>
@@ -781,9 +818,9 @@ export default function Studio() {
                 <small>Simulated year one · {attained.label}</small>
                 <h2 className={attained.className}>{attained.amount}</h2>
                 <p>
-                  {money(gross)} gross × {current.progress}% −{" "}
-                  {money(current.cost)} in costs. Gap to full attainment{" "}
-                  {money(net - simulated)}.
+                  {summaryMoney(gross)} gross × {current.progress}% −{" "}
+                  {summaryMoney(current.cost)} in costs. Gap to full attainment{" "}
+                  {summaryMoney(net - simulated)}.
                 </p>
                 <h3>Before recognizing savings</h3>
                 <p>
@@ -797,7 +834,7 @@ export default function Studio() {
               </article>
             </div>
           )}
-          {view === "Brief" && (
+          {!portfolioView && view === "Brief" && (
             <article className="client-paper">
               <div className="paper-top">
                 <small>{d.name} · {steps[current.stage]}</small>
@@ -806,7 +843,7 @@ export default function Studio() {
               </div>
               {screen && <p><b>{proof}</b> {priceBasis}</p>}
               <div className="paper-metrics">
-                <div><small>{screen ? "Gross potential" : "Annual exposure"}</small><strong>{screen ? money(annual) : compact(annual)}</strong></div>
+                <div><small>{screen ? "Gross potential" : "Annual exposure"}</small><strong>{summaryMoney(annual)}</strong></div>
                 <div><small>Full attainment · {modeled.label}</small><strong className={modeled.className}>{modeled.amount}</strong></div>
                 <div><small>{attained.label} at {current.progress}% attainment</small><strong className={attained.className}>{attained.amount}</strong></div>
               </div>
@@ -816,7 +853,7 @@ export default function Studio() {
               <p>{current.candidate !== "Pending diligence" && <b>{current.candidate} · </b>}{next}</p>
               <h3>Decision requested</h3>
               <p>{current.owner || "Assign an owner"} · {current.due || "Choose a review date"}. {annual>0 && call.gap>0
-                ? "Request revised pricing at or below " + money(call.limit,2) + " all-in before considering a pilot."
+                ? "Review the break-even estimate of about " + summaryMoney(call.limit) + " all-in before considering a pilot."
                 : annual>0 ? "Validate the assumptions before committing funds." : "Continue monitoring."} {measure}</p>
               {current.notes && <><h3>Review notes</h3><p>{current.notes}</p></>}
               <div className="paper-source">

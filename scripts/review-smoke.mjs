@@ -64,7 +64,7 @@ async function runViewport(browser, label, size) {
   }
   await page.goto(BASE, {waitUntil:"networkidle"});
   await checkView("Overview");
-  await page.locator(".price-link").filter({hasText:"$419,627.15"}).waitFor();
+  await page.locator(".price-link").filter({hasText:"$420K"}).waitFor();
   await page.getByText("Review assumptions →").click();
   const panel = page.locator("[data-decision]");
   await panel.filter({hasText:"28%"}).waitFor();
@@ -80,10 +80,12 @@ async function runViewport(browser, label, size) {
   await grid.getByRole("button",{name:/75% adoption, 100% of quoted savings/}).click();
   await grid.getByText("Apply to action plan").click();
   await page.getByLabel("Focus driver").selectOption("biosimilar");
-  await page.locator(".price-link").filter({hasText:"$922,499.49"}).waitFor();
+  await page.locator(".price-link").filter({hasText:"$922K"}).waitFor();
   await page.getByLabel("Focus driver").selectOption("other");
   await page.getByRole("link",{name:"Analytics",exact:true}).click();
   const why = page.getByRole("region",{name:"Cost attribution"});
+  await why.filter({hasText:"$610K"}).waitFor();
+  await page.getByLabel("Show exact annual dollars").check();
   await why.filter({hasText:"609,752.90"}).waitFor();
   await why.getByRole("button",{name:"PMPM"}).click();
   await why.locator(".attribution-total").filter({hasText:"$2.21"}).waitFor();
@@ -282,7 +284,7 @@ async function runViewport(browser, label, size) {
   await page.getByText("Compare options",{exact:true}).click();
   await page.getByRole("heading", { name: "GLP-1 pricing" }).waitFor();
   await checkView("Opportunities");
-  await page.locator(".claim-proof").filter({hasText:"$419,627.15"}).waitFor();
+  await page.locator(".claim-proof").filter({hasText:"$420K"}).waitFor();
   await page.getByRole("button",{name:"Inspect priced fills 2024-12"}).click();
   await page.locator(".proof-scroll tbody tr").first().waitFor();
   await page.locator(".proof-ledger").getByText("Next",{exact:true}).click();
@@ -291,10 +293,10 @@ async function runViewport(browser, label, size) {
   await page.locator(".claim-proof").screenshot({path:OUT+"/"+label+"-proof.png"});
   log("Opened GLP-1 workspace and priced December fills");
   await page.getByRole("button",{name:"All opportunities"}).click();
-  await page.locator(".portfolio-overview").filter({hasText:"$2,787,268.54"}).waitFor();
+  await page.locator(".pf-all").filter({hasText:"$2.79M"}).waitFor();
   if (await page.locator(".comparison").count()!==7) throw Error("Incorrect opportunity count");
   await page.locator(".review-sort button").last().click();
-  await page.locator(".comparison").filter({hasText:"GLP-1"}).click();
+  await page.getByRole("button",{name:"Inspect GLP-1 pricing",exact:true}).click();
   await page.locator(".shortlist .review-sort button").last().click();
   await page.locator(".comparison").first().click();
   if(await page.locator(".shortlist h2").innerText()!==await page.locator(".decision-summary b").first().innerText())throw Error("Candidate mismatch");
@@ -389,6 +391,7 @@ async function runViewport(browser, label, size) {
   await page.emulateMedia({media:"screen"});
   await page.goto(BASE + "/reports?driver=specialty#bench", {waitUntil:"networkidle"});
   await page.locator("#support #bench").waitFor();
+  await page.getByLabel("Show exact annual dollars").check();
   const financial = page.locator("#cost");
   const costCell = key => financial.locator('[data-component="' + key + '"]');
   const exactUsd = cents => (cents/100).toLocaleString("en-US",{style:"currency",currency:"USD"});

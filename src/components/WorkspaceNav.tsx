@@ -74,16 +74,19 @@ export function WorkspaceNav({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [open]);
-  const focus = driver ? encodeURIComponent(driver) : "";
+  const portfolio = driver === "portfolio" || (!driver && active==="Opportunities")
+    || (active==="Overview" && !report?.control) || (active==="Analytics" && !!report && !report.control);
+  const focus = driver && driver!=="portfolio" ? encodeURIComponent(driver) : "";
   const context = focus ? "&driver=" + focus : "";
   const overview = (v: string) => "/?view=" + v + context;
   const analytics = "/reports" + (focus ? "?driver=" + focus : "");
+  const planning = (v:string) => portfolio ? "/?view="+v+"&driver=portfolio" : overview(v);
   const pages = [
     ["Overview", overview("overview"), "Overview"],
     ["Analytics", analytics, "Analytics"],
-    ["Opportunities", "/solutions" + (focus ? "?opp=" + focus : ""), "Opportunities"],
-    ["Action plan", overview("actions"), "Actions"],
-    ["Client brief", overview("brief"), "Brief"],
+    ["Opportunities", "/solutions" + (!portfolio && focus ? "?opp=" + focus : ""), "Opportunities"],
+    ["Action plan", planning("actions"), "Actions"],
+    ["Client brief", planning("brief"), "Brief"],
   ];
   const tools = [
     ["Client settings", overview("overview") + "#client"],

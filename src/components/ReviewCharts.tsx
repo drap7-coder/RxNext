@@ -1,6 +1,6 @@
 import {useState} from "react";
 import type {ReportingHistory, Group} from "@/lib/employer";
-import {money,changeDisplay,compactMoney} from "@/lib/format";
+import {money,summaryMoney,changeDisplay} from "@/lib/format";
 import {economics,decision,steps,type Case} from "@/lib/studio";
 import {Change} from "./Change";
 import {changeClass, netResult} from "@/lib/metric-tone";
@@ -55,7 +55,7 @@ export function Roadmap({annual,record,update,brief}:CaseProps & {brief:()=>void
     </div>
     <div><small>Full attainment · {record.candidate}</small>
       <h2 aria-live="polite"><span className={modeled.className}>{modeled.summary}</span></h2>
-      {[gross,record.cost].map((v,i)=><div className="review-track" key={i}>{i?"Program costs":"Gross savings"}<strong>{money(v)}</strong>
+      {[gross,record.cost].map((v,i)=><div className="review-track" key={i}>{i?"Program costs":"Gross savings"}<strong>{summaryMoney(v)}</strong>
         <span><i style={{width:100*v/scale+"%",background:i?"#ffc27a":"#6ae6cf"}}/></span></div>)}
       <button className="review-next" onClick={brief}>Preview client brief →</button>
     </div>
@@ -75,7 +75,7 @@ export function Sensitivity({annual,record,update}:CaseProps){
       <label>Test attainment · updates this plan
         <input aria-label="Brief attainment" type="range" min="0" max="100" value={record.progress} onChange={e=>update({progress:Number(e.target.value)})}/></label>
     </div>
-    <div><small>Net after {money(record.cost)} in costs</small>
+    <div><small>Net after {summaryMoney(record.cost)} in costs</small>
       <div className="driver-months">{points.map(p=>{
         const n=economics(annual,{...record,progress:p}).simulated;
         return <button key={p} aria-pressed={p===record.progress} title={netResult(n).summary} aria-label={p+"% attainment, "+netResult(n).summary} onClick={()=>update({progress:p})}>
@@ -104,19 +104,5 @@ export function Shortlist({options,selected,choose,review}:{options:Option[];sel
       {top.map(o=><button className="comparison" key={o.id} onClick={()=>choose(o.id)} aria-pressed={o.id===selected}>
         {o.name}<span><i style={{width:o[metric]+"%"}}/></span><b>{o[metric]}</b></button>)}
     </div>
-  </div>
-}
-
-export function Portfolio({items,open,priced}:{priced:boolean;items:{id:string;driver:string;annual:number}[];open:(id:string)=>void}){
-  const [yearly,set]=useState(true);
-  const total=items.reduce((s,x)=>s+x.annual,0);
-  const fmt=(n:number)=>compactMoney(n/(yearly?1:12));
-  return <div className="review-chart night">
-    <div><small>{priced ? "Gross savings potential" : "Review exposure"} · {yearly?"annual":"monthly"}</small><h2>{fmt(total)}</h2>
-      <p>{priced ? "Each eligible fill appears once at its best fictional price. Select an opportunity to inspect the claims and model adoption and fees." : "Select a review. Exposure includes positive projected changes."}</p>
-      <div className="review-sort">{[true,false].map(y=><button key={String(y)} aria-pressed={yearly===y} onClick={()=>set(y)}>{y?"Annual":"Monthly"}</button>)}</div>
-    </div>
-    <div>{items.map(o=><button key={o.id} className="comparison" onClick={()=>open(o.id)}>
-      {o.driver}<span><i style={{width:100*o.annual/(total||1)+"%"}}/></span><b>{fmt(o.annual)} ↗</b></button>)}</div>
   </div>
 }
