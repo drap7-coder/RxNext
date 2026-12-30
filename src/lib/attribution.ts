@@ -40,17 +40,9 @@ export function attribute(before: Period, after: Period) {
 }
 
 export function explain(id: Group, history = summit) {
-  const { current, prior } = history;
+  const { current } = history;
   // JSON imports infer optional keys for products introduced during 2024.
-  const [before, after] = (history.control ? fixture.attribution : annual) as Partial<Record<Exclude<Group, "rebate">, Period>>[];
-  if (id === "rebate") {
-    const timing = current.rebate - prior.rebate;
-    return {
-      summary: money(timing / 100) + " in additional earned credits remained unpaid at cutoff. Check the settlement schedule before assuming a loss.",
-      headline: "Rebate timing explains the difference",
-      detail: null,
-    };
-  }
+  const [before, after] = (history.control ? fixture.attribution : annual) as Partial<Record<Group, Period>>[];
   const empty = { users: 0, products: {} };
   const detail = attribute(before[id] ?? empty, after[id] ?? empty);
   if (detail.parts.every(p => p.cents === 0)) {

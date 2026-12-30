@@ -19,12 +19,12 @@ export function DriverMonths({driver,name,months}:{driver:Group;name:string;mont
   const i=Math.max(0,index);
   return <div className="review-chart month-story">
     <div>
-      <small>{name} · {driver==="rebate"?"Unpaid credits":"Cost after earned rebates"}</small>
+      <small>{name} · Net plan cost</small>
       <div aria-live="polite">
         <h2>{labels[i]} 2024 · {money(months[i+12][driver]/100)}</h2>
         <p><Change as="strong" value={deltas[i]} /> vs {labels[i]} 2023 · <b>{money(months[i][driver]/100)}</b></p>
       </div>
-      {driver==="rebate" && !months[i+12].rebate ? <a href="/reports?driver=rebate#contract">Review rebate terms →</a> : <a href={"/reports?driver="+driver+"&month="+months[i+12].month+"#ledger"}>Open {labels[i]} claims →</a>}
+      <a href={"/reports?driver="+driver+"&month="+months[i+12].month+"#ledger"}>Open {labels[i]} claims →</a>
     </div>
     <div>
       <small>Cost change vs same month in 2023</small>
@@ -107,13 +107,13 @@ export function Shortlist({options,selected,choose,review}:{options:Option[];sel
   </div>
 }
 
-export function Portfolio({items,open}:{items:{id:string;driver:string;annual:number}[];open:(id:string)=>void}){
+export function Portfolio({items,open,priced}:{priced:boolean;items:{id:string;driver:string;annual:number}[];open:(id:string)=>void}){
   const [yearly,set]=useState(true);
   const total=items.reduce((s,x)=>s+x.annual,0);
   const fmt=(n:number)=>compactMoney(n/(yearly?1:12));
   return <div className="review-chart night">
-    <div><small>Review exposure · {yearly?"annual":"monthly"}</small><h2>{fmt(total)}</h2>
-      <p>Select a review. Exposure includes positive changes eligible for modeling. Savings depend on adoption, impact and fees.</p>
+    <div><small>{priced ? "Gross savings potential" : "Review exposure"} · {yearly?"annual":"monthly"}</small><h2>{fmt(total)}</h2>
+      <p>{priced ? "Each eligible fill appears once at its best fictional price. Select an opportunity to inspect the claims and model adoption and fees." : "Select a review. Exposure includes positive projected changes."}</p>
       <div className="review-sort">{[true,false].map(y=><button key={String(y)} aria-pressed={yearly===y} onClick={()=>set(y)}>{y?"Annual":"Monthly"}</button>)}</div>
     </div>
     <div>{items.map(o=><button key={o.id} className="comparison" onClick={()=>open(o.id)}>

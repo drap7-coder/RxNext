@@ -29,7 +29,7 @@ const avg = (p: { ingredient: number; fills: number }) =>
   p.ingredient / p.fills;
 export const comparison = [
   [
-    "2024 received rebates / gross",
+    "2024 rebate credits / gross",
     pct(current.received / gross),
     "29–32% projected",
     "Milliman ’24",

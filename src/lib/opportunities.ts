@@ -1,4 +1,8 @@
+import type screens from "./screens.json";
+export type Screen = typeof screens.summit.items[number];
+
 export type Opportunity = {
+  screen?: Screen;
   id: string;
   code: string;
   name: string;
@@ -31,13 +35,13 @@ export const opportunities: Opportunity[] = [
     stage: "Requirements set",
   },
   {
-    id: "rebate",
-    code: "OPP-2079",
-    name: "Rebate settlement controls",
-    driver: "Q3 settlement timing",
+    id: "network",
+    code: "OPP-2097",
+    name: "Preferred pharmacy routing",
+    driver: "Retail network pricing",
     value: 121600,
     annual: 486400,
-    owner: "Finance",
+    owner: "Network strategy",
     stage: "Monitoring",
   },
   {

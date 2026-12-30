@@ -21,15 +21,32 @@ export function detectOpportunityGaps(
   const trendGap = projection.trendPercent - 8;
   const specialtyGap = projection.specialtySharePercent - 48;
 
-  if (opportunity.id === "other") {
+  if (opportunity.screen && ["glp1","biosimilar","specialty"].includes(opportunity.id)) {
+    const glp = opportunity.id === "glp1";
+    const bio = opportunity.id === "biosimilar";
     return [{
-      id: "traditional",
-      label: "Traditional drug costs",
-      observed: "Increased spend outside GLP-1 and specialty",
-      target: "Validate cost per day and alternatives",
+      id: opportunity.id, label: opportunity.name,
+      observed: opportunity.screen.fills.toLocaleString("en-US")+" priced fills",
+      target: "Verify net pricing, eligibility and continuity of care",
       difference: "Review required",
-      objectives: ["lower-cost", "transparency", "member-experience"],
-      capabilityTerms: ["claims", "analytics", "navigation", "cost", "formulary"],
+      objectives: glp ? ["glp1","lower-cost","member-experience"] : ["specialty","lower-cost","member-experience"],
+      capabilityTerms: glp ? ["glp","clinical","eligibility","navigation","pricing"]
+        : bio ? ["formulary","specialty","claims","navigation","prescriber"]
+        : ["specialty","pharmacy","network","access"],
+    }];
+  }
+  if (["generic","network","contract","other"].includes(opportunity.id)) {
+    const routing = opportunity.id === "network";
+    const contract = opportunity.id === "contract";
+    return [{
+      id:opportunity.id, label:opportunity.name,
+      observed:opportunity.screen ? opportunity.screen.fills.toLocaleString("en-US")+" eligible fills" : opportunity.driver,
+      target:"Validate a lower net cost without raising member payments",
+      difference:"Review required",
+      objectives: contract ? ["transparency","lower-cost","fast-launch"] : ["lower-cost","transparency","member-experience"],
+      capabilityTerms: contract ? ["pbm","claims","pass-through","analytics","administration"]
+        : routing ? ["pharmacy","network","navigation","routing","access"]
+        : ["formulary","generic","cost","pharmacy","claims"],
     }];
   }
 
@@ -121,41 +138,6 @@ export function detectOpportunityGaps(
           "navigation",
           "routing",
           "prescriber",
-        ],
-      },
-    ];
-  }
-
-  if (/rebate|guarantee|contract|settlement/.test(text)) {
-    return [
-      {
-        id: "rebate-timing",
-        label: "Settlement timing",
-        observed: "Post-close reconciliation",
-        target: "In-period guarantee visibility",
-        difference: "Control gap",
-        objectives: ["transparency", "lower-cost", "fast-launch"],
-        capabilityTerms: [
-          "pbm",
-          "claims",
-          "pass-through",
-          "analytics",
-          "administration",
-        ],
-      },
-      {
-        id: "contract-proof",
-        label: "Guarantee proof",
-        observed: "92% modeled confidence",
-        target: "100% claim-level reconciliation",
-        difference: "8 pts uncertain",
-        objectives: ["transparency", "lower-cost"],
-        capabilityTerms: [
-          "pbm",
-          "claims",
-          "pass-through",
-          "analytics",
-          "administration",
         ],
       },
     ];

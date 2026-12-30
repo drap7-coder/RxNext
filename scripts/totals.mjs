@@ -17,7 +17,6 @@ const zero = () => ({
   specialty: 0,
   glp1: 0,
   biosimilar: 0,
-  rebate: 0,
   other: 0,
   reversals: 0,
   rejects: 0,
@@ -66,7 +65,6 @@ export function recordEvent(month, year, {
     t.admin += sign * admin;
     t.net += sign * net;
     t[group] += sign * (plan - earned + admin);
-    t.rebate += sign * (earned - received);
     if (type === "Generic") t.generic += sign;
     if (type !== "Specialty") t.traditional += sign;
     if (channel === "Mail") t.mail += sign;

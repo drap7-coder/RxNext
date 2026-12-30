@@ -4,12 +4,12 @@ import { compactMoney, money } from "@/lib/format";
 import { decision, economics, type Case } from "@/lib/studio";
 import "./decision.css";
 
-export function Decision({ annual, record, timing = false }: {
+export function Decision({ annual, record, priced = false }: {
   annual: number;
   record: Pick<Case, "adoption" | "reduction" | "cost" | "progress">;
-  timing?: boolean;
+  priced?: boolean;
 }) {
-  const result = decision(annual, record, timing);
+  const result = decision(annual, record);
   return <div className="funding-decision" aria-live="polite" data-decision="">
     <div>
       <small>Year one · {record.progress}% attainment</small>
@@ -20,7 +20,7 @@ export function Decision({ annual, record, timing = false }: {
       <div><dt>Break-even cost ceiling</dt><dd>{money(result.limit, 2)}</dd></div>
       <div><dt>{result.gap ? "Cost cut needed" : "Room above cost"}</dt>
         <dd>{money(result.gap || result.limit - record.cost, 2)}</dd></div>
-      <div><dt>Adoption needed at {record.reduction}% reduction</dt>
+      <div><dt>Adoption needed at {record.reduction}% {priced ? "of quote savings" : "reduction"}</dt>
         <dd>{result.adoption === null ? "Infeasible" : result.adoption + "%"}</dd></div>
     </dl>}
   </div>;
@@ -28,7 +28,8 @@ export function Decision({ annual, record, timing = false }: {
 
 // A preview never changes the saved plan. Keep the current assumptions in view
 // even if they sit outside the illustrative grid.
-export function StressTest({ annual, record, update }: {
+export function StressTest({ annual, record, update, priced }: {
+  priced: boolean;
   annual: number;
   record: Case;
   update: (patch: Partial<Case>) => void;
@@ -38,16 +39,16 @@ export function StressTest({ annual, record, update }: {
   const test = economics(annual, { ...record, adoption:selected.adoption, reduction:selected.reduction });
   const result = netResult(test.simulated);
   const axis = (...rates: number[]) => [...new Set(rates)].sort((a,b)=>a-b);
-  const reductions = axis(10, 18, 25, record.reduction);
-  const adoptions = axis(20, 35, 50, 65, record.adoption);
+  const reductions = priced ? axis(50,75,100,record.reduction) : axis(10, 18, 25, record.reduction);
+  const adoptions = priced ? axis(25,50,75,100,record.adoption) : axis(20,35,50,65,record.adoption);
   const changed = selected.adoption !== record.adoption || selected.reduction !== record.reduction;
   return <article className="scenario-grid">
     <div>
       <small>Year one · at {record.progress}% attainment</small>
       <h2>What would change the decision?</h2>
-      <p>Test adoption against the reduction in net cost. Each cell includes {money(record.cost)} in costs. Selecting a cell previews the result.</p>
+      <p>Test adoption against {priced ? "the share of quoted savings secured" : "the reduction in net cost"}. Each cell includes {money(record.cost)} in costs. Selecting a cell previews the result.</p>
       <div aria-live="polite">
-        <b>{selected.adoption}% adoption · {selected.reduction}% reduction</b>
+        <b>{selected.adoption}% adoption · {selected.reduction}% {priced ? "of quoted savings" : "reduction"}</b>
         <strong className={result.className}>{result.amount} · {result.label}</strong>
       </div>
       <button className="s-primary" disabled={!changed} onClick={()=>{
@@ -58,7 +59,7 @@ export function StressTest({ annual, record, update }: {
     <div>
       <table aria-label="Year-one net by adoption and reduction">
         <thead>
-          <tr><th scope="col" rowSpan={2}>Adoption</th><th colSpan={reductions.length} scope="colgroup">Net cost reduction</th></tr>
+          <tr><th scope="col" rowSpan={2}>Adoption</th><th colSpan={reductions.length} scope="colgroup">{priced ? "Share of quoted savings" : "Net cost reduction"}</th></tr>
           <tr>{reductions.map(r=><th scope="col" key={r}>{r}%</th>)}</tr>
         </thead>
         <tbody>{adoptions.map(adoption=><tr key={adoption}>
@@ -67,7 +68,7 @@ export function StressTest({ annual, record, update }: {
             const value = economics(annual, {...record, adoption, reduction}).simulated;
             const cell = netResult(value);
             return <td key={reduction}><button className={cell.className}
-              title={cell.summary} aria-label={adoption+"% adoption, "+reduction+"% reduction, "+cell.summary}
+              title={cell.summary} aria-label={adoption+"% adoption, "+reduction+(priced?"% of quoted savings, ":"% reduction, ")+cell.summary}
               aria-pressed={selected.adoption===adoption && selected.reduction===reduction}
               onClick={()=>choose({adoption, reduction})}>{compactMoney(value)}</button></td>;
           })}

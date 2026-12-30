@@ -64,7 +64,7 @@ function Scenario() {
         const driver = params.get("driver");
         if (
           driver &&
-          ["specialty", "rebate", "glp1", "biosimilar"].includes(driver)
+          ["specialty", "network", "glp1", "biosimilar"].includes(driver)
         )
           setActiveId(driver);
         if (params.has("edit")) setSetupOpen(true);
@@ -418,7 +418,7 @@ function Scenario() {
                   <dd>
                     {active.claims
                       ? `${active.claims} claims`
-                      : "2 settlement events"}
+                      : "No fills"}
                   </dd>
                 </div>
                 <div>
@@ -571,7 +571,7 @@ function Scenario() {
                   <option value="glp1">GLP-1 utilization</option>
                   <option value="specialty">Specialty site of care</option>
                   <option value="biosimilar">Biosimilar conversion</option>
-                  <option value="rebates">Rebates and guarantees</option>
+                  <option value="network">Retail network</option>
                 </select>
               </label>
             </div>

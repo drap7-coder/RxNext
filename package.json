@@ -9,10 +9,10 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prebuild": "node scripts/employer.mjs --check && node scripts/audit-experience.mjs && node scripts/pressure-test.mjs --check && node scripts/index-demo.mjs && node scripts/check-assets.mjs",
+    "prebuild": "node scripts/employer.mjs --check && node scripts/audit-experience.mjs && node scripts/pressure-test.mjs --check && node scripts/opportunities.mjs --check && node scripts/index-demo.mjs && node scripts/check-assets.mjs",
     "stress": "node scripts/stress.mjs",
-    "predev": "node scripts/pressure-test.mjs --control-only --check && node scripts/employer.mjs --check && node scripts/index-demo.mjs && node scripts/check-assets.mjs",
-    "experience": "node scripts/employer.mjs && node scripts/audit-experience.mjs && node scripts/pressure-test.mjs && node scripts/index-demo.mjs && node scripts/check-assets.mjs"
+    "predev": "node scripts/pressure-test.mjs --control-only --check && node scripts/employer.mjs --check && node scripts/opportunities.mjs --check && node scripts/index-demo.mjs && node scripts/check-assets.mjs",
+    "experience": "node scripts/employer.mjs && node scripts/audit-experience.mjs && node scripts/pressure-test.mjs && node scripts/opportunities.mjs && node scripts/index-demo.mjs && node scripts/check-assets.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

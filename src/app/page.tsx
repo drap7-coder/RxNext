@@ -16,7 +16,8 @@ import {
 } from "@/lib/studio";
 import "./studio.css";
 import {DriverMonths,Roadmap,Sensitivity} from "@/components/ReviewCharts";
-import type {Group} from "@/lib/employer";
+import { offers } from "@/lib/claims/interventions.mjs";
+import { names, type Group } from "@/lib/employer";
 import { DriverGraphic, Flow } from "@/components/DriverGraphic";
 import { explain } from "@/lib/attribution";
 import { Decision, StressTest } from "@/components/Decision";
@@ -81,12 +82,23 @@ export default function Studio() {
   const report = historyFor(plan);
   const historyMode = !!report;
   const data = useMemo(() => clientSnapshot(plan), [plan]);
-  const drivers = [...data.drivers].sort(
+  const trends = [...data.drivers].sort(
     (a, b) => Math.abs(b.dollars) - Math.abs(a.dollars),
   );
+  const planning = view === "Actions" || view === "Outcomes" || view === "Brief";
+  const drivers = report && planning ? data.opportunities.map(item => ({
+    id:item.id, name:item.name, owner:item.owner,
+    dollars:trends.find(t => t.id === item.id)?.dollars ?? 0,
+  })) : trends;
   const d = drivers.find((x) => x.id === selected) || drivers[0];
   const opportunity = data.opportunities.find((o) => o.id === d.id)!;
   const annual = opportunity.annual;
+  const screen = opportunity.screen;
+  const priceBasis = screen ? offers[screen.id as keyof typeof offers].basis : "";
+  const proof = screen ? screen.fills.toLocaleString("en-US") + " fills for " + screen.members.toLocaleString("en-US") +
+    (screen.members === 1 ? " member" : " members") + " · " + money(screen.current/100,2) + " → " +
+    money(screen.alternative/100,2) + " · " + money(annual,2) + " potential annual savings before costs." : "";
+
   const current = records[d.id] || {
     owner: d.owner,
     stage: 0,
@@ -99,18 +111,12 @@ export default function Studio() {
     notes: "",
   };
   const { net, gross, simulated } = economics(annual, current);
-  const timing = historyMode && d.id === "rebate";
-  const call = decision(annual, current, timing);
-  const evidence = historyMode ? explain(d.id as Group, report).summary : "";
+  const call = decision(annual, current);
+  const trend = report?.groups.find(id => id===d.id);
+  const evidence = trend && report ? explain(trend, report).summary : "";
   const modeled = netResult(net);
   const attained = netResult(simulated);
-  const [title, next, measure] = report?.control ? [
-    "Reconcile the monthly GLP-1 fills",
-    "Check one paid brand claim per month against the member history and annual totals.",
-    "Verify that plan cost stays at $1,000 per fill and the annual change stays at zero.",
-  ] : (
-    historyMode ? historicalReviews : recommendations
-  )[d.id];
+  const [title, next, measure] = (historyMode ? historicalReviews : recommendations)[d.id];
   const delta = data.delta;
   const values = drivers.map(x => x.dollars);
   if (!historyMode) values.push(data.balance);
@@ -121,7 +127,7 @@ export default function Studio() {
     const snapshot = clientSnapshot(p);
     setRecords(
       Object.fromEntries(
-        snapshot.drivers.map(({id, owner}) => [
+        snapshot.opportunities.map(({id, owner}) => [
           id,
           readCase(p, id, owner),
         ]),
@@ -188,22 +194,26 @@ export default function Studio() {
       )
     )
       return;
-    drivers.forEach((x) => localStorage.removeItem(caseKey(plan, x.id)));
+    data.opportunities.forEach((x) => localStorage.removeItem(caseKey(plan, x.id)));
     switchPlan(clients[0]);
   }
   const annualChange = money(delta * 12);
+  const trendName = trend ? names[trend] : d.name;
   const finding = report?.control
     ? data.count + " paid brand GLP-1 claims for one member totaled " + money((report.prior.net + report.current.net) / 100) + " over two years."
-    : timing ? evidence : !d.dollars
-    ? d.name + " had no year-over-year change in plan cost."
-    : d.name + (d.dollars < 0 ? " lowered " : " raised ") +
+    : report && !trend ? "This comparison uses 2024 paid fills across drug groups." : !d.dollars
+    ? trendName + " had no year-over-year change in plan cost."
+    : trendName + (d.dollars < 0 ? " lowered " : " raised ") +
       (historyMode ? "annual plan cost by " : "projected annual cost by ") +
       compact(Math.abs(d.dollars) * 12) +
       (delta && share
         ? (share < 0 ? ", offsetting " : ", accounting for ") + Math.abs(share) +
           "% of the net " + (delta < 0 ? "decrease." : "increase.")
         : ".");
-  const businessCase = timing ? "Exclude outstanding credits from recurring savings. Modeled review cost is " + money(current.cost) + "." : annual
+  const businessCase = screen
+    ? money(annual,2) + " price difference × " + current.adoption + "% adoption × " + current.reduction +
+      "% of quoted savings = " + money(gross,2) + " gross. Program costs total " + money(current.cost,2) + "."
+    : annual
     ? money(annual) + " annual exposure × " + current.adoption +
       "% adoption × " + current.reduction + "% reduction = " + money(gross) +
       " gross savings. After " + money(current.cost) + " in program costs, the model shows " +
@@ -231,7 +241,7 @@ export default function Studio() {
         : /sav|net|return|roi|cost/i.test(q)
           ? businessCase
           : /chang|trend|driver|spend|why|pressure/i.test(q)
-            ? finding + (timing ? "" : " " + evidence) +
+            ? finding + (" " + evidence) +
               (historyMode && delta
                 ? " In 2024 versus 2023, total net plan cost rose by " +
                   money(delta * 12, 2) +
@@ -257,9 +267,9 @@ export default function Studio() {
     [
       historyMode ? "2024 versus 2023 · net plan cost" : "Plan outlook",
       <><Change value={delta * 12} /> annual cost change</>,
-      finding + (timing ? "" : " " + evidence),
+      finding + (" " + evidence),
       historyMode
-        ? "Net cost is plan payments plus administration less received rebates. Down arrows indicate lower cost."
+        ? "Net cost is plan payments plus administration less rebate credits. Down arrows indicate lower cost."
         : "The projection applies the plan trend to annual spend. Select Analytics after the walkthrough to trace the underlying events.",
     ],
     [
@@ -399,8 +409,8 @@ export default function Studio() {
               ].map((v) => <h3 key={v}>{v}</h3>)
             ) : (
               <>
-                <h3>{d.name} · annual change<br /><Change as="strong" value={d.dollars * 12} /></h3>
-                <h3>Annual exposure<br /><strong>{money(annual)}</strong></h3>
+                <h3>{d.name}<br />{screen ? money(screen.current/100) + " → " + money(screen.alternative/100) : <Change as="strong" value={d.dollars * 12} />}</h3>
+                <h3>{screen ? "Gross potential" : "Annual exposure"}<br /><strong>{money(annual)}</strong></h3>
                 <h3>{modeled.label} · year one<br /><strong className={modeled.className}>{modeled.amount}</strong></h3>
               </>
             )}
@@ -502,7 +512,7 @@ export default function Studio() {
                   <h2 title={money(delta * 12, 2)}>
                     <Change value={delta * 12} />
                   </h2>
-                  <p>{finding} {!timing && evidence}</p>
+                  <p>{finding} {evidence}</p>
                   <a href={"/reports?driver=" + d.id}>
                     Explore analytics →
                   </a>
@@ -528,12 +538,19 @@ export default function Studio() {
                   choose={(id) => go("Overview", id)}
                 />}
               </div>
+              {screen && <div className="price-link">
+                <div><small>2024 · {opportunity.name} · fictional offer</small>
+                  <strong>{money(screen.current/100)} → {money(screen.alternative/100)}</strong>
+                  <p>{screen.fills.toLocaleString("en-US")} eligible fills · {money(annual,2)} potential annual savings before program costs</p>
+                </div>
+                <a className="s-primary" href={"/solutions?opp="+d.id}>Inspect opportunity →</a>
+              </div>}
               <div className="review-call">
                 <div>
                   <small>{d.name} · year one at {current.progress}% attainment</small>
                   <h2>{call.title}</h2>
                   <p>{annual && call.gap
-                    ? "At " + current.adoption + "% adoption and " + current.reduction + "% reduction, cap total cost at " +
+                    ? "At " + current.adoption + "% adoption and " + current.reduction + (screen ? "% of quoted savings" : "% reduction") + ", cap total cost at " +
                       money(call.limit,2) + " to break even. The model assumes " + money(current.cost,2) + "."
                     : call.rationale}</p>
                 </div>
@@ -624,7 +641,10 @@ export default function Studio() {
                 <button aria-pressed={view === "Actions"} onClick={() => go("Actions")}>Plan &amp; ownership</button>
                 <button aria-pressed={view === "Outcomes"} onClick={() => go("Outcomes")}>Outcomes</button>
               </div>
-              <Decision annual={annual} record={current} timing={timing}/>
+              <Decision annual={annual} record={current} priced={!!screen}/>
+              {screen && <div className="price-link"><div><small>{d.name} · 2024 synthetic fills</small>
+                <strong>{proof}</strong><p>{priceBasis}</p></div>
+                <a className="s-primary" href={"/solutions?opp="+d.id}>Inspect claims →</a></div>}
               <Roadmap record={current} annual={annual} update={update} brief={()=>go("Brief")}/>
             </>
           )}
@@ -684,7 +704,7 @@ export default function Studio() {
                     <label key={k}>
                       {k === "adoption"
                         ? "Eligible adoption"
-                        : "Net cost reduction"}{" "}
+                        : screen ? "Share of quoted savings" : "Net cost reduction"}{" "}
                       · {current[k]}%
                       <input
                         type="range"
@@ -716,7 +736,7 @@ export default function Studio() {
                   </div>
                 </article>
               </div>
-              {annual>0 && <StressTest key={[d.id,current.adoption,current.reduction].join("/")}
+              {annual>0 && <StressTest priced={!!screen} key={[d.id,current.adoption,current.reduction].join("/")}
                 annual={annual} record={current} update={update} />}
               <article>
                 <small>Client worklist</small>
@@ -767,8 +787,8 @@ export default function Studio() {
                 </p>
                 <h3>Before recognizing savings</h3>
                 <p>
-                  {measure} Reconcile eligibility, baseline trend, fees and
-                  rebates with the client. No realized savings have been
+                  {measure} Verify eligibility, baseline costs, access and
+                  final pricing with the client. No realized savings have been
                   verified.
                 </p>
                 <button className="s-primary" onClick={() => go("Brief")}>
@@ -782,27 +802,28 @@ export default function Studio() {
               <div className="paper-top">
                 <small>{d.name} · {steps[current.stage]}</small>
                 <h2>{title}</h2>
-                <p>{finding} {!timing && evidence}</p>
+                <p>{finding} {evidence}</p>
               </div>
+              {screen && <p><b>{proof}</b> {priceBasis}</p>}
               <div className="paper-metrics">
-                <div><small>Annual exposure</small><strong>{compact(annual)}</strong></div>
+                <div><small>{screen ? "Gross potential" : "Annual exposure"}</small><strong>{screen ? money(annual) : compact(annual)}</strong></div>
                 <div><small>Full attainment · {modeled.label}</small><strong className={modeled.className}>{modeled.amount}</strong></div>
                 <div><small>{attained.label} at {current.progress}% attainment</small><strong className={attained.className}>{attained.amount}</strong></div>
               </div>
-              <Decision annual={annual} record={current} timing={timing}/>
+              <Decision annual={annual} record={current} priced={!!screen}/>
               {annual>0 && <Sensitivity annual={annual} record={current} update={update}/>}
               <h3>Review priorities</h3>
               <p>{current.candidate !== "Pending diligence" && <b>{current.candidate} · </b>}{next}</p>
               <h3>Decision requested</h3>
               <p>{current.owner || "Assign an owner"} · {current.due || "Choose a review date"}. {annual>0 && call.gap>0
                 ? "Request revised pricing at or below " + money(call.limit,2) + " all-in before considering a pilot."
-                : timing ? "Verify payment dates against the contract." : annual>0 ? "Validate the assumptions before committing funds." : "Continue monitoring."} {measure}</p>
+                : annual>0 ? "Validate the assumptions before committing funds." : "Continue monitoring."} {measure}</p>
               {current.notes && <><h3>Review notes</h3><p>{current.notes}</p></>}
               <div className="paper-source">
                 <small>Financial assumptions</small>
                 <p>{businessCase} {historyMode
-                  ? "Based on " + data.count.toLocaleString("en-US") + " synthetic transactions in 2023–24. Unpaid rebates are counted separately."
-                  : "Based on synthetic projections."} Cost increases define the illustrative maximum exposure. Savings are hypothetical.</p>
+                  ? "Based on " + data.count.toLocaleString("en-US") + " synthetic transactions in 2023–24. The comparison uses final 2024 paid fills only."
+                  : "Based on synthetic projections."} Savings are hypothetical.</p>
               </div>
               <div className="s-links"><button onClick={() => go("Actions")}>← Edit plan</button>
               <button onClick={()=>go("Overview")}>Return to overview →</button>

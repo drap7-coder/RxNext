@@ -1,0 +1,780 @@
+{
+  "control": {
+    "totalFills": 12,
+    "members": 1,
+    "matched": 12,
+    "overlaps": 0,
+    "saving": 120000,
+    "items": [
+      {
+        "id": "glp1",
+        "fills": 12,
+        "current": 1200000,
+        "alternative": 1080000,
+        "saving": 120000,
+        "members": 1,
+        "months": [
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-01"
+          },
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-02"
+          },
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-03"
+          },
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-04"
+          },
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-05"
+          },
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-06"
+          },
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-07"
+          },
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-08"
+          },
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-09"
+          },
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-10"
+          },
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-11"
+          },
+          {
+            "fills": 1,
+            "current": 100000,
+            "alternative": 90000,
+            "saving": 10000,
+            "month": "2024-12"
+          }
+        ],
+        "firstFills": 1
+      }
+    ]
+  },
+  "summit": {
+    "totalFills": 239054,
+    "members": 17670,
+    "matched": 239054,
+    "overlaps": 46324,
+    "saving": 278726854,
+    "items": [
+      {
+        "id": "biosimilar",
+        "fills": 546,
+        "current": 169646649,
+        "alternative": 77396700,
+        "saving": 92249949,
+        "members": 81,
+        "months": [
+          {
+            "fills": 65,
+            "current": 19808096,
+            "alternative": 8831375,
+            "saving": 10976721,
+            "month": "2024-01"
+          },
+          {
+            "fills": 70,
+            "current": 21723858,
+            "alternative": 9904750,
+            "saving": 11819108,
+            "month": "2024-02"
+          },
+          {
+            "fills": 67,
+            "current": 20861826,
+            "alternative": 9544225,
+            "saving": 11317601,
+            "month": "2024-03"
+          },
+          {
+            "fills": 67,
+            "current": 20871111,
+            "alternative": 9551725,
+            "saving": 11319386,
+            "month": "2024-04"
+          },
+          {
+            "fills": 57,
+            "current": 17763337,
+            "alternative": 8132475,
+            "saving": 9630862,
+            "month": "2024-05"
+          },
+          {
+            "fills": 54,
+            "current": 16822312,
+            "alternative": 7696950,
+            "saving": 9125362,
+            "month": "2024-06"
+          },
+          {
+            "fills": 39,
+            "current": 12151144,
+            "alternative": 5556825,
+            "saving": 6594319,
+            "month": "2024-07"
+          },
+          {
+            "fills": 24,
+            "current": 7482045,
+            "alternative": 3424200,
+            "saving": 4057845,
+            "month": "2024-08"
+          },
+          {
+            "fills": 25,
+            "current": 7807081,
+            "alternative": 3575525,
+            "saving": 4231556,
+            "month": "2024-09"
+          },
+          {
+            "fills": 23,
+            "current": 7177611,
+            "alternative": 3294025,
+            "saving": 3883586,
+            "month": "2024-10"
+          },
+          {
+            "fills": 27,
+            "current": 8432501,
+            "alternative": 3864725,
+            "saving": 4567776,
+            "month": "2024-11"
+          },
+          {
+            "fills": 28,
+            "current": 8745727,
+            "alternative": 4019900,
+            "saving": 4725827,
+            "month": "2024-12"
+          }
+        ],
+        "firstFills": 4
+      },
+      {
+        "id": "specialty",
+        "fills": 2390,
+        "current": 1051216853,
+        "alternative": 998676727,
+        "saving": 52540126,
+        "members": 264,
+        "months": [
+          {
+            "fills": 198,
+            "current": 84140894,
+            "alternative": 79935564,
+            "saving": 4205330,
+            "month": "2024-01"
+          },
+          {
+            "fills": 187,
+            "current": 80956424,
+            "alternative": 76910221,
+            "saving": 4046203,
+            "month": "2024-02"
+          },
+          {
+            "fills": 204,
+            "current": 92088670,
+            "alternative": 87486006,
+            "saving": 4602664,
+            "month": "2024-03"
+          },
+          {
+            "fills": 186,
+            "current": 80653011,
+            "alternative": 76621976,
+            "saving": 4031035,
+            "month": "2024-04"
+          },
+          {
+            "fills": 212,
+            "current": 94311134,
+            "alternative": 89597413,
+            "saving": 4713721,
+            "month": "2024-05"
+          },
+          {
+            "fills": 199,
+            "current": 90782904,
+            "alternative": 86245483,
+            "saving": 4537421,
+            "month": "2024-06"
+          },
+          {
+            "fills": 195,
+            "current": 85254763,
+            "alternative": 80993715,
+            "saving": 4261048,
+            "month": "2024-07"
+          },
+          {
+            "fills": 208,
+            "current": 93603307,
+            "alternative": 88924944,
+            "saving": 4678363,
+            "month": "2024-08"
+          },
+          {
+            "fills": 201,
+            "current": 85030607,
+            "alternative": 80780819,
+            "saving": 4249788,
+            "month": "2024-09"
+          },
+          {
+            "fills": 196,
+            "current": 84729251,
+            "alternative": 80494490,
+            "saving": 4234761,
+            "month": "2024-10"
+          },
+          {
+            "fills": 195,
+            "current": 84842669,
+            "alternative": 80602225,
+            "saving": 4240444,
+            "month": "2024-11"
+          },
+          {
+            "fills": 209,
+            "current": 94823219,
+            "alternative": 90083871,
+            "saving": 4739348,
+            "month": "2024-12"
+          }
+        ],
+        "firstFills": 17
+      },
+      {
+        "id": "glp1",
+        "fills": 7204,
+        "current": 420872675,
+        "alternative": 378909960,
+        "saving": 41962715,
+        "members": 901,
+        "months": [
+          {
+            "fills": 551,
+            "current": 28541923,
+            "alternative": 25697257,
+            "saving": 2844666,
+            "month": "2024-01"
+          },
+          {
+            "fills": 529,
+            "current": 30825364,
+            "alternative": 27751980,
+            "saving": 3073384,
+            "month": "2024-02"
+          },
+          {
+            "fills": 579,
+            "current": 33989355,
+            "alternative": 30600432,
+            "saving": 3388923,
+            "month": "2024-03"
+          },
+          {
+            "fills": 574,
+            "current": 33838698,
+            "alternative": 30464748,
+            "saving": 3373950,
+            "month": "2024-04"
+          },
+          {
+            "fills": 612,
+            "current": 36132902,
+            "alternative": 32530191,
+            "saving": 3602711,
+            "month": "2024-05"
+          },
+          {
+            "fills": 588,
+            "current": 34571739,
+            "alternative": 31124731,
+            "saving": 3447008,
+            "month": "2024-06"
+          },
+          {
+            "fills": 609,
+            "current": 35949797,
+            "alternative": 32365347,
+            "saving": 3584450,
+            "month": "2024-07"
+          },
+          {
+            "fills": 635,
+            "current": 37717620,
+            "alternative": 33956841,
+            "saving": 3760779,
+            "month": "2024-08"
+          },
+          {
+            "fills": 629,
+            "current": 37081021,
+            "alternative": 33383793,
+            "saving": 3697228,
+            "month": "2024-09"
+          },
+          {
+            "fills": 653,
+            "current": 38565917,
+            "alternative": 34720612,
+            "saving": 3845305,
+            "month": "2024-10"
+          },
+          {
+            "fills": 618,
+            "current": 36453208,
+            "alternative": 32818570,
+            "saving": 3634638,
+            "month": "2024-11"
+          },
+          {
+            "fills": 627,
+            "current": 37205131,
+            "alternative": 33495458,
+            "saving": 3709673,
+            "month": "2024-12"
+          }
+        ],
+        "firstFills": 309
+      },
+      {
+        "id": "other",
+        "fills": 14670,
+        "current": 662166305,
+        "alternative": 622589905,
+        "saving": 39576400,
+        "members": 1861,
+        "months": [
+          {
+            "fills": 1170,
+            "current": 48345072,
+            "alternative": 45456590,
+            "saving": 2888482,
+            "month": "2024-01"
+          },
+          {
+            "fills": 1150,
+            "current": 50498475,
+            "alternative": 47480609,
+            "saving": 3017866,
+            "month": "2024-02"
+          },
+          {
+            "fills": 1252,
+            "current": 56837188,
+            "alternative": 53440058,
+            "saving": 3397130,
+            "month": "2024-03"
+          },
+          {
+            "fills": 1195,
+            "current": 54609408,
+            "alternative": 51345356,
+            "saving": 3264052,
+            "month": "2024-04"
+          },
+          {
+            "fills": 1211,
+            "current": 54705392,
+            "alternative": 51435750,
+            "saving": 3269642,
+            "month": "2024-05"
+          },
+          {
+            "fills": 1202,
+            "current": 55801434,
+            "alternative": 52465930,
+            "saving": 3335504,
+            "month": "2024-06"
+          },
+          {
+            "fills": 1272,
+            "current": 58172744,
+            "alternative": 54695700,
+            "saving": 3477044,
+            "month": "2024-07"
+          },
+          {
+            "fills": 1259,
+            "current": 57095178,
+            "alternative": 53682654,
+            "saving": 3412524,
+            "month": "2024-08"
+          },
+          {
+            "fills": 1223,
+            "current": 55708359,
+            "alternative": 52378666,
+            "saving": 3329693,
+            "month": "2024-09"
+          },
+          {
+            "fills": 1266,
+            "current": 57769050,
+            "alternative": 54316158,
+            "saving": 3452892,
+            "month": "2024-10"
+          },
+          {
+            "fills": 1219,
+            "current": 55448357,
+            "alternative": 52134233,
+            "saving": 3314124,
+            "month": "2024-11"
+          },
+          {
+            "fills": 1251,
+            "current": 57175648,
+            "alternative": 53758201,
+            "saving": 3417447,
+            "month": "2024-12"
+          }
+        ],
+        "firstFills": 112
+      },
+      {
+        "id": "generic",
+        "fills": 858,
+        "current": 33534484,
+        "alternative": 5562550,
+        "saving": 27971934,
+        "members": 113,
+        "months": [
+          {
+            "fills": 70,
+            "current": 2395476,
+            "alternative": 154250,
+            "saving": 2241226,
+            "month": "2024-01"
+          },
+          {
+            "fills": 68,
+            "current": 2547773,
+            "alternative": 366100,
+            "saving": 2181673,
+            "month": "2024-02"
+          },
+          {
+            "fills": 68,
+            "current": 2394218,
+            "alternative": 387700,
+            "saving": 2006518,
+            "month": "2024-03"
+          },
+          {
+            "fills": 76,
+            "current": 3211828,
+            "alternative": 553300,
+            "saving": 2658528,
+            "month": "2024-04"
+          },
+          {
+            "fills": 75,
+            "current": 2966127,
+            "alternative": 530125,
+            "saving": 2436002,
+            "month": "2024-05"
+          },
+          {
+            "fills": 68,
+            "current": 2491550,
+            "alternative": 428200,
+            "saving": 2063350,
+            "month": "2024-06"
+          },
+          {
+            "fills": 81,
+            "current": 3454318,
+            "alternative": 618975,
+            "saving": 2835343,
+            "month": "2024-07"
+          },
+          {
+            "fills": 73,
+            "current": 3088224,
+            "alternative": 557275,
+            "saving": 2530949,
+            "month": "2024-08"
+          },
+          {
+            "fills": 69,
+            "current": 2604808,
+            "alternative": 466675,
+            "saving": 2138133,
+            "month": "2024-09"
+          },
+          {
+            "fills": 67,
+            "current": 2581442,
+            "alternative": 457825,
+            "saving": 2123617,
+            "month": "2024-10"
+          },
+          {
+            "fills": 69,
+            "current": 2968557,
+            "alternative": 535375,
+            "saving": 2433182,
+            "month": "2024-11"
+          },
+          {
+            "fills": 74,
+            "current": 2830163,
+            "alternative": 506750,
+            "saving": 2323413,
+            "month": "2024-12"
+          }
+        ],
+        "firstFills": 9
+      },
+      {
+        "id": "network",
+        "fills": 17289,
+        "current": 124867027,
+        "alternative": 110246147,
+        "saving": 14620880,
+        "members": 1465,
+        "months": [
+          {
+            "fills": 1546,
+            "current": 9325455,
+            "alternative": 8238887,
+            "saving": 1086568,
+            "month": "2024-01"
+          },
+          {
+            "fills": 1399,
+            "current": 9538370,
+            "alternative": 8423148,
+            "saving": 1115222,
+            "month": "2024-02"
+          },
+          {
+            "fills": 1447,
+            "current": 10171863,
+            "alternative": 8981638,
+            "saving": 1190225,
+            "month": "2024-03"
+          },
+          {
+            "fills": 1402,
+            "current": 9900613,
+            "alternative": 8741995,
+            "saving": 1158618,
+            "month": "2024-04"
+          },
+          {
+            "fills": 1396,
+            "current": 10269492,
+            "alternative": 9066470,
+            "saving": 1203022,
+            "month": "2024-05"
+          },
+          {
+            "fills": 1398,
+            "current": 10713861,
+            "alternative": 9457567,
+            "saving": 1256294,
+            "month": "2024-06"
+          },
+          {
+            "fills": 1396,
+            "current": 11230495,
+            "alternative": 9912157,
+            "saving": 1318338,
+            "month": "2024-07"
+          },
+          {
+            "fills": 1397,
+            "current": 10769301,
+            "alternative": 9506318,
+            "saving": 1262983,
+            "month": "2024-08"
+          },
+          {
+            "fills": 1420,
+            "current": 10514137,
+            "alternative": 9282277,
+            "saving": 1231860,
+            "month": "2024-09"
+          },
+          {
+            "fills": 1497,
+            "current": 11390553,
+            "alternative": 10055138,
+            "saving": 1335415,
+            "month": "2024-10"
+          },
+          {
+            "fills": 1457,
+            "current": 10128500,
+            "alternative": 8943667,
+            "saving": 1184833,
+            "month": "2024-11"
+          },
+          {
+            "fills": 1534,
+            "current": 10914387,
+            "alternative": 9636885,
+            "saving": 1277502,
+            "month": "2024-12"
+          }
+        ],
+        "firstFills": 2374
+      },
+      {
+        "id": "contract",
+        "fills": 196097,
+        "current": 341057898,
+        "alternative": 331253048,
+        "saving": 9804850,
+        "members": 16624,
+        "months": [
+          {
+            "fills": 17522,
+            "current": 25990407,
+            "alternative": 25114307,
+            "saving": 876100,
+            "month": "2024-01"
+          },
+          {
+            "fills": 16278,
+            "current": 24241830,
+            "alternative": 23427930,
+            "saving": 813900,
+            "month": "2024-02"
+          },
+          {
+            "fills": 16710,
+            "current": 25590406,
+            "alternative": 24754906,
+            "saving": 835500,
+            "month": "2024-03"
+          },
+          {
+            "fills": 15709,
+            "current": 24571084,
+            "alternative": 23785634,
+            "saving": 785450,
+            "month": "2024-04"
+          },
+          {
+            "fills": 16000,
+            "current": 26687475,
+            "alternative": 25887475,
+            "saving": 800000,
+            "month": "2024-05"
+          },
+          {
+            "fills": 15160,
+            "current": 26345826,
+            "alternative": 25587826,
+            "saving": 758000,
+            "month": "2024-06"
+          },
+          {
+            "fills": 15366,
+            "current": 28855034,
+            "alternative": 28086734,
+            "saving": 768300,
+            "month": "2024-07"
+          },
+          {
+            "fills": 15840,
+            "current": 30640390,
+            "alternative": 29848390,
+            "saving": 792000,
+            "month": "2024-08"
+          },
+          {
+            "fills": 15987,
+            "current": 31260812,
+            "alternative": 30461462,
+            "saving": 799350,
+            "month": "2024-09"
+          },
+          {
+            "fills": 16835,
+            "current": 31518766,
+            "alternative": 30677016,
+            "saving": 841750,
+            "month": "2024-10"
+          },
+          {
+            "fills": 16891,
+            "current": 31728028,
+            "alternative": 30883478,
+            "saving": 844550,
+            "month": "2024-11"
+          },
+          {
+            "fills": 17799,
+            "current": 33627840,
+            "alternative": 32737890,
+            "saving": 889950,
+            "month": "2024-12"
+          }
+        ],
+        "firstFills": 38489
+      }
+    ]
+  }
+}

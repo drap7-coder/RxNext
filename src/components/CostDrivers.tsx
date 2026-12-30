@@ -2,7 +2,6 @@ import { useState } from "react";
 import { explain } from "@/lib/attribution";
 import { useReport } from "./ReportContext";
 import { names, type Group } from "@/lib/employer";
-import { money } from "@/lib/format";
 import { Change } from "./Change";
 import "./cost-drivers.css";
 
@@ -12,15 +11,8 @@ export function CostDrivers({ id, inspect }: {
 }) {
   const [pmpm, setPmpm] = useState(false);
   const { history } = useReport();
-  const { current, prior } = history;
-  const { detail, headline, summary } = explain(id, history);
-  if (!detail) return <section aria-label="Rebate timing">
-    <small>CB-23 · settlement timing</small>
-    <h2>{headline}</h2>
-    <p>{summary} The plan’s net cost rose by {money((current.net - prior.net) / 100,2)} on receipts
-      and by {money((current.net - current.rebate - prior.net + prior.rebate) / 100,2)} on earned credits.</p>
-    <a href="/reports?driver=rebate#contract">Review guarantee pools →</a>
-  </section>;
+  const { current } = history;
+  const { detail, headline } = explain(id, history);
   const { a, b, parts, products, change } = detail;
   const max = Math.max(1, ...parts.map(x => Math.abs(x.cents)));
   const unit = (cents: number) => cents / 100 / (pmpm ? current.lives : 1);
@@ -64,7 +56,7 @@ export function CostDrivers({ id, inspect }: {
         rates. The remaining change within products can reflect pricing, channel or rebate terms.
         Subtract the change in member payments last. Both years have {number(current.lives)} member-months.
         Rounding can affect displayed totals.</p>
-      <p>Product changes show the same dollars grouped differently. The claims screen shows cost after receipts and the separate amount attributed after earned rebates.
+      <p>Product changes show the same dollars grouped differently. The claims screen shows net plan cost after contractual credits.
         These calculations describe changes and cannot establish their causes.</p>
     </details>
   </section>;

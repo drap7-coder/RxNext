@@ -6,6 +6,7 @@ import {
   employer,
   historical,
   priorLargeSummit,
+  previousCreditBasis,
   restoreEmployer,
   clientSnapshot,
   annualDelta,
@@ -22,6 +23,7 @@ it("uses the identical experience after saving and reopening Summit", () => {
   expect(historical({ ...employer, lives: 25000 })).toBe(false);
   expect(restoreEmployer(sanitizeProjectionInputs(priorLargeSummit))).toEqual(employer);
   expect(historical({...priorLargeSummit,annualSpend:1e6})).toBe(false);
+  expect(restoreEmployer(sanitizeProjectionInputs(previousCreditBasis))).toEqual(employer);
   expect(months).toHaveLength(24);
   expect(months.every((m) => m.lives === 23000)).toBe(true);
 });
@@ -31,14 +33,16 @@ it("reconciles the year-over-year bridge including negative offsets", () => {
   const sum = s.drivers.reduce((n, d) => n + d.dollars, s.balance);
   expect(Math.round(sum * 1200)).toBe(current.net - prior.net);
   expect(annualDelta("biosimilar")).toBeLessThan(0);
-  expect(s.opportunities.find((o) => o.id === "biosimilar")?.annual).toBe(0);
-  expect(s.drivers).toHaveLength(5);
+  expect(s.drivers).toHaveLength(4);
   expect(s.balance).toBe(0);
-  expect(s.opportunities.find(o => o.id === "other")?.annual).toBe(609752.90);
-  expect(annualDelta("rebate")).toBe((current.earned-current.received)/100);
-  expect(s.opportunities.find(o => o.id === "rebate")).toMatchObject({annual:0,stage:"Reconcile"});
-  const exposure = s.opportunities.reduce((sum,o)=>sum+o.annual,0);
-  expect(Math.round(100 * (exposure + annualDelta("rebate") + annualDelta("biosimilar")))).toBe(current.net - prior.net);
+  expect(current.earned).toBe(current.received);
+  expect(s.opportunities.find(o => o.id === "biosimilar")?.annual).toBe(922499.49);
+  expect(s.opportunities).toHaveLength(7);
+  expect(s.opportunities.reduce((n,o)=>n+o.screen!.fills,0)).toBe(current.fills);
+  expect(s.opportunities.reduce((n,o)=>n+o.screen!.current,0)).toBe(current.net);
+  expect(s.opportunities.reduce((n,o)=>n+Math.round(o.annual*100),0)).toBe(278726854);
+  for (const {screen,annual} of s.opportunities)
+    expect(screen!.current-screen!.alternative).toBe(Math.round(annual*100));
 });
 it("ties cost, enrollment and channel totals to each calendar year", () => {
   for (const [index, y] of [prior, current].entries()) {

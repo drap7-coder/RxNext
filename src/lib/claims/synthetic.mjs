@@ -26,7 +26,7 @@ export function parseFile(text, expectedMonth, control = false) {
     const c = line.split(",");
     const [id, member, date, status] = c;
     const cents = c.slice(field.ingredient, field.net + 1);
-    const [ingredient, fee, paid, plan, , received, admin, net] = cents.map(Number);
+    const [ingredient, fee, paid, plan, earned, received, admin, net] = cents.map(Number);
     if (c.length !== columns.length || !["Generic","Preferred brand","Nonpreferred brand","Specialty"].includes(c[field.tier]) ||
         !["Required","Approved","Missing","Exempt"].includes(c[field.pa]) ||
         [field.awp,field.ceiling,field.rebateBps].some(i=>!/^\d+$/.test(c[i])) ||
@@ -38,7 +38,7 @@ export function parseFile(text, expectedMonth, control = false) {
         !["Paid", "Rejected", "Reversal"].includes(status) ||
         cents.some(x => !/^-?\d+$/.test(x) || !Number.isSafeInteger(+x)) ||
         (status === "Rejected" && cents.some(x => +x !== 0)) ||
-        ingredient + fee - paid !== plan || plan - received + admin !== net)
+        ingredient + fee - paid !== plan || earned !== received || plan - received + admin !== net)
       throw Error("Invalid synthetic event");
     bucket(member, control);
     ids.add(id);

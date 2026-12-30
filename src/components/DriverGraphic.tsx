@@ -8,7 +8,7 @@ export function Flow({ values, focus }: { values: number[]; focus: number }) {
     <svg
       viewBox="0 0 420 240"
       role="img"
-      aria-label="Annual cost change split across five components"
+      aria-label="Annual cost change by component"
     >
       <defs>
         {colors.map((c, i) => (

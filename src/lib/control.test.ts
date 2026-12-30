@@ -24,7 +24,7 @@ it("reconciles one $1,000 brand GLP-1 claim per member-month with both years", (
   }
 });
 
-it("isolates the one-member history from Summit and excludes unchanged spend from savings", () => {
+it("isolates the one-member history from Summit and prices flat spend independently of trend", () => {
   const plan = control.employer;
   expect(historyFor(JSON.parse(JSON.stringify(plan)))).toBe(control);
   expect(historyFor({...plan, lives: 2})).toBeUndefined();
@@ -36,9 +36,9 @@ it("isolates the one-member history from Summit and excludes unchanged spend fro
   const snapshot = clientSnapshot(plan);
   expect(snapshot).toMatchObject({ count:24, delta:0, balance:0,
     drivers:[{ id:"glp1", events:24, dollars:0 }],
-    opportunities:[{ id:"glp1", annual:0, stage:"Monitoring" }] });
+    opportunities:[{ id:"glp1", annual:1200, stage:"Validate" }] });
   expect(explain("glp1", control).detail?.parts.every(p => p.cents === 0)).toBe(true);
   expect(economics(snapshot.opportunities[0].annual, readCase(plan,"glp1","Clinical"))).toEqual({
-    gross: 0, net: 0, simulated: 0,
+    gross: 1200, net: 1200, simulated: 1200,
   });
 });

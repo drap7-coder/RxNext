@@ -1,3 +1,6 @@
+import screens from "./screens.json";
+import { offers } from "./claims/interventions.mjs";
+import type { Opportunity } from "./opportunities";
 import fixture from "./control.json";
 import { population } from "./claims/synthetic.mjs";
 import experience from "./experience.json";
@@ -12,7 +15,6 @@ export const names = {
   glp1: "GLP-1 therapies",
   specialty: "Other specialty",
   biosimilar: "Adalimumab",
-  rebate: "Rebate timing",
   other: "Other traditional",
 };
 export type Group = keyof typeof names;
@@ -20,7 +22,7 @@ export type Group = keyof typeof names;
 export const { months, years } = experience;
 export const [prior, current] = years;
 export type ReportYear = Omit<typeof current, "groups" | "channels" | "drugs"> & {
-  groups: Partial<Record<Exclude<Group, "rebate">, { events: number; fills: number; net: number }>>;
+  groups: Partial<Record<Group, { events: number; fills: number; net: number }>>;
   channels: Record<string, { fills: number; net: number }>;
   drugs: Partial<Record<string, { fills: number; net: number }>>;
 };
@@ -36,11 +38,9 @@ function reportingHistory(source: Periods, planName: string, distinct: number, c
     specialtySharePercent: "Specialty" in current.channels ? (100 * current.channels.Specialty.net) / current.net : 0,
     pressurePoint: "glp1",
   };
-  const groups = (Object.keys(names) as Group[]).filter(id => id === "rebate"
-    ? !!(prior.earned || current.earned)
-    : !!(prior.groups[id]?.events || current.groups[id]?.events));
+  const groups = (Object.keys(names) as Group[]).filter(id => !!(prior.groups[id]?.events || current.groups[id]?.events));
   return {
-    groups, employer, prior, current, months: source.months, distinct, control,
+    groups, employer, prior, current, portfolio:control ? screens.control : screens.summit, months: source.months, distinct, control,
     annualDelta: (id: Group) => (current[id] - prior[id]) / 100,
     trendImpact: (id: Group) => {
       const change = current[id] / current.lives - prior[id] / prior.lives;
@@ -57,8 +57,9 @@ export const previousSummit = {...employer, lives:46000, annualSpend:54328346.68
   trendPercent:7.048732575198624,specialtySharePercent:44.841107887346894};
 export const priorLargeSummit = {...employer, lives:46000, annualSpend:53619951.82,
   trendPercent:7.116938677622264,specialtySharePercent:45.52268508322485};
+export const previousCreditBasis = {...employer, trendPercent:6.230538056419821, specialtySharePercent:44.703656798572};
 export function restoreEmployer(p: DemoProjectionInputs) {
-  return [previousSummit, priorLargeSummit].some(seed =>
+  return [previousSummit, priorLargeSummit, previousCreditBasis].some(seed =>
     JSON.stringify(p) === JSON.stringify(seed)) ? employer : p;
 }
 export function historyFor(p: DemoProjectionInputs) {
@@ -80,31 +81,21 @@ export function clientSnapshot(plan: DemoProjectionInputs) {
     };
   }
   const { current, prior, annualDelta } = history;
-  const reviews = [
-    ["glp1", "OPP-2094", "Clinical strategy"],
-    ["specialty", "OPP-2088", "Network strategy"],
-    ["biosimilar", "OPP-2071", "Formulary"],
-    ["rebate", "OPP-2079", "Finance"],
-    ["other", "OPP-2095", "Pharmacy strategy"],
-  ] as const;
-  const drivers = reviews.filter(([id]) => history.groups.includes(id)).map(([id, code, owner]) => ({
-    id, code, owner, name: names[id], dollars: annualDelta(id) / 12,
-    events: id === "rebate" ? 0 : [prior, current].reduce((s, y) => s + (y.groups[id]?.events ?? 0), 0),
+  const drivers = history.groups.map(id => ({
+    id, ...offers[id], name: names[id], dollars: annualDelta(id) / 12,
+    events: [prior,current].reduce((sum, y) => sum + (y.groups[id]?.events ?? 0), 0),
   }));
+  // Historical variance explains costs. Only per-fill bids enter the portfolio.
+  const opportunities: Opportunity[] = history.portfolio.items.map(screen => {
+    const id = screen.id as keyof typeof offers;
+    const { code, owner, name } = offers[id];
+    return {
+      id, code, owner, name, driver:name, screen,
+      value:screen.saving / 1200, annual:screen.saving / 100, stage:"Validate",
+    };
+  });
   return {
-    drivers,
-    opportunities: drivers.map(({id, code, owner, name}) => {
-      // Settlement timing and declines are reviews, never a recurring savings base.
-      const annual = id === "rebate" ? 0 : Math.max(0, annualDelta(id));
-      return {
-        id, code, owner,
-        name: name + " review",
-        driver: name,
-        value: annual / 12,
-        annual,
-        stage: id === "rebate" ? "Reconcile" : annual ? "Validate" : "Monitoring",
-      };
-    }),
+    drivers, opportunities,
     delta: (current.net - prior.net) / 1200,
     balance: 0,
     count: prior.events + current.events,

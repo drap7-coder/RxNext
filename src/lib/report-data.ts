@@ -27,7 +27,7 @@ export const reportViews = [
   "Utilization",
   "Specialty",
   "Formulary",
-  "Rebates",
+  "Network",
 ] as const;
 
 export type ReportView = (typeof reportViews)[number];
@@ -67,19 +67,19 @@ export const spendDrivers: SpendDriver[] = [
     ],
   },
   {
-    id: "rebate",
-    name: "Rebate timing",
-    detail: "Q3 settlement after close",
+    id: "network",
+    name: "Retail network pricing",
+    detail: "Outside-preferred retail fills",
     dollars: 121600,
     pmpm: 2.43,
-    confidence: 99,
-    claims: 0,
-    owner: "Finance",
-    status: "Known timing item",
-    evidence: "Manufacturer credits posted eight days after the September close.",
+    confidence: 80,
+    claims: 360,
+    owner: "Network strategy",
+    status: "Validate network access",
+    evidence: "Compare projected retail costs with preferred pharmacy terms.",
     lineage: [
-      { id: "REB-Q3-018", member: "—", drug: "Diabetes portfolio", date: "Oct 08", paid: 0, delta: 74200 },
-      { id: "REB-Q3-024", member: "—", drug: "Inflammatory portfolio", date: "Oct 08", paid: 0, delta: 47400 },
+      { id:"NET-1001", member:"MBR-02914", drug:"Jardiance 10mg", date:"Sep 08", paid:505, delta:22 },
+      { id:"NET-1002", member:"MBR-02271", drug:"Eliquis 5mg", date:"Sep 14", paid:518, delta:19 },
     ],
   },
   {

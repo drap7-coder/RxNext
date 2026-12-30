@@ -316,8 +316,7 @@ for (let i = 0; i < population.distinct; i++) {
       /^(Wegovy|Breo|Januvia|Myrbetriq|Symbicort|Vraylar)/.test(name) ? 2 : 1;
     const supply = days * multiplier;
     const lane = channel === "Specialty" ? 3 : channel === "Mail" ? 2 : supply >= 84 ? 1 : 0;
-    const flags = tier | (lane << 2) | (network !== "Preferred" ? 16 : 0) |
-      (m >= 18 && type === "Brand" ? 32 : 0);
+    const flags = tier | (lane << 2) | (network !== "Preferred" ? 16 : 0);
     // Synthetic catalog AWP and lesser-of ceiling are independent of the editable discounts.
     const unit = price * 100 * multiplier * (y ? [0.985,1.05,1.05,1.032][tier] : 1);
     const awp = cents(unit * [5.8,1.24,1.24,1.2][tier]);
@@ -494,8 +493,6 @@ for (const [i, y] of years.entries()) {
       (y.specialty + y.biosimilar) / y.net,
       "glp",
       y.glp1 / 100,
-      "rebate",
-      y.rebate / 100,
       "days",
       y.days,
     );

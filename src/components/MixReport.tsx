@@ -26,7 +26,7 @@ export function Ranking({facet,inspect}: {facet:Facet;inspect:Inspect}) {
   const rejected = facet==="reason";
   if (!rows.length && rejected) return <section><h2>{titles[facet]}</h2><p>No rejected submissions in 2024.</p></section>;
   return <section className="rank-panel">
-    <div className="rank-heading"><div><small>2024 · {rejected?"Attempts":"After received rebates"}</small>
+    <div className="rank-heading"><div><small>2024 · {rejected?"Attempts":"After rebate credits"}</small>
       <h2>{titles[facet]}</h2></div>
       {!rejected && <select aria-label={"Rank "+titles[facet]} value={sort} onChange={e=>setSort(e.target.value as typeof sort)}>
         <option value="net">Net spend</option><option value="fills">Fills</option><option value="growth">Annual change</option>

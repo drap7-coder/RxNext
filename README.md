@@ -17,7 +17,9 @@ Choose **Test Employer · GLP-1** on Overview or open `/?client=glp1-test`.
 The [test agreement](public/glp1-test-agreement.txt) covers one fictional member
 with one approved $1,000 brand GLP-1 fill per month. Both years have 12 fills,
 $12,000 net cost and $1,000 PMPM. The 24-month total is $24,000. Expect zero
-growth and zero exposure to model. Open any month under Financials, then
+growth. In Opportunities the 10% alternative changes each fill to $900.
+Twelve $100 differences yield $1,200 annually at full adoption and attainment
+with no fees. Download the priced claims to verify each row. Open any month under Financials, then
 select the member to see all 24 fills. In Contract performance, a $10 preferred
 brand copay shifts $120 from plan to member in 2024. Restore the agreement
 to return to the original terms.
@@ -65,16 +67,27 @@ financial columns already have signs. Service months use inclusive eligibility.
 The rx field is a member/product grouping, not a real prescription number.
 
 Net employer cost = ingredient + dispensing fee − member payment + administration
-− received rebates. The variance bridge deducts earned rebates then adds unpaid
-rebates once. Net change for each driver is divided by 12 for the monthly view.
-All five components have review paths. Only positive drug-group changes
-enter the intervention model. Rebate timing is a reconciliation item and
-declines offset total trend. Each group splits change into days, product
-mix, within-product daily cost and member cost sharing. These effects use
-earned credits. The product rankings inside the attribution panel show the
-same dollars by product. Drug mix tables use received credits.
-The financial intervention assumptions, solution scores, decisions and outcome
-simulations are hypothetical and are not measured savings.
+− contractual product credits. The four drug groups explain net change through
+days, product mix, within-product daily cost and member cost sharing. Product
+rankings show the same change by drug. Monthly changes use annual change / 12.
+
+## Price the synthetic alternatives
+
+The [opportunity check](scripts/opportunities.mjs) runs the single-member case
+in both years first. It then prices Summit’s 2024 final paid fills using the
+[same offers](src/lib/claims/interventions.mjs). Eligibility comes from the
+roster and synthetic claim fields. Rejections and canceled fills drop out.
+Each fill contributes its largest positive difference once. Members can
+appear in multiple groups and are counted distinctly for the portfolio.
+Each monthly drilldown and annual evidence CSV rereads the underlying claims
+and reconciles amounts in cents with the [build summary](src/lib/screens.json).
+
+Gross potential is current plan cost less the alternate plan cost. The model
+holds member payments fixed and applies adoption, the share of quoted savings
+secured and attainment before deducting year-one fees and implementation once.
+Full contract scenarios are separate alternatives. Clinical suitability,
+access and real prices would need independent validation. All vendors, offers,
+rankings and outcome scenarios are illustrative.
 
 ## Published context
 

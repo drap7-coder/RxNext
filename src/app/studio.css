@@ -822,3 +822,19 @@
   .s-hero:has(.control-year) > div:first-child { grid-column: 1/-1; }
   .s-hero > div.control-year:last-child { grid-column: auto; }
 }
+
+.price-link {
+  margin:18px 0;
+  background:#f1fffc;
+  border:1px solid #abdcd5;
+  border-radius:18px;
+  padding:20px 24px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+}
+.price-link strong {display:block;font-size:clamp(17px,1.6vw,23px);line-height:1.3;margin-top:6px}
+.price-link p {margin:5px 0 0}
+.price-link>div {flex:1 1 360px}

@@ -22,7 +22,7 @@ const components = [
   ["Member payments", "memberPaid"],
   ["Plan paid before rebates", "plan"],
   ["Administration", "admin"],
-  ["Rebates received", "received"],
+  ["Rebate credits", "received"],
   ["Net plan cost", "net"],
 ] as const;
 const categories = [
@@ -80,7 +80,7 @@ export function FinancialReview() {
       </div>
       <p>
         Gross drug cost includes ingredient cost and dispensing fees. Subtract member payments to get plan paid.
-        {control ? "There are no member payments, fees or rebates in this test. Gross and net plan costs match." : "Add the $1.75 fee per net fill and subtract rebates received to get net plan cost."}
+        {control ? "There are no member payments, fees or rebates in this test. Gross and net plan costs match." : "Add the $1.75 fee per net fill and subtract rebate credits to get net plan cost."}
       </p>
       <details>
         <summary>Calculation notes{!control && " and public report"}</summary>

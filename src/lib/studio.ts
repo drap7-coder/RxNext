@@ -3,7 +3,8 @@ import {
   sanitizeProjectionInputs,
   type DemoProjectionInputs,
 } from "./claims";
-import { employer, historyFor, control, restoreEmployer } from "./employer";
+import { offers } from "./claims/interventions.mjs";
+import { employer, historyFor, control, restoreEmployer, previousCreditBasis } from "./employer";
 export const clients: DemoProjectionInputs[] = [
   employer,
   base,
@@ -21,21 +22,24 @@ export const clients: DemoProjectionInputs[] = [
     annualSpend: 10800000,
     trendPercent: 9.6,
     specialtySharePercent: 41,
-    pressurePoint: "rebates",
+    pressurePoint: "network",
   },
   control.employer,
 ];
 export const projectionKey = "rxnext-client-v2";
 // Check for exact historical fixtures before applying the minimums for projections.
 export function readSelectedPlan(): DemoProjectionInputs {
-  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("client") === "glp1-test") {
-    try { localStorage.setItem(projectionKey, JSON.stringify(control.employer)); } catch {}
-    return control.employer;
+  const client = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("client");
+  if (client === "glp1-test" || client === "summit") {
+    const plan = client === "glp1-test" ? control.employer : employer;
+    try { localStorage.setItem(projectionKey, JSON.stringify(plan)); } catch {}
+    return plan;
   }
   try {
     const raw = localStorage.getItem(projectionKey);
     if (raw) {
       const stored = JSON.parse(raw);
+      if (stored?.pressurePoint === "rebates") stored.pressurePoint = "network";
       return historyFor(stored)?.employer ?? restoreEmployer(sanitizeProjectionInputs(stored));
     }
   } catch { /* Use the first synthetic employer if the saved plan is unavailable. */ }
@@ -53,10 +57,10 @@ export const recommendations: Record<string, [string, string, string]> = {
     "Compare allowed costs across eligible sites. Check clinical exceptions, network capacity and travel distance before suggesting a change.",
     "Track missed infusions, travel burden and cost per episode.",
   ],
-  rebate: [
-    "Reconcile rebate timing",
-    "Match settlement records to contract periods. Separate delayed payments from permanent shortfalls before forecasting recovery.",
-    "Track outstanding balances and days to settlement.",
+  network: [
+    "Compare retail pharmacy prices",
+    "Check preferred pricing for the same drug, quantity and days supplied.",
+    "Track transfer completion, access and net cost per fill.",
   ],
   biosimilar: [
     "Review preferred alternatives",
@@ -81,7 +85,7 @@ export function caseKey(plan: DemoProjectionInputs, id: string) {
   // Keep decisions based on a different population in their original browser keys.
   plan = restoreEmployer(plan);
   return (
-    "rxnext-review-v1:" +
+    (historyFor(plan) ? "rxnext-claims-v2:" : "rxnext-review-v1:") +
     JSON.stringify([
       plan.planName,
       plan.lives,
@@ -103,18 +107,25 @@ export function readCase(
     owner,
     due: "2027-02-15",
     stage: 0,
-    adoption: 35,
-    reduction: 18,
-    cost: report && (report.control || id === "rebate" || id === "biosimilar") ? 0 : 85000,
+    adoption: report ? (report.control ? 100 : 70) : 35,
+    reduction: report ? 100 : 18,
+    cost: report?.control ? 0 : report && id === "contract" ? 15000 : 85000,
     candidate: "Pending diligence",
-    progress: 75,
+    progress: report?.control ? 100 : 75,
     notes: "",
   };
   try {
-    return {
-      ...initial,
-      ...JSON.parse(localStorage.getItem(caseKey(plan, id)) || "{}"),
-    };
+    const saved = localStorage.getItem(caseKey(plan, id));
+    if (saved) return {...initial, ...JSON.parse(saved)};
+    // Keep prior notes and ownership without applying old growth-based economics.
+    if (report) {
+      const old = report.control ? plan : previousCreditBasis;
+      const key = "rxnext-review-v1:" + JSON.stringify([old.planName, old.lives, old.annualSpend,
+        old.trendPercent, old.specialtySharePercent, old.pressurePoint, id]);
+      const legacy = JSON.parse(localStorage.getItem(key) || "null");
+      if (legacy) return {...initial, owner:legacy.owner ?? owner, notes:legacy.notes ?? "", due:legacy.due ?? initial.due};
+    }
+    return initial;
   } catch {
     return initial;
   }
@@ -130,33 +141,13 @@ export function economics(annual: number, c: Terms) {
   return { gross: full / 100, net: (full - cost) / 100, simulated: (selected - cost) / 100 };
 }
 
-export const historicalReviews: typeof recommendations = {
-  ...recommendations,
-  other: [
-    "Review traditional drug costs",
-    "Compare the largest product increases with changes in days supplied. Reprice the same products across eligible channels and check rebate exclusions.",
-    "Track cost per day, member payments and refill gaps outside GLP-1 and specialty.",
-  ],
-  specialty: [
-    "Review specialty utilization",
-    "Compare drug mix, days supplied and unit costs in the specialty channel excluding adalimumab. Validate high-cost outliers with the account team.",
-    "Track net cost per treated member and gaps in therapy.",
-  ],
-  rebate: [
-    "Reconcile unpaid rebates",
-    "Compare claim-level contractual credits with receipts. Verify settlement deadlines before classifying a balance as recoverable.",
-    "Track the unpaid balance and validate any recovery against remittances.",
-  ],
-  biosimilar: [
-    "Review adalimumab switching",
-    "Compare Humira and Hyrimoz fills after modeled rebates. A fall in spend is not a new savings opportunity.",
-    "Monitor changes in net cost per fill and access.",
-  ],
-};
+export const historicalReviews: typeof recommendations = Object.fromEntries(
+  Object.entries(offers).map(([id, offer]) => [id, [offer.name, offer.check, offer.measure]]),
+);
 
 // Whole percentages are the smallest increments on the scenario sliders.
 // Compute the smallest feasible rate by checking the same model as the UI.
-export function decision(annual: number, c: Terms, timing = false) {
+export function decision(annual: number, c: Terms) {
   const { net, gross, simulated } = economics(annual, c);
   const limit = economics(annual, {...c, cost:0}).simulated;
   const threshold = (key: "progress" | "adoption") => {
@@ -168,15 +159,13 @@ export function decision(annual: number, c: Terms, timing = false) {
   const adoption = threshold("adoption");
   const attainment = threshold("progress");
   const gap = Math.max(0, -simulated);
-  const title = timing ? "Reconcile outstanding credits"
-    : annual <= 0 ? "Monitor plan cost"
+  const title = annual <= 0 ? "Monitor plan cost"
     : gross === 0 ? "Validate the assumptions"
     : net < 0 ? "Renegotiate before committing"
     : simulated < 0 ? "Hold funding until the case improves"
     : simulated === 0 ? "Build a margin above break-even"
     : "Validate a limited pilot";
-  const rationale = timing ? "Match the balance to remittances. Collecting an earned credit creates no recurring savings."
-    : annual <= 0 ? "There is no positive increase to target. Confirm the trend and check member access."
+  const rationale = annual <= 0 ? "No positive savings are modeled. Confirm the trend and check member access."
     : gross === 0 ? "The current adoption and reduction assumptions generate no gross savings."
     : net < 0 ? "Even full attainment falls short of the proposed cost."
     : simulated < 0 ? "The full case covers costs, but the selected attainment does not."

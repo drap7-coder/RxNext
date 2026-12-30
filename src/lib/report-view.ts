@@ -109,7 +109,7 @@ export function buildReportViewModel(
       comparisonValue: Math.round(scripts / 1.082).toLocaleString(),
       queueTitle: "Utilization signals",
       decompositionTitle: "Utilization drivers",
-      drivers: orderedDrivers(claims, ["glp1", "biosimilar", "specialty", "rebate"]),
+      drivers: orderedDrivers(claims, ["glp1", "biosimilar", "specialty", "network"]),
     };
   }
 
@@ -133,7 +133,7 @@ export function buildReportViewModel(
       comparisonValue: compactMoney(specialtySpend),
       queueTitle: "Specialty interventions",
       decompositionTitle: "Specialty cost drivers",
-      drivers: orderedDrivers(claims, ["specialty", "biosimilar", "glp1", "rebate"]),
+      drivers: orderedDrivers(claims, ["specialty", "biosimilar", "glp1", "network"]),
     };
   }
 
@@ -156,29 +156,24 @@ export function buildReportViewModel(
       comparisonValue: "88–92%",
       queueTitle: "Formulary exceptions",
       decompositionTitle: "Leakage drivers",
-      drivers: orderedDrivers(claims, ["biosimilar", "glp1", "specialty", "rebate"]),
+      drivers: orderedDrivers(claims, ["biosimilar", "glp1", "specialty", "network"]),
     };
   }
 
-  const rebate = claims.drivers.find((driver) => driver.id === "rebate")?.dollars ?? 0;
-  const estimatedRebates = projection.annualSpend * 0.18;
+  const network = claims.drivers.find(driver => driver.id === "network")!;
   return {
     ...defaultModel,
-    description: "Estimated rebate yield, settlement timing, and guarantee exposure under demo assumptions.",
+    description: "Projected retail network pricing and annual change under demo assumptions.",
     kpis: [
-      metric("rebates", "Estimated annual rebates", compactMoney(estimatedRebates), estimatedRebates, "absolute", "illustrative gross value"),
-      metric("yield", "Estimated rebate yield", "18.0%", 1.2, "points", "vs. modeled baseline"),
-      metric("timing", "Settlement timing exposure", compactMoney(rebate * 12), rebate * 12, "absolute", "annualized"),
-      metric("guarantee", "Guarantee confidence", "92.0%", 8, "absolute", "8 points of uncertainty"),
+      metric("volume","Projected monthly fills",String(network.claims),network.claims,"absolute","retail network"),
+      metric("network","Monthly change",compactMoney(network.dollars),network.dollars,"absolute","vs. baseline"),
+      metric("annual","Annual change",compactMoney(network.dollars*12),network.dollars*12,"absolute","annualized"),
+      metric("members","Covered lives",projection.lives.toLocaleString("en-US"),projection.lives,"absolute","illustrative"),
     ],
-    trendEyebrow: "Rebate projection",
-    trendTitle: "Gross-to-net realization",
-    trendMetricLabel: "Estimated annual rebates",
-    trendMetricValue: compactMoney(estimatedRebates),
-    comparisonLabel: "Modeled yield",
-    comparisonValue: "18.0% of gross spend",
-    queueTitle: "Contract attention",
-    decompositionTitle: "Rebate and guarantee drivers",
-    drivers: orderedDrivers(claims, ["rebate", "glp1", "biosimilar", "specialty"]),
+    trendEyebrow:"Network projection", trendTitle:"Retail network pricing",
+    trendMetricLabel:"Annual change", trendMetricValue:compactMoney(network.dollars*12),
+    comparisonLabel:"Projected fills", comparisonValue:String(network.claims),
+    queueTitle:"Network review", decompositionTitle:"Retail cost drivers",
+    drivers:orderedDrivers(claims, ["network","glp1","biosimilar","specialty"]),
   };
 }

@@ -13,8 +13,7 @@ it("reconciles both views of the change for every drug group, to the cent", () =
     member += b.member - a.member;
   }
   expect(member).toBe(current.memberPaid-prior.memberPaid);
-  expect(total + current.rebate-prior.rebate).toBe(current.net-prior.net);
-  expect(explain("rebate").detail).toBeNull();
+  expect(total).toBe(current.net-prior.net);
   expect(explain("glp1").detail?.b.users).toBe(current.glpUsers);
 });
 

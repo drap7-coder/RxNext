@@ -20,7 +20,7 @@ for (let seed = 437291; seed <= 437300; seed++) {
     assert.equal(y.fills, y.events - y.rejects - 2 * y.reversals);
     assert.equal(
       y.net,
-      y.specialty + y.biosimilar + y.other + y.glp1 + y.rebate,
+      y.specialty + y.biosimilar + y.other + y.glp1,
     );
     assert.equal(y.lives, 12 * population.monthly);
   }

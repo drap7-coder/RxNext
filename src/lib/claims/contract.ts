@@ -32,7 +32,7 @@ export function rejectReason(eligible: boolean, paRequired: boolean, authorized:
   return "";
 }
 
-// Four words per final fill. Flags encode tier, channel, network, receipt period
+// Four words per final fill. Flags encode tier, channel, network
 // and start of a new member. No member identifiers needed in the replay asset.
 export function price(t: Terms, acc: ReturnType<typeof accumulator>, flags: number,
   awp: number, ceiling: number, rebateBps: number) {
@@ -53,7 +53,7 @@ export function price(t: Terms, acc: ReturnType<typeof accumulator>, flags: numb
   acc.deductible += deductible;
   const plan = allowed - memberPaid;
   const earned = Math.round(Math.round(ingredient * rebateBps / 10000) * cents(t.passThrough) / 10000);
-  const received = flags & 32 ? Math.round(earned * 964 / 1000) : earned;
+  const received = earned; // Apply the full contractual credit at adjudication.
   const admin = cents(t.admin);
   return { ingredient, fee, memberPaid, plan, earned, received, admin, net: plan + admin - received, deductible };
 }
@@ -61,7 +61,7 @@ export function price(t: Terms, acc: ReturnType<typeof accumulator>, flags: numb
 export function settlement(pool:{fills:number; earned:number; received:number}, floor:number) {
   const minimum = pool.fills * cents(floor);
   const short = Math.max(0, minimum - pool.earned);
-  return { minimum, short, balance:Math.max(0,pool.earned + short - pool.received) };
+  return { minimum, short, balance:short };
 }
 
 export function replay(data: Uint32Array, t: Terms) {

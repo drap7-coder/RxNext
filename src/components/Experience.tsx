@@ -61,8 +61,7 @@ const utilization = [
     "Generic lipid therapy days covered",
     (y: ReportYear) => y.pdcWindow ? pct(y.pdcDays / y.pdcWindow) : "—",
   ],
-  ["Earned rebate credit", (y: ReportYear) => usd(y.earned)],
-  ["Outstanding credit", (y: ReportYear) => usd(y.rebate)],
+  ["Rebate credit", (y: ReportYear) => usd(y.earned)],
 ] as const;
 const benchmarks = [
   ...comparison,
@@ -98,7 +97,7 @@ const benchmarks = [
   ],
 ] as const;
 const groupsOf = (y: ReportYear, id: Group) =>
-  id === "rebate" ? y.rebate : y.groups[id]?.net ?? 0;
+  y.groups[id]?.net ?? 0;
 
 const tabs = {financials:"Financials",drugmix:"Drug mix",utilization:"Utilization",clinical:"Clinical trends",contract:"Contract performance",ledger:"Claims explorer"};
 type Tab = keyof typeof tabs;
@@ -230,17 +229,16 @@ export function Experience() {
       bridge = 0;
     if (raw.month === month)
       for (const line of raw.lines.slice(1)) {
-        if (term && !line.toLowerCase().includes(term)) continue;
+        if (term && (/^r[0-9]+$/.test(term) ? !line.startsWith(term.toUpperCase()+",") : !line.toLowerCase().includes(term))) continue;
         const c = line.split(",");
         if (slice && dimension(c,slice.facet) !== slice.value) continue;
         if (status && c[field.status] !== status) continue;
-        const unpaid = Number(c[field.earned]) - Number(c[field.received]);
-        if (filter === "rebate" ? unpaid === 0 : filter && c[field.group] !== filter)
+        if (filter && c[field.group] !== filter)
           continue;
         rows.push(line);
         total += Number(c[field.net]);
         fills += c[field.status] === "Paid" ? 1 : c[field.status] === "Reversal" ? -1 : 0;
-        bridge += filter === "rebate" ? unpaid : Number(c[field.net]) - unpaid;
+        bridge += Number(c[field.net]);
       }
     return { rows, total, fills, bridge };
   }, [raw, filter, month, query, status, slice]);
@@ -379,9 +377,8 @@ export function Experience() {
           <details><summary>How the change is calculated</summary><p>
             Impact equals each driver’s change per member per month (PMPM) divided by the prior year’s total net PMPM.
             The contributions in percentage points add up to the overall trend before rounding.
-            Each drug group deducts earned rebates. The rebate row adds back
-            unpaid credits once. Adalimumab includes both reference and
-            biosimilar products, separate from other specialty fills. Cost increases identify potential exposure. Savings require separate validation.
+            Each drug group deducts the full contractual rebate once. Adalimumab includes both reference and
+            biosimilar products, separate from other specialty fills. Opportunities compare individual 2024 fills with fictional net offers, even when spending is flat.
           </p></details>
         </section>
         <div id="support">
@@ -422,7 +419,7 @@ export function Experience() {
             </tbody>
           </table>
           <details><summary>Benchmark methodology</summary><p>
-            ¹ Plan plus member costs deduct received rebates and exclude administration. Compare like periods where possible. KFF list prices are context for
+            ¹ Plan plus member costs deduct rebate credits and exclude administration. Compare like periods where possible. KFF list prices are context for
             synthetic ingredient costs, not negotiated rates. ProAct brand and
             generic rows exclude specialty. CVS figures use the employer column,
             not the university plan. Historical KFF thresholds use plan plus
@@ -764,16 +761,13 @@ export function Experience() {
               Seeded simulation with {count(population.distinct)} distinct people, {count(replacements)} exits matched
               by {count(replacements)} entries and a fixed {count(population.monthly)} active lives. Coverage, age,
               family, therapy selection, adherence, seasonality, channel,
-              pricing and settlement terms are fictional. This limited product
+              pricing and contract terms are fictional. This limited product
               list is not a complete formulary. No actual NDCs, medical claims,
               negotiated prices or clinical decisions are represented.
             </p>
             <p>
-              Earned credits are percentages of ingredient cost by therapy. The
-              fictional agreement requires full payment. For brand fills from
-              July through December 2024, 96.4% is credited, rounded by
-              transaction. Receipt is attributed to service month. Unpaid credit
-              is a reconciliation flag rather than proof of breach.
+              The plan gets the full contractual credit on each fill. Each credit is a
+              percentage of ingredient cost, rounded to the nearest cent.
             </p>
             <p>
               Generic lipid coverage pools covered days from first annual fill

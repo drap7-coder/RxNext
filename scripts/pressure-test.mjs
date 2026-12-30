@@ -107,7 +107,7 @@ const results = years.map((y, index) => {
   const products = Object.values(groups).flatMap(g => Object.values(g.products));
   assert.equal(sum(products, "days"), y.days);
   assert.equal(sum(products, "member"), y.memberPaid);
-  assert.equal(sum(products, "combined") - y.memberPaid + y.rebate, y.net);
+  assert.equal(sum(products, "combined") - y.memberPaid, y.net);
   attribution.push(summary);
   assert.equal(population.length, y.eligible);
   assert.equal(sum(classes, "gross"), y.ingredient + y.fee);

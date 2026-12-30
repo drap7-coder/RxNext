@@ -97,7 +97,7 @@ export function Calibration() {
                           "Top 1% net share",
                           "Specialty net share",
                           "Non-specialty generic rate",
-                          "Received / gross",
+                          "Credits / gross",
                         ][i]
                       }
                     </td>

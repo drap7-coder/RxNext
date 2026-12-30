@@ -25,8 +25,8 @@ describe("gap-to-solution matching", () => {
     ).toBe(true);
   });
 
-  it("does not recommend a retail cost-plus pharmacy for claims-level rebate controls", () => {
-    const opportunity = opportunities.find((item) => item.id === "rebate")!;
+  it("does not recommend a retail cost-plus pharmacy for a PBM administration fee review", () => {
+    const opportunity = {...opportunities[0], id:"contract", name:"PBM administration fee"};
     const gaps = detectOpportunityGaps(opportunity, defaultProjectionInputs);
     const ranked = rankSolutionsForGaps(solutions, gaps);
     expect(ranked[0].solution.category.toLowerCase()).toContain("pbm");

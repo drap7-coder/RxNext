@@ -9,7 +9,7 @@ export type DemoProjectionInputs = {
   annualSpend: number;
   trendPercent: number;
   specialtySharePercent: number;
-  pressurePoint: "balanced" | "glp1" | "specialty" | "biosimilar" | "rebates";
+  pressurePoint: "balanced" | "glp1" | "specialty" | "biosimilar" | "network";
 };
 
 export const defaultProjectionInputs: DemoProjectionInputs = {
@@ -27,7 +27,7 @@ const pressureWeights: Record<DemoProjectionInputs["pressurePoint"], number[]> =
     glp1: [0.45, 0.24, 0.18, 0.13],
     specialty: [0.28, 0.43, 0.16, 0.13],
     biosimilar: [0.3, 0.22, 0.14, 0.34],
-    rebates: [0.3, 0.2, 0.36, 0.14],
+    network: [0.3, 0.2, 0.36, 0.14],
   };
 
 function usd(value: number, digits = 0): string {

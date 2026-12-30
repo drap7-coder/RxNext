@@ -127,7 +127,7 @@ export function Ledger({ rows, driver }: { rows: EventRow[]; driver: string }) {
           <summary>How this reconciles</summary>
           Synthetic allocations use 91.8% of monthly change across four drivers.
           The balance is unallocated. The initial payment and reversal cancel.
-          Rejected events contribute zero. Settlement rows model cost exposure.
+          Rejected events contribute zero.
           Select all events and clear search to reconcile the plan. Figures are
           simulated, including confidence and utilization assumptions.
         </details>

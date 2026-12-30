@@ -2,18 +2,17 @@ import { expect, it } from "vitest";
 import { channels, mix, oldMix, settlement, floors } from "./validation";
 import { current, prior } from "./employer";
 import reps from "./replicates.json";
-it("keeps floor protection separate from unpaid earned credits", () => {
-  const example = { fills: 2, earned: 50000, received: 45000 };
-  expect(settlement(example, 200).balance).toBe(5000);
+it("applies only the shortfall below each guaranteed floor", () => {
+  const example = { fills: 2, earned: 50000, received: 50000 };
+  expect(settlement(example, 200).balance).toBe(0);
   expect(settlement(example, 260)).toEqual({
     minimum: 52000,
     short: 2000,
-    balance: 7000,
+    balance: 2000,
   });
-  expect(settlement({ ...example, received: 60000 }, 260).balance).toBe(0);
   const groups = channels.map((k) => settlement(mix.pools[k], floors[k]));
   expect(groups.reduce((sum, r) => sum + r.balance - r.short, 0)).toBe(
-    current.rebate,
+    0,
   );
 });
 it("partitions net brand claims, members and gross costs", () => {

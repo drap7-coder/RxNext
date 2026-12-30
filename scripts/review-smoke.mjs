@@ -64,24 +64,23 @@ async function runViewport(browser, label, size) {
   }
   await page.goto(BASE, {waitUntil:"networkidle"});
   await checkView("Overview");
-  await page.locator(".review-call").filter({hasText:"$49,104.92"}).waitFor();
+  await page.locator(".price-link").filter({hasText:"$419,627.15"}).waitFor();
   await page.getByText("Review assumptions →").click();
   const panel = page.locator("[data-decision]");
-  await panel.filter({hasText:"61%"}).waitFor();
+  await panel.filter({hasText:"28%"}).waitFor();
   if (await panel.evaluate(el=>getComputedStyle(el).display)!=="grid") throw Error("Missing decision layout");
   const grid=page.locator(".scenario-grid");
-  await grid.getByRole("button",{name:/65% adoption, 18% reduction/}).click();
-  await checkTone(grid.locator("strong"),"positive");
-  await panel.filter({hasText:"Renegotiate"}).waitFor();
-  await grid.getByText("Apply to action plan").click();
+  await grid.getByRole("button",{name:/25% adoption, 50% of quoted savings/}).click();
+  await checkTone(grid.locator("strong"),"negative");
   await panel.filter({hasText:"limited pilot"}).waitFor();
+  await grid.getByText("Apply to action plan").click();
+  await panel.filter({hasText:"Renegotiate"}).waitFor();
   await grid.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
   await grid.screenshot({path:OUT+"/"+label+"-stress.png",animations:"disabled"});
-  await grid.getByRole("button",{name:/35% adoption, 18% reduction/}).click();
+  await grid.getByRole("button",{name:/75% adoption, 100% of quoted savings/}).click();
   await grid.getByText("Apply to action plan").click();
-  await page.getByLabel("Focus driver").selectOption("rebate");
-  await panel.filter({hasText:"Reconcile outstanding credits"}).waitFor();
-  if(await grid.count()) throw Error("Cannot fund a recurring program from pending credits");
+  await page.getByLabel("Focus driver").selectOption("biosimilar");
+  await page.locator(".price-link").filter({hasText:"$922,499.49"}).waitFor();
   await page.getByLabel("Focus driver").selectOption("other");
   await page.getByRole("link",{name:"Analytics",exact:true}).click();
   const why = page.getByRole("region",{name:"Cost attribution"});
@@ -94,7 +93,7 @@ async function runViewport(browser, label, size) {
   await why.getByRole("button",{name:/Vraylar/}).click();
   await page.locator("#ledger tbody tr").first().getByText("Vraylar 1.5mg").waitFor();
   await page.getByRole("link",{name:"Compare options",exact:true}).click();
-  await page.getByRole("heading",{name:"Other traditional review"}).waitFor();
+  await page.getByRole("heading",{name:"Brand price review"}).waitFor();
   await page.getByRole("button",{name:/Economics/}).click();
   await page.locator(".assumptions input[type=number]").last().fill("15000");
   await page.getByRole("button",{name:"Save to action plan"}).click();
@@ -104,12 +103,12 @@ async function runViewport(browser, label, size) {
   if(await page.locator(".assumptions input[type=number]").last().inputValue()!=="15000")
     throw Error("Implementation cost changed after saving");
   await page.getByRole("link",{name:"Client brief",exact:true}).click();
-  await page.locator(".paper-top").filter({hasText:"Other traditional"}).waitFor();
+  await page.locator(".paper-top").filter({hasText:"Brand price review"}).waitFor();
   await page.getByLabel("Focus driver").selectOption("glp1");
   await page.locator(".client-paper").screenshot({path:OUT+"/"+label+"-default-brief.png", animations:"disabled"});
   if (label==="desktop") await page.pdf({path:OUT+"/client-brief.pdf",format:"Letter",printBackground:true,
     margin:{left:"0.4in",right:"0.4in",top:"0.4in",bottom:"0.4in"}});
-  log("Decision thresholds, sensitivity, rebate treatment, product attribution and saved cost split passed");
+  log("Decision thresholds, sensitivity, claim pricing, product attribution and saved cost split passed");
   await page.goto(BASE, {waitUntil:"networkidle"});
   await checkActuals(".month-story h2, .month-story p b");
   await checkTone(page.locator(".s-hero h2 .metric-change"), "positive", "↑");
@@ -281,10 +280,19 @@ async function runViewport(browser, label, size) {
   if(rows.shift()!==header || !rows.length || rows.some(r=>!r.includes("Ozempic")))throw Error("Filtered CSV mismatch");
   await shot(page, `${label}-reports`);
   await page.getByText("Compare options",{exact:true}).click();
-  await page.getByRole("heading", { name: "GLP-1 therapies review" }).waitFor();
+  await page.getByRole("heading", { name: "GLP-1 pricing" }).waitFor();
   await checkView("Opportunities");
-  log("Opened GLP-1 workspace");
+  await page.locator(".claim-proof").filter({hasText:"$419,627.15"}).waitFor();
+  await page.getByRole("button",{name:"Inspect priced fills 2024-12"}).click();
+  await page.locator(".proof-scroll tbody tr").first().waitFor();
+  await page.locator(".proof-ledger").getByText("Next",{exact:true}).click();
+  await page.locator(".proof-ledger").getByText("Previous",{exact:true}).click();
+  if (await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)) throw Error("Claim proof overflow");
+  await page.locator(".claim-proof").screenshot({path:OUT+"/"+label+"-proof.png"});
+  log("Opened GLP-1 workspace and priced December fills");
   await page.getByRole("button",{name:"All opportunities"}).click();
+  await page.locator(".portfolio-overview").filter({hasText:"$2,787,268.54"}).waitFor();
+  if (await page.locator(".comparison").count()!==7) throw Error("Incorrect opportunity count");
   await page.locator(".review-sort button").last().click();
   await page.locator(".comparison").filter({hasText:"GLP-1"}).click();
   await page.locator(".shortlist .review-sort button").last().click();
@@ -320,6 +328,7 @@ async function runViewport(browser, label, size) {
   await page
     .getByRole("heading", { name: "Year-one intervention case" })
     .waitFor();
+  await page.locator('input[type="range"]').first().fill("10");
   await checkTone(page.locator(".scenario-results .base strong"), "negative");
   const before = await page
     .locator(".scenario-results .base strong")
@@ -359,7 +368,7 @@ async function runViewport(browser, label, size) {
   await page.getByText("Create client brief →").click();
   await checkView("Client brief");
   await checkTone(page.locator(".paper-metrics strong").nth(1), "positive");
-  await checkTone(page.locator(".paper-metrics strong").last(), "negative");
+  await checkTone(page.locator(".paper-metrics strong").last(), "positive");
   const brief = await page.locator(".client-paper").innerText();
   for (const value of [candidate, "Review smoke note", "Demo lead", "60%", after])
     if (!brief.toLowerCase().includes(value.toLowerCase())) throw Error("Brief missing " + value);

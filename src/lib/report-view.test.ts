@@ -12,8 +12,8 @@ describe("report view models", () => {
     expect(new Set(models.map((model) => model.description)).size).toBe(reportViews.length);
   });
 
-  it("prioritizes specialty and rebate drivers in their respective views", () => {
+  it("prioritizes specialty and network drivers in their respective views", () => {
     expect(buildReportViewModel("Specialty", defaultProjectionInputs, claims).drivers[0].id).toBe("specialty");
-    expect(buildReportViewModel("Rebates", defaultProjectionInputs, claims).drivers[0].id).toBe("rebate");
+    expect(buildReportViewModel("Network", defaultProjectionInputs, claims).drivers[0].id).toBe("network");
   });
 });

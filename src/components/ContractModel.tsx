@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { baseline as summitTerms, controlTerms, replay, floorKeys, type Terms } from "@/lib/claims/contract";
+import type { ReportingHistory } from "@/lib/employer";
 import { useReport } from "./ReportContext";
 import { claimsPath } from "@/lib/claims/history";
 import { compactMoney, money, pct } from "@/lib/format";
@@ -32,14 +33,55 @@ type Result = ReturnType<typeof replay>;
 const usd = (n:number)=>money(n/100,2);
 const metrics = [
   ["Ingredient cost","ingredient"],["Dispensing fees","fee"],["Members pay","memberPaid"],
-  ["Administration","admin"],["Earned credits","earned"],["Credits received","received"],
-  ["Plan cost at cutoff","net"],["Outstanding incl. guarantees","balance"],["Plan cost after settlement","settled"],
+  ["Administration","admin"],["Product credits","earned"],
+  ["Plan cost before guarantees","net"],["Guarantee top-up","balance"],["Plan cost after guarantees","settled"],
 ] as const;
+
+const modelKey = (control:boolean) => control ? "rxnext:glp1-test:2024:v1" : "rxnext:summit:cb23:2024:v1";
+function savedTerms(control:boolean): Terms | undefined {
+  const saved = JSON.parse(localStorage.getItem(modelKey(control)) || "null");
+  if (saved && fields.every(([,list])=>list.every(([k,,max])=>Number.isFinite(saved[k]) && saved[k]>=0 && saved[k]<=max))) return saved;
+}
+
+export function ContractComparison({report}:{report:ReportingHistory}) {
+  const [model,setModel] = useState<{base:Result; next:Result; edits:string}>();
+  const [failed,setFailed] = useState(false);
+  useEffect(()=>{
+    const controller = new AbortController();
+    async function load() {
+      const terms = savedTerms(report.control);
+      if (!terms) return;
+      const original = report.control ? controlTerms : summitTerms;
+      const res = await fetch(claimsPath(report.control)+(report.control ? "replay.bin" : "cb23.bin"), {signal:controller.signal});
+      if(!res.ok) throw Error();
+      const data = new Uint32Array(await res.arrayBuffer());
+      const base = replay(data,original);
+      if (data.length !== report.current.fills*4 || base.net !== report.current.net) throw Error();
+      const edits = fields.flatMap(([,list])=>list.filter(([k])=>terms[k]!==original[k]).map(([k,name])=>name+" "+original[k]+" → "+terms[k])).join(" · ");
+      if (!controller.signal.aborted && edits) setModel({base,next:replay(data,terms),edits});
+    }
+    load().catch(()=>{if(!controller.signal.aborted)setFailed(true)});
+    return ()=>controller.abort();
+  },[report]);
+  const plan = model ? model.next.settled-model.base.settled : 0;
+  const member = model ? model.next.memberPaid-model.base.memberPaid : 0;
+  return <section className="quote-comparison" aria-label="Contract alternative">
+    <small>Separate alternative · 2024 contract replay</small>
+    {model ? <>
+      <h3>Plan cost {usd(model.base.settled)} → {usd(model.next.settled)}</h3>
+      <p>{model.edits}</p>
+      <p>Plan change <Change value={plan/100} format="money" digits={2}/> · Member change <Change value={member/100} format="money" digits={2}/> · Combined change <Change value={(plan+member)/100} format="money" digits={2}/></p>
+      {plan+member===0 && member!==0 && <b>Cost shift only. Combined savings are $0.</b>}
+    </> : failed ? <p>Unable to reconcile the saved contract. Reopen the model to retry.</p> : <h3>Compare a different PBM agreement</h3>}
+    <p>Repricing all {report.current.fills.toLocaleString("en-US")} fills overlaps the opportunities above. This comparison stays outside the portfolio total.</p>
+    <a href="/reports#contract">Model contract changes →</a>
+  </section>;
+}
 
 export function ContractModel({inspect}:{inspect:Inspect}) {
   const { history: { current, employer, control }, mix } = useReport();
   const baseline = control ? controlTerms : summitTerms;
-  const storageKey = control ? "rxnext:glp1-test:2024:v1" : "rxnext:summit:cb23:2024:v1";
+  const storageKey = modelKey(control);
   const [source,setSource] = useState<{data:Uint32Array; original:Result}>();
   const [failed,setFailed] = useState(false);
   const [attempt,retry] = useState(0);
@@ -59,8 +101,8 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
       setSource({data,original});
       setResult(original);
       try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-        if(saved && fields.every(([,list])=>list.every(([k,,max])=>Number.isFinite(saved[k]) && saved[k]>=0 && saved[k]<=max))){
+        const saved = savedTerms(control);
+        if (saved) {
           setTerms(saved);
           setResult(replay(data,saved));
           setNotice("Restored the last scenario saved on this device.");
@@ -105,7 +147,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
         {[[baseline.admin*100,"Agreement"],[fee,"Preview"]].map(([n,label])=>
           <div key={label} className="fee-bar">{label} · {usd(+n)}<strong>{compactMoney(+n*current.fills/100)}</strong>
             <span><i style={{width:pct(+n/350)}}/></span></div>)}
-        <small>Projected net at cutoff · {control ? usd(projected) : compactMoney(projected/100)}</small>
+        <small>Projected net before guarantees · {control ? usd(projected) : compactMoney(projected/100)}</small>
       </div>
     </div>
     <section className="cb-summary">
@@ -129,16 +171,16 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
       <div className="cb-clauses">
         <div><strong>Pharmacy pricing</strong>Lower of the synthetic price ceiling or AWP less 82% generic, 18% brand or 16% specialty. Mail adds 3 discount points. Outside preferred subtracts 1.5 points.</div>
         <div><strong>Member cost sharing</strong>$75 individual Rx deductible except generics. $9 / $42 / $75 copays, 2.5× for 90 days. Specialty costs 20% up to $125. Annual member limit $2,000.</div>
-        <div><strong>Fees &amp; settlement</strong>$1.75 administration per net fill. Retail / mail / specialty dispensing fees of $1.35 / $0.50 / $3.50. Full rebate pass-through with four annual guarantees.</div>
+        <div><strong>Fees &amp; guarantees</strong>$1.75 administration per net fill. Retail / mail / specialty dispensing fees of $1.35 / $0.50 / $3.50. Full rebate pass-through with four annual guarantees.</div>
       </div>
       <div className="cb-actions">
         <a href="#model" onClick={e=>{e.preventDefault();document.getElementById("model")?.scrollIntoView()}}>Model changes ↓</a>
         <a download href="/summit-cb23.txt">Download agreement ↓</a>
       </div>
-      <details><summary>Coverage rules and payment timing</summary>
+      <details><summary>Coverage rules and guarantees</summary>
         <p>Check enrollment and coverage, then days supplied and prior authorization. Retail 30 allows 30 days. Extended retail, mail and specialty allow up to 90. GLP-1 and specialty require approval. Corrected requests can be resubmitted. Rejected and fully reversed events do not consume benefits.</p>
         <p>AWP means average wholesale price. All benchmarks are simulated. The generic ceiling represents a maximum allowable cost and the other ceilings represent submitted prices. Apply the deductible before cost sharing. Member payments cannot exceed the allowed amount or remaining annual limit. Limits reset January 1.</p>
-        <p>Product rebate rates apply to ingredient cost. At the synthetic cutoff, 96.4% of second-half 2024 traditional brand credits have been received and other earned credits are paid in full. The annual settlement takes the greater of passed-through earnings or the minimum in each channel, without offsets. No real remittance or breach is implied.</p>
+        <p>Product credits apply in full at adjudication. The annual guarantee adds only the shortfall below each channel minimum. Excess credit in one channel cannot offset another.</p>
       </details>
       </>}
     </section>
@@ -152,7 +194,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
       <p>Effective discounts compare ingredient dollars with synthetic AWP after channel, network and price ceilings. The base rate applies before these adjustments.</p>
     </section>
     <section id="model"><small>Scenario lab · 2024</small><h2>Model contract changes</h2>
-      <p>Reprice all {current.fills.toLocaleString("en-US")} net fills in service order. Keep eligibility, utilization and approvals fixed. Changes affect this scenario only.</p>
+      <p>Reprice all {current.fills.toLocaleString("en-US")} net fills in service order. Keep eligibility, utilization and approvals fixed. Saved terms appear as a separate comparison in Opportunities.</p>
       {!source && (failed?<button onClick={()=>{setFailed(false);retry(attempt+1)}}>Unable to verify baseline. Retry</button>:<p role="status">Reconciling with 2024 claims…</p>)}
       {base && result && <>
         <form key={JSON.stringify(terms)} onSubmit={e=>{
@@ -179,7 +221,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
         </form>
         <div data-testid="model-results" aria-live="polite">
           <Highlights items={[
-            ["Plan cost",<Change key="plan" value={planChange/100} />,"After full settlement"],
+            ["Plan cost",<Change key="plan" value={planChange/100} />,"After guarantees"],
             ["Member cost",<Change key="member" value={memberChange/100} />,memberChange>0?"Members pay more":memberChange<0?"Members pay less":"No change"],
             ["Combined cost",<Change key="combined" value={combinedChange/100} />,combinedChange>0?"Higher total cost":combinedChange<0?"Lower total cost":"No change in total cost"],
           ]}/>
@@ -195,15 +237,17 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
           <tbody>{metrics.map(([label,key])=><tr key={key}><td>{label}</td><td>{usd(base[key])}</td><td>{usd(result[key])}</td><td>
             <Change value={(result[key]-base[key])/100} format="money" digits={2} />
           </td></tr>)}
-          <tr><th>Settled PMPM</th><td>{usd(base.settled/current.lives)}</td><td>{usd(result.settled/current.lives)}</td><td><Change value={planChange/current.lives/100} format="money" digits={2} /></td></tr></tbody>
+          <tr><th>PMPM after guarantees</th><td>{usd(base.settled/current.lives)}</td><td>{usd(result.settled/current.lives)}</td><td><Change value={planChange/current.lives/100} format="money" digits={2} /></td></tr></tbody>
         </table></div>
         <h3>Scenario rebate guarantees</h3>
-        <div className="rank-scroll"><table><thead><tr><th>Channel</th><th>Eligible fills</th><th>Floor / fill</th><th>Earned / fill</th><th>Top-up</th><th>Balance</th></tr></thead>
-          <tbody>{result.groups.map((g,i)=><tr key={i}><td>{lanes[i]}</td><td>{g.fills.toLocaleString("en-US")}</td><td>{money(terms[floorKeys[i]],2)}</td><td>{usd(g.earned/g.fills)}</td><td>{usd(g.short)}</td><td>{usd(g.balance)}</td></tr>)}</tbody>
+        <div className="rank-scroll"><table><thead><tr><th>Channel</th><th>Eligible fills</th><th>Floor / fill</th><th>Earned / fill</th><th>Top-up</th></tr></thead>
+          <tbody>{result.groups.map((g,i)=><tr key={i}><td>{lanes[i]}</td><td>{g.fills.toLocaleString("en-US")}</td><td>{money(terms[floorKeys[i]],2)}</td><td>{usd(g.earned/g.fills)}</td><td>{usd(g.short)}</td></tr>)}</tbody>
         </table></div>
-        <p>All brand and specialty net fills qualify. Guarantees remain binding even when modeled pass-through decreases. Balance includes both unpaid credits and any top-up.</p>
-        {control ? <div className="exp-controls"><a href="/reports?driver=glp1#ledger">Inspect baseline GLP-1 fills ↗</a></div> :
-        <div className="exp-controls"><a href="/reports?driver=rebate#ledger">Trace baseline credits ↗</a><Link href="/?view=actions&driver=rebate">Plan a review →</Link></div>}
+        <p>All brand and specialty net fills qualify. Guarantees remain binding even when modeled pass-through decreases.</p>
+        <div className="exp-controls">
+          <a href="/reports#ledger">Inspect baseline fills ↗</a>
+          <Link href="/solutions">Compare with opportunities →</Link>
+        </div>
       </>}
     </section>
   </div>;

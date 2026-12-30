@@ -6,7 +6,7 @@ export type EventRow = {
   drug: string;
   date: string;
   driver: string;
-  kind: "paid" | "reversal" | "rejected" | "settlement" | "other";
+  kind: "paid" | "reversal" | "rejected" | "other";
   baseline: number;
   paid: number;
   delta: number;
@@ -37,10 +37,7 @@ export function generateLedger(
   const bases = allocate(baseline, [...weights.map((w) => w * 0.918), 0.082]);
   const rows: EventRow[] = [];
   drivers.forEach((driver, i) => {
-    const settlement = driver.id === "rebate";
-    const count = settlement
-      ? 2
-      : Math.min(
+    const count = Math.min(
           2500,
           Math.max(4, Math.round((driver.claims * lives) / 49954)),
         );
@@ -55,17 +52,15 @@ export function generateLedger(
       const row: EventRow = {
         id: "SIM-" + driver.id + "-" + String(j + 1).padStart(4, "0"),
         driver: driver.id,
-        kind: settlement ? "settlement" : "paid",
-        member: settlement
-          ? "—"
-          : "M-" + String(1 + ((j * 53 + i * 23) % lives)).padStart(5, "0"),
+        kind: "paid",
+        member: "M-" + String(1 + ((j * 53 + i * 23) % lives)).padStart(5, "0"),
         drug: sample.drug,
         date: "2026-09-" + String(1 + ((j * 7 + i) % 30)).padStart(2, "0"),
         baseline: base / 100,
         delta: changes[j] / 100,
         paid: (base + changes[j]) / 100,
       };
-      if (!settlement && j === 0) {
+      if (j === 0) {
         rows.push(
           { ...row, id: row.id + "-original", baseline: row.paid, delta: 0 },
           {

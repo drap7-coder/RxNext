@@ -52,13 +52,9 @@ Minimum credit per eligible net fill in the pool:
 
     Retail 30 $195    Retail 90 $575    Mail $585    Specialty $1,700
 
-For each calendar year and pool take the greater of aggregate earned credit
-and the minimum times net eligible fills. No cross-pool offsets. Subtract
-receipts once. The remaining balance is a modeled reconciliation amount.
-At the demo cutoff, 96.4% of H2 2024 traditional brand earnings are received,
-rounded per transaction. Other earnings are fully received. Reported net cost
-uses receipts allocated to service month. Settled cost assumes all additional
-amounts are collected. No actual nonpayment or vendor performance is implied.
+Credit the full product rebate with each claim. At year-end apply any
+additional guarantee credit needed to meet the minimum in each pool.
+Overperformance in one pool cannot offset another pool.
 
 6. Scope of scenario comparisons
 Repricing holds utilization, eligibility, channel, formulary and approvals

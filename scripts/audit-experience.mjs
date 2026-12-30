@@ -125,7 +125,7 @@ for (const [i, y] of years.entries()) {
         assert.equal(copay, Math.min(allowed,room,ded+share));
         assert.equal(admin,175);
         assert.equal(earned,Math.round(ingredient * +rate / 10000));
-        assert.equal(received, date >= "2024-07-01" && row[22] === "Brand" ? Math.round(earned*964/1000) : earned);
+        assert.equal(received, earned);
       } else {
         assert.equal(+deductible,-Number(previous[28]) || 0);
       }
@@ -153,11 +153,10 @@ for (const [i, y] of years.entries()) {
       if (network !== "Preferred") totals.nonpreferred += sign;
       if (channel === "Mail") totals.mail += sign;
       fields.forEach((f, j) => (totals[f] += amounts[j]));
-      totals[group] += net - earned + received;
-      totals.rebate += earned - received;
+      totals[group] += net;
       const g = (groups[group] ??= { events: 0, net: 0, fills: 0 });
       g.events++;
-      g.net += net - earned + received;
+      g.net += net;
       g.fills += sign;
       for (const record of [
         (drugs[drug] ??= { net: 0, fills: 0 }),

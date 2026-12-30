@@ -109,11 +109,24 @@ try {
   }
   console.log("24 months, two annual archives, eligibility, history, contract replay and all six analytics tabs reconciled");
   await link("Opportunities");
-  await page.getByText(/No positive exposure to model/).waitFor();
-  await check(".decision-summary",/Break-even/);
+  await page.locator(".claim-proof").waitFor();
+  await check(".claim-proof",/\$1,200.00 potential annual savings/);
+  await button("Inspect priced fills 2024-12");
+  await page.locator(".proof-scroll tbody tr").first().waitFor();
+  await check(".proof-scroll", /\$900.00/);
+  const priced = (await download("Download priced claims ↓")).trim().split("\n").slice(1);
+  assert.equal(priced.length,12);
+  assert.ok(priced.every(line=>line.endsWith(",glp1,100000,90000,10000")));
+  assert.equal(priced.reduce((s,line)=>s+Number(line.split(",").at(-1)),0),120000);
+  await check(".decision-summary",/\$1,200/);
+  await page.locator(".proof-scroll a").first().click();
+  await page.locator("#ledger tbody tr").first().waitFor();
+  await check("#ledger", /1 event · 1 net fill · \$1,000.00/);
+  await link("Opportunities");
+  await page.locator(".claim-proof").waitFor();
   await link("Action plan");
   await page.getByLabel("Decision notes").waitFor();
-  await check(".funding-decision", /Monitor plan cost/);
+  await check(".funding-decision", /Validate a limited pilot/);
   await page.getByLabel("Decision notes").fill("One member, 24 paid fills");
   await link("Client brief");
   await page.locator(".client-paper").waitFor();
@@ -143,7 +156,7 @@ try {
   await page.goto(url+"/reports");
   await page.getByText(/25,000 distinct members/).waitFor();
   assert.match(await page.locator(".analytics-head").innerText(),/522,512/);
-  console.log("No Summit requests in the test flow. Desktop, mobile, intake, zero exposure, brief and return to Summit passed.");
+  console.log("No Summit requests in the test flow. Desktop, mobile, intake, $1,200 annual savings, brief and return to Summit passed.");
 } finally {
   await browser.close();
 }
