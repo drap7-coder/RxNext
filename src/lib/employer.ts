@@ -67,9 +67,8 @@ export function historyFor(p: DemoProjectionInputs) {
   return [summit, control].find(h => JSON.stringify(h.employer) === key);
 }
 export const historical = (p: DemoProjectionInputs) => !!historyFor(p);
-export function clientSnapshot(plan: DemoProjectionInputs) {
+export function clientSnapshot(plan: DemoProjectionInputs, history = historyFor(plan), duration = 12) {
   getPbmClaimsData();
-  const history = historyFor(plan);
   if (!history) {
     const p = buildProjectionSnapshot(plan);
     return {
@@ -82,7 +81,7 @@ export function clientSnapshot(plan: DemoProjectionInputs) {
   }
   const { current, prior, annualDelta } = history;
   const drivers = history.groups.map(id => ({
-    id, ...offers[id], name: names[id], dollars: annualDelta(id) / 12,
+    id, ...offers[id], name: names[id], dollars: annualDelta(id) / duration,
     events: [prior,current].reduce((sum, y) => sum + (y.groups[id]?.events ?? 0), 0),
   }));
   // Historical variance explains costs. Only per-fill bids enter the portfolio.
@@ -96,7 +95,7 @@ export function clientSnapshot(plan: DemoProjectionInputs) {
   });
   return {
     drivers, opportunities,
-    delta: (current.net - prior.net) / 1200,
+    delta: (current.net - prior.net) / (100 * duration),
     balance: 0,
     count: prior.events + current.events,
   };

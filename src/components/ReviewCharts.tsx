@@ -6,10 +6,12 @@ import {Change} from "./Change";
 import {changeClass, netResult} from "@/lib/metric-tone";
 import "./review-charts.css";
 
-const labels="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+import {monthLabel} from "@/lib/periods";
 
 export function DriverMonths({driver,name,months}:{driver:Group;name:string;months:ReportingHistory["months"]}){
-  const deltas=months.slice(12).map((m,i)=>(m[driver]-months[i][driver])/100);
+  const length=months.length/2;
+  const labels=months.slice(length).map(m=>monthLabel(m.month).slice(0,3));
+  const deltas=months.slice(length).map((m,i)=>(m[driver]-months[i][driver])/100);
   const max=Math.max(...deltas.map(Math.abs));
   const high=Math.max(0,...deltas);
   const range=high-Math.min(0,...deltas)||1;
@@ -21,13 +23,13 @@ export function DriverMonths({driver,name,months}:{driver:Group;name:string;mont
     <div>
       <small>{name} · Net plan cost</small>
       <div aria-live="polite">
-        <h2>{labels[i]} 2024 · {money(months[i+12][driver]/100)}</h2>
-        <p><Change as="strong" value={deltas[i]} /> vs {labels[i]} 2023 · <b>{money(months[i][driver]/100)}</b></p>
+        <h2>{monthLabel(months[i+length].month)} · {money(months[i+length][driver]/100)}</h2>
+        <p><Change as="strong" value={deltas[i]} /> vs {monthLabel(months[i].month)} · <b>{money(months[i][driver]/100)}</b></p>
       </div>
-      <a href={"/reports?driver="+driver+"&month="+months[i+12].month+"#ledger"}>Open {labels[i]} claims →</a>
+      <a href={"/reports?driver="+driver+"&month="+months[i+length].month+"#ledger"}>Open {labels[i]} claims →</a>
     </div>
     <div>
-      <small>Cost change vs same month in 2023</small>
+      <small>Cost change by month · vs comparison period</small>
       <div className="driver-months">{deltas.map((n,k)=>
         <button key={k} aria-label={labels[k]+" · "+changeDisplay(n).label} aria-pressed={i===k} onClick={()=>pick(k)}>
           <span style={{background:"none"}}>

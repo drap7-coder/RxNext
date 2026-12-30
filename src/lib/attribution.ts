@@ -4,7 +4,7 @@ import fixture from "./control.json";
 import { compactMoney, money } from "./format";
 
 type Product = { days: number; combined: number; member: number; month: string };
-type Period = { users: number; products: Record<string, Product> };
+export type Period = { users: number; products: Record<string, Product> };
 
 function totals({ products, users }: Period) {
   return Object.values(products).reduce((s, p) => ({
@@ -39,16 +39,16 @@ export function attribute(before: Period, after: Period) {
   return { a, b, parts, products, change: b.combined - b.member - a.combined + a.member };
 }
 
-export function explain(id: Group, history = summit) {
+export function explain(id: Group, history = summit, periods?: Partial<Record<Group, Period>>[]) {
   const { current } = history;
   // JSON imports infer optional keys for products introduced during 2024.
-  const [before, after] = (history.control ? fixture.attribution : annual) as Partial<Record<Group, Period>>[];
+  const [before, after] = (periods ?? (history.control ? fixture.attribution : annual)) as Partial<Record<Group, Period>>[];
   const empty = { users: 0, products: {} };
   const detail = attribute(before[id] ?? empty, after[id] ?? empty);
   if (detail.parts.every(p => p.cents === 0)) {
     return {
       detail, headline: "Costs held steady",
-      summary: money(current[id] / 100) + " in each year. Days supplied, product mix, cost per day and member payments were unchanged.",
+      summary: money(current[id] / 100) + " in each period. Days supplied, product mix, cost per day and member payments were unchanged.",
     };
   }
   const [main] = [...detail.parts].sort((x,y) => Math.abs(y.cents) - Math.abs(x.cents));

@@ -1,0 +1,94 @@
+.rx-period, .rx-score {
+  --rx-line:#dae4f0;
+  --rx-ink:#132d54;
+  --rx-soft:#4c617d;
+  font-variant-numeric:tabular-nums;
+  color:var(--rx-ink);
+  margin:0 0 16px;
+}
+.rx-line, .rx-dates, .rx-line label {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+}
+.rx-period .rx-line label {font-size:13px; font-weight:600; gap:6px;}
+.rx-line select {font-size:13px; padding:6px; border:1px solid #c6d3e3; border-radius:7px; color:#163765; background:white;}
+.rx-modes {display:flex; padding:4px; background:#e3ebf6; gap:2px; border-radius:11px;}
+.rx-period .rx-modes button {
+  border:0; min-height:34px; line-height:1.2; font-size:13px; font-weight:650;
+  padding:7px 13px; color:#3f587b; background:transparent; border-radius:8px;
+}
+.rx-period .rx-modes button:hover {background:#f4f8ff}
+.rx-period .rx-modes [aria-pressed=true], .rx-period .rx-modes [aria-pressed=true]:hover {
+  background:#194fc4; color:white; box-shadow:0 2px 5px #28497125;
+}
+.rx-comparison {color:#27456f; font-size:14px;}
+.rx-roll, .rx-score {background:white; border:1px solid var(--rx-line); border-radius:18px; box-shadow:0 5px 16px #26436708;}
+.rx-roll {margin-top:12px; padding:14px 22px;}
+.rx-plot {margin:12px 24px 30px; height:92px; position:relative; border-bottom:1px solid var(--rx-line);}
+.rx-plot svg {width:100%; height:100%;}
+.rx-period .rx-plot button {
+  position:absolute; top:0; width:8.3%; height:100%; transform:translateX(-50%);
+  border:0; font-size:11px; padding:0; color:var(--rx-soft); background:transparent;
+}
+.rx-period .rx-plot button:disabled {opacity:1; cursor:default;}
+.rx-plot button i,.rx-plot button span {position:absolute; left:50%; transform:translate(-50%,-50%);}
+.rx-plot button span {top:calc(100% + 13px);white-space:nowrap;}
+.rx-plot button i {width:10px; height:10px; border:2px solid #2862d7; background:white; border-radius:50%;}
+.rx-plot button:disabled i {border-color:#7a8fae;}
+.rx-plot button[aria-pressed=true] i,.rx-plot button:enabled:hover i {width:13px; height:13px; background:#194fc4; box-shadow:0 0 0 4px #245fe724;}
+.rx-caption, .rx-foot {font-size:12px; color:var(--rx-soft);}
+.rx-main,.rx-sub {display:grid; grid-template-columns:repeat(4,minmax(0,1fr));}
+.rx-score {overflow:hidden;}
+.rx-score a {display:block; padding:17px clamp(14px,1.5vw,26px); color:inherit; text-decoration:none; font-weight:500;}
+.rx-score a+a {border-left:1px solid var(--rx-line);}
+.rx-score a:hover, .rx-score a:focus-visible {background:#eff6ff; outline-offset:-3px;}
+.rx-main a>span,.rx-sub span {color:var(--rx-soft); font-weight:600; font-size:13px;}
+.rx-main i {float:right; color:#7993b6; font-style:normal;}
+.rx-main strong {display:block; font-size:clamp(28px,2.6vw,42px); line-height:1.22; margin:6px 0; letter-spacing:-.045em; font-weight:740;}
+.rx-main a div {color:var(--rx-soft); display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:13px;}
+.rx-main .metric-change {font-weight:730;}
+.rx-sub {background:#f7faff; border-block:1px solid var(--rx-line);}
+.rx-sub a {display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:3px; padding-block:10px;}
+.rx-sub b {font-size:16px;}
+.rx-foot {padding:9px clamp(14px,1.5vw,26px);}
+@media(max-width:1050px) {
+  .rx-sub a {flex-direction:column;}
+  .rx-main a div {font-size:12px;}
+}
+@media(max-width:860px) {
+  .rx-main,.rx-sub {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .rx-score a:nth-child(odd) {border-left:none;}
+  .rx-main a:nth-child(n+3) {border-top:1px solid var(--rx-line);}
+  .rx-score a {padding:12px 14px;}
+  .rx-sub a {padding-block:7px; gap:0;}
+  .rx-roll {padding:12px;}
+}
+@media(max-width:580px) {
+  .rx-period .rx-modes {width:100%;}
+  .rx-period .rx-modes button {flex:auto; font-size:12px; padding:6px 3px;}
+  .rx-line {gap:7px;}
+  .rx-plot {margin-inline:12px;}
+  .rx-plot button:nth-of-type(even) span {display:none;}
+  .rx-main a>span,.rx-sub span {font-size:12px;}
+  .rx-main strong {font-size:26px; margin:3px 0;}
+  .rx-main a div {gap:2px 5px;}
+  .rx-foot {font-size:11px;}
+  .rx-main i {display:none;}
+  .rx-dates {gap:5px;}
+  .rx-period .rx-line label,.rx-period .rx-line select {font-size:12px;}
+}
+@media(max-width:380px) {
+  .rx-main a div {flex-direction:column; align-items:start;}
+  .rx-score a {padding-inline:9px;}
+  .rx-modes button:first-child {max-width:100px;}
+}
+@media print {
+  .rx-period .rx-modes,.rx-dates {display:none;}
+  .rx-score,.rx-roll {break-inside:avoid;}
+}
+.rx-period .rx-score {margin-top:14px;}
+.rx-overlap {margin-top:8px;}
+@media(max-width:540px) {
+  .studio .s-body:has(.dashboard-title) > header {padding-block:9px; gap:4px;}
+  .studio .s-body:has(.dashboard-title) > header select {padding-block:8px;}
+  .studio .s-body:has(.dashboard-title) > header .s-primary {padding:7px 14px;}
+}

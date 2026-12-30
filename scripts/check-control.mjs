@@ -40,7 +40,7 @@ try {
   await page.reload();
   await page.locator(".control-year").first().waitFor();
   await check(".s-hero", /24 paid brand GLP-1 claims.*\$24,000/);
-  assert.equal(await page.locator(".control-year a").count(), 24);
+  assert.equal(await page.locator(".control-months a").count(), 24);
   if (process.env.OUT) await page.screenshot({path:process.env.OUT + "/test-overview.png"});
   await button("What changed?");
   await check("#guided-result", /\$12,000/);
@@ -53,6 +53,7 @@ try {
   await button("Annual totals");
   await check('[data-component="net"]', /\$12,000.00\s+\$12,000.00/);
   if (process.env.OUT) await page.screenshot({path:process.env.OUT + "/test-financials.png"});
+  await page.locator(".control-check summary").click();
   await button("2023-04 matches");
   await page.getByText("2023-04-01",{exact:true}).waitFor();
   await link("Drug mix");
@@ -138,6 +139,7 @@ try {
   await page.locator(".control-year").first().waitFor();
   await check(".s-hero", /\$24,000/);
   if (process.env.OUT) await page.screenshot({path:process.env.OUT + "/test-mobile.png"});
+  await page.locator(".review-more summary").click();
   await link("Inspect 2023-01 claims");
   await page.getByText("2023-01-01",{exact:true}).waitFor();
   await check("#ledger", /1 net fill/);

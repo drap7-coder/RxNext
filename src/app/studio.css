@@ -807,16 +807,18 @@
   font-size: 30px;
   font-variant-numeric: tabular-nums;
 }
-.control-year > div {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
-  margin-top: 14px;
-}
-.s-hero .control-year a {
-  text-align: center;
-  font-size: 13px;
-  padding: 9px 0;
+ .control-months > div {display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:14px 0;}
+.control-months a {padding:7px 9px; border-radius:6px; background:#edf3fe; color:#194fc4;}
+.studio .dashboard-title {margin-bottom:12px;}
+.studio .dashboard-title small {display:none;}
+.studio .dashboard-title h1 {font-size:clamp(25px,2.2vw,34px); margin-top:0;}
+.studio .driver-heading {display:flex; align-items:center; justify-content:space-between; gap:6px 12px; flex-wrap:wrap; margin:14px 0 10px;}
+.studio .driver-heading h2 {font-size:21px; margin:0;}
+.studio .driver-heading select {padding:7px;}
+.studio .s-content:has(.dashboard-title) {margin-top:20px;}
+@media(max-width:540px) {
+  .studio .driver-heading h2 {font-size:17px;}
+  .studio .driver-heading select {font-size:12px; max-width:52%;}
 }
 @media (min-width: 731px) and (max-width: 1120px) {
   .s-hero:has(.control-year) > div:first-child { grid-column: 1/-1; }

@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dimension } from "../src/lib/claims/synthetic.mjs";
 import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
+import { reportingPeriods } from "./reporting-periods.mjs";
 import { buildControl } from "./control.mjs";
 const readSummit = (f) =>
   (f === "members"
@@ -15,6 +16,7 @@ const readSummit = (f) =>
 function analyze({ years, months }, read) {
 const members = read("members").map((line) => line.split(","));
 const attribution = [];
+const periods = reportingPeriods(months, members);
 const results = years.map((y, index) => {
   const year = String(2023 + index);
   const people = new Map(
@@ -33,11 +35,14 @@ const results = years.map((y, index) => {
     brandCost = 0;
   for (const m of months.filter((x) => x.month.startsWith(year))) {
     const active = new Map();
+    const period = periods.start(m);
     for (const line of read(m.month)) {
       const r = line.split(",");
       const sign = { Paid: 1, Reversal: -1, Rejected: 0 }[r[3]];
+      period.record(r, sign);
       for (const key of sign ? ["type","tier","class","lane","network","drug"] : ["reason"]) {
         const label = dimension(r,key);
+        period.category(key, label, r, sign);
         const item = breakdown[key][label] ??= {fills:0,net:0,days:0,awp:0,ingredient:0,month:""};
         item.fills += sign || 1;
         item.net += +r[19];
@@ -91,6 +96,7 @@ const results = years.map((y, index) => {
       price.days += sign * Number(r[11]);
       price.gross += gross;
     }
+    period.close();
     specialtyMonths += [...active.values()].filter((n) => n > 0).length;
   }
   const population = [...people.values()];
@@ -159,12 +165,12 @@ const results = years.map((y, index) => {
   console.log(year, JSON.stringify({ ...out, breakdown: undefined, prices: undefined }));
   return out;
 });
-return { results, attribution };
+return { results, attribution, periods: periods.finish(years) };
 }
 
 function publish(file, data) {
   const path = "src/lib/" + file + ".json";
-  const output = JSON.stringify(data, null, 2) + "\n";
+  const output = JSON.stringify(data, null, file.endsWith("-periods") ? 0 : 2) + "\n";
   if (process.argv.includes("--check"))
     assert.equal(readFileSync(path, "utf8") === output, true, file + " metrics changed. Run npm run experience.");
   else writeFileSync(path, output);
@@ -173,10 +179,12 @@ function publish(file, data) {
 
 if (!process.argv.includes("--control-only")) {
   const summit = JSON.parse(readFileSync("src/lib/experience.json"));
-  const { results, attribution } = analyze(summit, readSummit);
+  const { results, attribution, periods } = analyze(summit, readSummit);
+  publish("summit-periods", periods);
   publish("pressure", results);
   publish("attribution", attribution);
 }
 const control = buildControl();
-const { results, attribution } = analyze(control, control.read);
+const { results, attribution, periods } = analyze(control, control.read);
+publish("control-periods", periods);
 publish("control", { decemberSample: control.read("2024-12")[0], months: control.months, years: control.years, pressure: results, attribution });

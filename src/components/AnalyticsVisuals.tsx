@@ -14,7 +14,7 @@ function Toggle({metric,set}:{metric:Metric;set:(m:Metric)=>void}){
 }
 
 export function Composition({inspect}:{inspect:Inspect}){
-  const {mix,history:{current}}=useReport();
+  const {mix,currentLabel,history:{current}}=useReport();
   const [metric,set]=useState<Metric>("net");
   const rows=Object.entries(mix.breakdown.type);
   const [index,pick]=useState(Math.min(2,rows.length-1));
@@ -24,7 +24,7 @@ export function Composition({inspect}:{inspect:Inspect}){
     return colors[i]+" "+pct(start/current[metric])+" "+pct((start+row[metric])/current[metric]);
   });
   return <div className="viz composition">
-    <div><small>2024 · Drug mix</small><h2>{name} represents {pct(r.net/current.net)} of cost and {pct(r.fills/current.fills)} of fills</h2>
+    <div><small>{currentLabel} · Drug mix</small><h2>{name} represents {pct(r.net/current.net)} of cost and {pct(r.fills/current.fills)} of fills</h2>
       <p>{spend(r.net)} across {count(r.fills)} fills · {money(r.net/r.fills/100,2)} per fill</p>
       <button onClick={()=>inspect("type",name,r.month)}>See {r.month} claims →</button></div>
     <div className="viz-donut" style={{background:rows.length===1 ? colors[0] : "conic-gradient("+stops.join(",")+")"}}><div>{pct(r[metric]/current[metric])}<small>{name} · {metric==="net"?"cost":"fills"}</small></div></div>
@@ -35,12 +35,12 @@ export function Composition({inspect}:{inspect:Inspect}){
 }
 
 export function Channels({inspect}:{inspect:Inspect}){
-  const {mix,history:{current}}=useReport();
+  const {mix,currentLabel,history:{current}}=useReport();
   const rows=Object.entries(mix.breakdown.lane);
   const [index,pick]=useState(Math.min(3,rows.length-1));
   const [name,r]=rows[index];
   return <div className="viz">
-    <div><small>2024 · Channel comparison</small><h2>{name} accounts for {pct(r.fills/current.fills)} of fills</h2>
+    <div><small>{currentLabel} · Channel comparison</small><h2>{name} accounts for {pct(r.fills/current.fills)} of fills</h2>
     <p>{spend(r.net)} net · {money(r.net/r.fills/100,2)} per fill<br/>{count(r.fills)} fills averaging {(r.days/r.fills).toFixed(1)} days of supply</p>
     <button onClick={()=>inspect("lane",name,r.month)}>See {r.month} claims →</button></div>
     <div><small>Share of total · <em>Fills</em> / Net cost</small>
@@ -51,7 +51,7 @@ export function Channels({inspect}:{inspect:Inspect}){
 }
 
 export function Classes({inspect}:{inspect:Inspect}){
-  const {mix,oldMix}=useReport();
+  const {mix,oldMix,currentLabel,priorLabel}=useReport();
   const [metric,set]=useState<Metric>("net");
   const [index,pick]=useState(0);
   const rows=Object.entries(mix.breakdown.class).sort((a,b)=>b[1][metric]-a[1][metric]).slice(0,6);
@@ -61,15 +61,15 @@ export function Classes({inspect}:{inspect:Inspect}){
   const fmt=metric==="net"?spend:count;
   const change=r[metric]-(prior[name]?.[metric]??0);
   return <div className="viz">
-    <div><small>{rows.length === 1 ? "Therapeutic class" : "Top six classes"} · 2024</small><h2>{name} · {fmt(r[metric])}</h2>
-      <p>{metric==="net"?<Change value={change/100} />:<><Change format="count" value={change} /> fills</>} vs 2023 · {money(r.net/r.fills/100,2)} per fill</p>
+    <div><small>{rows.length === 1 ? "Therapeutic class" : "Top six classes"} · {currentLabel}</small><h2>{name} · {fmt(r[metric])}</h2>
+      <p>{metric==="net"?<Change value={change/100} />:<><Change format="count" value={change} /> fills</>} vs {priorLabel} · {money(r.net/r.fills/100,2)} per fill</p>
       <Toggle metric={metric} set={m=>{set(m);pick(0)}}/>
       <button onClick={()=>inspect("class",name,r.month)}>See {r.month} claims →</button></div>
-    <div><small>○ 2023　 <em>● 2024</em> · {metric==="net"?"Net cost":"Fills"}</small>
+    <div><small>○ {priorLabel}　 <em>● {currentLabel}</em> · {metric==="net"?"Net cost":"Fills"}</small>
       {rows.map(([label,row],i)=>{
         const before=prior[label]?.[metric]??0;
         return <button className="viz-row class-line" key={label} aria-pressed={index===i} onClick={()=>pick(i)}
-          title={"2023 · "+fmt(before)+" / 2024 · "+fmt(row[metric])}>
+          title={priorLabel+" · "+fmt(before)+" / "+currentLabel+" · "+fmt(row[metric])}>
           {label}<span><i style={{left:pct(before/max)}}/><i style={{left:pct(row[metric]/max)}}/></span><b>{fmt(row[metric])}</b></button>
       })}</div>
   </div>

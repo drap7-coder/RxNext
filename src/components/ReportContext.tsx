@@ -1,18 +1,10 @@
 import { createContext, useContext } from "react";
-import { type ReportingHistory } from "@/lib/employer";
-import control from "@/lib/control.json";
-import pressure from "@/lib/pressure.json";
+import type { Comparison } from "@/lib/periods";
+export type { Breakdown, Mix } from "@/lib/periods";
 
-type Category = { fills: number; days: number; net: number; ingredient: number; awp: number; month: string };
-export type Breakdown = {
-  [key in keyof typeof pressure[number]["breakdown"]]: Record<string, Category>
-};
-export type Mix = { breakdown: Breakdown };
-
-export const ReportContext = createContext<ReportingHistory | null>(null);
+export const ReportContext = createContext<Comparison | null>(null);
 export function useReport() {
-  const history = useContext(ReportContext);
-  if (!history) throw Error("Choose an employer with claim history");
-  const [oldMix, mix]: Mix[] = history.control ? control.pressure : pressure;
-  return { history, oldMix, mix };
+  const comparison = useContext(ReportContext);
+  if (!comparison) throw Error("Choose an employer with claim history");
+  return comparison;
 }

@@ -14,7 +14,7 @@ const titles = {
 const count = (n:number) => n.toLocaleString("en-US");
 
 export function Ranking({facet,inspect}: {facet:Facet;inspect:Inspect}) {
-  const {mix,oldMix,history:{current}} = useReport();
+  const {mix,oldMix,currentLabel,priorLabel,history:{current}} = useReport();
   const [all,setAll] = useState(false);
   const [sort,setSort] = useState<"net"|"fills"|"growth">(facet==="reason"?"fills":"net");
   const table = mix.breakdown[facet];
@@ -24,17 +24,17 @@ export function Ranking({facet,inspect}: {facet:Facet;inspect:Inspect}) {
   })).sort((a,b)=>b[sort]-a[sort]);
   const max = Math.max(...rows.map(r=>Math.abs(r[sort])),1);
   const rejected = facet==="reason";
-  if (!rows.length && rejected) return <section><h2>{titles[facet]}</h2><p>No rejected submissions in 2024.</p></section>;
+  if (!rows.length && rejected) return <section><h2>{titles[facet]}</h2><p>No rejected submissions in {currentLabel}.</p></section>;
   return <section className="rank-panel">
-    <div className="rank-heading"><div><small>2024 · {rejected?"Attempts":"After rebate credits"}</small>
+    <div className="rank-heading"><div><small>{currentLabel} · {rejected?"Attempts":"After rebate credits"}</small>
       <h2>{titles[facet]}</h2></div>
       {!rejected && <select aria-label={"Rank "+titles[facet]} value={sort} onChange={e=>setSort(e.target.value as typeof sort)}>
-        <option value="net">Net spend</option><option value="fills">Fills</option><option value="growth">Annual change</option>
+        <option value="net">Net spend</option><option value="fills">Fills</option><option value="growth">Cost change</option>
       </select>}
     </div>
     <div className="rank-scroll"><table>
       <thead><tr><th>Category</th><th>{rejected?"Rejected":"Net fills"}</th>
-        {rejected?<th>Share</th>:<><th>Net cost</th><th>Cost share</th><th>Net / fill</th><th>Cost vs 2023</th>
+        {rejected?<th>Share</th>:<><th>Net cost</th><th>Cost share</th><th>Net / fill</th><th>Cost vs {priorLabel}</th>
           {facet==="lane" && <th>Days</th>}</>}
         <th>Claims</th></tr></thead>
       <tbody>{rows.slice(0,all?undefined:8).map(r=><tr key={r.name}>
@@ -48,7 +48,7 @@ export function Ranking({facet,inspect}: {facet:Facet;inspect:Inspect}) {
       </tr>)}</tbody>
     </table></div>
     {rows.length>8 && <button onClick={()=>setAll(!all)}>{all?"Top eight":"Show all "+rows.length}</button>}
-    <p>{rejected?"Rejected submissions have zero dollars.":"Annual change compares net cost with 2023."} Open a month to see matching transactions.</p>
+    <p>{rejected?"Rejected submissions have zero dollars.":"Change compares net cost with "+priorLabel+"."} Open a month to see matching transactions.</p>
   </section>;
 }
 
@@ -59,11 +59,12 @@ export function Highlights({items}:{items:[string,React.ReactNode,string][]}) {
 }
 
 export function DrugMix({inspect}:{inspect:Inspect}) {
-  const {mix,history:{current}} = useReport();
+  const {mix,currentLabel,history:{current}} = useReport();
   const {Generic, Specialty} = mix.breakdown.type;
   const products = mix.breakdown.drug;
   const reference = products["Humira 40mg"], bio = products["Hyrimoz 40mg"];
-  const share = bio && reference ? bio.fills/(bio.fills+reference.fills) : null;
+  const fills = (bio?.fills ?? 0) + (reference?.fills ?? 0);
+  const share = fills ? (bio?.fills ?? 0)/fills : null;
   return <>
     <Highlights items={[
       ["Generic dispensing",pct((Generic?.fills ?? 0) / current.traditional),"Non-specialty fills"],
@@ -72,10 +73,11 @@ export function DrugMix({inspect}:{inspect:Inspect}) {
     ]}/>
     <Ranking facet="type" inspect={inspect}/>
     {share !== null && <section className="bio-band">
-      <small>Adalimumab · 2024</small><h2>Reference vs biosimilar</h2>
+      <small>Adalimumab · {currentLabel}</small><h2>Reference vs biosimilar</h2>
       <div className="share-strip"><i style={{width:pct(1-share)}}/></div>
       <div className="bio-options">{[reference,bio].map((r,i)=>{
         const name = i?"Hyrimoz 40mg":"Humira 40mg";
+        if (!r?.fills) return <span key={name}>{name} · No fills</span>;
         return <button key={name} onClick={()=>inspect("drug",name,r.month)}>
           <strong>{name} · {pct(i?share:1-share)}</strong>
           {count(r.fills)} fills · {money(r.net/r.fills/100,2)} net per fill · {r.month} ↗</button>;

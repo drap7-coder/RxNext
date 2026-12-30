@@ -3,12 +3,13 @@ import type { ReportingHistory } from "@/lib/employer";
 import { Change } from "./Change";
 import { money, compactMoney } from "@/lib/format";
 
-const names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+import { monthLabel, type Comparison } from "@/lib/periods";
 const metrics = ["Net cost", "PMPM", "Fills"];
-export function TrendChart({ driver, report }: { driver: string; report: ReportingHistory }) {
-  const { months } = report;
+export function TrendChart({ driver, report, period }: { driver: string; report: ReportingHistory; period:Comparison }) {
+  const { months, length, overlap, full } = period;
+  const names = months.slice(length).map(m=>monthLabel(m.month).slice(0,3));
   const [metric, setMetric] = useState(0);
-  const [index, setIndex] = useState(11);
+  const [index, setIndex] = useState(length-1);
   const data = months.map(
     (m) => [m.net / 100, m.net / 100 / m.lives, m.fills][metric],
   );
@@ -18,14 +19,14 @@ export function TrendChart({ driver, report }: { driver: string; report: Reporti
   const step = (flat ? [250, 250, 1] : [500000, 10, 5000])[metric];
   const low = (Math.floor(Math.min(...data) / step) - Number(flat)) * step;
   const high = (Math.ceil(Math.max(...data) / step) + Number(flat)) * step;
-  const x = (i: number) => (100 * i) / 11;
+  const x = (i: number) => length===1 ? 50 : (100 * i) / (length-1);
   const y = (v: number) => (100 * (high - v)) / (high - low);
-  const change = 100 * (data[index + 12] / data[index] - 1);
+  const change = 100 * (data[index + length] / data[index] - 1);
   return (
     <article className="trend-panel">
       <div className="trend-top">
         <div>
-          <small>Year over year · monthly</small>
+          <small>{overlap?"Period comparison":"Year over year"} · monthly</small>
           <h2>
             {
               ["Net plan cost", "Net cost per member", "Prescription fills"][
@@ -47,17 +48,16 @@ export function TrendChart({ driver, report }: { driver: string; report: Reporti
         </div>
       </div>
       <div className="trend-summary" aria-live="polite">
-        <b>{names[index]}</b>
         {[1, 0].map((j) => (
           <span key={j}>
             <i style={{ background: j ? "#225bea" : "#8399bc" }} />
-            {2023 + j}{" "}
+            {monthLabel(months[index+j*length].month)}{" "}
             <b>
               {metric === 0
-                ? compactMoney(data[index + j * 12])
+                ? compactMoney(data[index + j * length])
                 : metric === 1
-                  ? money(data[index + j * 12], 2)
-                  : fmt(data[index + j * 12])}
+                  ? money(data[index + j * length], 2)
+                  : fmt(data[index + j * length])}
             </b>
           </span>
         ))}
@@ -91,12 +91,12 @@ export function TrendChart({ driver, report }: { driver: string; report: Reporti
           </defs>
           {[0, 1].map((j) => {
             const line = data
-              .slice(12 * j, 12 * j + 12)
+              .slice(length * j, length * j + length)
               .map((v, i) => (i ? "L" : "M") + x(i) + " " + y(v))
               .join(" ");
             return (
               <g key={j}>
-                {!!j && (
+                {!!j && length>1 && (
                   <path d={line + " L100 100 H0 Z"} fill="url(#costWash)" />
                 )}
                 <path
@@ -123,7 +123,7 @@ export function TrendChart({ driver, report }: { driver: string; report: Reporti
               {name}
             </button>
             {[0, 1].map((j) => {
-              const k = i + j * 12;
+              const k = i + j * length;
               const label = months[k].month + " · " + fmt(data[k]);
               return (
                 <a
@@ -140,9 +140,9 @@ export function TrendChart({ driver, report }: { driver: string; report: Reporti
         ))}
       </div>
       <div className="s-links">
-        {!report.control && <a href={"/reports?driver=" + driver + "#bench"}>Compare years &amp; benchmarks →</a>}
-        <a href={"/reports?month=" + months[index + 12].month + "&focus=" + driver + "#ledger"}>
-          Explore {names[index]} 2024 claims ↗
+        {full && !report.control && <a href={"/reports?driver=" + driver + "#bench"}>Compare years &amp; benchmarks →</a>}
+        <a href={"/reports?month=" + months[index + length].month + "&focus=" + driver + "#ledger"}>
+          Explore {monthLabel(months[index+length].month)} claims ↗
         </a>
       </div>
     </article>

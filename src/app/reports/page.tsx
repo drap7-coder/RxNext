@@ -2,7 +2,6 @@
 
 import { Experience } from "@/components/Experience";
 import { historyFor, type ReportingHistory } from "@/lib/employer";
-import { ReportContext } from "@/components/ReportContext";
 import { projectionKey, readSelectedPlan } from "@/lib/studio";
 import { Ledger } from "@/components/Ledger";
 import { useRouter } from "next/navigation";
@@ -31,9 +30,7 @@ export default function Reports() {
     return () => clearTimeout(t);
   }, []);
   if (report === undefined) return <main aria-busy="true">Loading analytics…</main>;
-  return report ? <ReportContext.Provider value={report}>
-    <Experience key={report.employer.planName} />
-  </ReportContext.Provider> : <Scenario />;
+  return report ? <Experience report={report} key={report.employer.planName} /> : <Scenario />;
 }
 function Scenario() {
   const router = useRouter();

@@ -1,5 +1,7 @@
 "use client";
-import { useReport } from "./ReportContext";
+import { ReportContext } from "./ReportContext";
+import { PeriodPicker, usePeriod } from "./Reporting";
+import { compare, initial, monthLabel } from "@/lib/periods";
 import { claimsPath, controlReader, demoReader } from "@/lib/claims/history";
 import { population, replacements, dimension, field, header, parseFile } from "@/lib/claims/synthetic.mjs";
 import { Composition, Channels, Classes, Calendar } from "./AnalyticsVisuals";
@@ -18,7 +20,7 @@ import { AppShell } from "./AppShell";
 import { getPbmClaimsData } from "@/lib/claims";
 import {
   prior as a, current as b, names, type ReportYear,
-  type Group,
+  type Group, type ReportingHistory,
 } from "@/lib/employer";
 import { money, summaryMoney } from "@/lib/format";
 import { Change } from "./Change";
@@ -104,11 +106,15 @@ type Tab = keyof typeof tabs;
 const aliases:Record<string,Tab> = {mix:"utilization",drugs:"clinical",files:"ledger",model:"contract"};
 type Slice = {facet:Facet; value:string};
 
-export function Experience() {
+export function Experience({report}:{report:ReportingHistory}) {
   getPbmClaimsData();
-  const { history: report, mix } = useReport();
-  const { months, prior: a, current: b, annualDelta, trendImpact, employer, control } = report;
-  const { groups } = report;
+  const annual = useMemo(()=>compare(report,initial),[report]);
+  const {period: selectedPeriod, update} = usePeriod(report);
+  const period = selectedPeriod ?? annual;
+  const {prior:a, current:b, annualDelta, trendImpact, employer} = period.history;
+  const {months, groups, control} = report;
+  const {mix} = annual;
+  const {full, caption, currentLabel, priorLabel, endMonth} = period;
   const base = claimsPath(control);
   const reader = control ? controlReader : demoReader;
   const [month, setMonth] = useState("2024-12");
@@ -139,7 +145,7 @@ export function Experience() {
       setTab(direct || (Object.hasOwn(aliases,hash) ? aliases[hash] : !hash && (params.has("month") || params.has("q")) ? "ledger" : "financials"));
       const facet = params.get("facet") as Facet;
       const value = params.get("value") || "";
-      setSlice(Object.hasOwn(mix.breakdown,facet) && Object.hasOwn(mix.breakdown[facet],value) ? {facet,value} : undefined);
+      setSlice(Object.hasOwn(mix.breakdown,facet) && (Object.hasOwn(mix.breakdown[facet],value) || Object.hasOwn(annual.oldMix.breakdown[facet],value)) ? {facet,value} : undefined);
       const id = params.get("driver") as Group;
       const driver = (params.get("focus") || id) as Group;
       setFocus(groups.includes(driver) ? driver : "glp1");
@@ -168,7 +174,7 @@ export function Experience() {
       clearTimeout(t);
       window.removeEventListener("popstate", restore);
     };
-  }, [report, months, groups, mix]);
+  }, [report, months, groups, mix, annual]);
   function link(m = month, id = filter, term = query, kind = status, selection:Slice|null|undefined = slice) {
     const params = new URLSearchParams({ month: m });
     if (control) params.set("client", "glp1-test");
@@ -281,6 +287,7 @@ export function Experience() {
     choose(m,"","","",true,{facet,value});
   }
   const selected = months.find((m) => m.month === month)!;
+  const detailMonth = period.months.slice(period.length).some(m=>m.month===month) ? month : endMonth;
   return (
     <AppShell
       active="Analytics"
@@ -297,23 +304,28 @@ export function Experience() {
             <h1>Analytics</h1>
             <p>
               {count(report.distinct)} distinct {report.distinct === 1 ? "member" : "members"} · {count(employer.lives)} active each month ·{" "}
-              {count(a.events + b.events)} transactions
+              {count(report.prior.events + report.current.events)} transactions in full history
             </p>
           </div>
           <button onClick={() => window.print()}>Print / PDF</button>
         </header>
         <nav className="report-jump" aria-label="Analytics sections">
           {Object.entries(tabs).map(([id,label])=>
-            <a key={id} href={link().split("#")[0]+"#"+id} aria-current={tab===id?"page":undefined}
+            <a key={id} href={link(id==="ledger" && tab!=="ledger" ? detailMonth : month).split("#")[0]+"#"+id} aria-current={tab===id?"page":undefined}
               onClick={e=>{
                 if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                 e.preventDefault();
                 window.history.pushState(null,"",e.currentTarget.href);
+                if(id==="ledger" && tab!=="ledger") setMonth(detailMonth);
                 setTab(id as Tab);
                 e.currentTarget.scrollIntoView({block:"nearest",inline:"nearest"});
                 window.scrollTo(0,0);
               }}>{label}</a>)}
         </nav>
+        {tab==="ledger" || tab==="contract"
+          ? <div className="rx-scope">{tab==="ledger" ? "Monthly drilldown · All 24 service months available" : "Annual contract replay · Jan–Dec 2024"}</div>
+          : <PeriodPicker period={period} update={update}/>}
+        <ReportContext.Provider value={tab==="contract" || tab==="ledger" ? annual : period} key={caption}>
         {tab==="financials" && <div id="financials">
         <ReportPulse select={id=>{
           setFocus(id);
@@ -323,23 +335,23 @@ export function Experience() {
           setSlice(undefined);
           setPage(0);
           window.history.replaceState(null, "", link(month,id,"","",null).replace("#ledger","#financials"));
-        }} month={month} choose={choose} focus={focus} />
+        }} month={detailMonth} choose={choose} focus={focus} />
         <label className="annual-precision"><input type="checkbox" checked={exact} onChange={e=>setExact(e.target.checked)}/>
-          Show exact annual dollars</label>
+          Show exact {full ? "annual" : "period"} dollars</label>
         <CostDrivers exact={exact} id={focus} inspect={(m,value)=>choose(m,focus,"","",true,{facet:"drug",value})}/>
         <div className="analytics-next">
-          <strong>{names[focus]}</strong>
+          <strong>{names[focus]} · Full year 2024</strong>
           <a href={"/solutions?opp=" + focus}>Compare opportunities →</a>
         </div>
         <section id="bridge">
-          <small>2024 vs 2023 · Annual cost</small>
+          <small>{caption} · Net cost</small>
           <h2>What moved net plan cost?</h2>
           <div className="rank-scroll"><table>
             <thead>
               <tr>
                 <th>Component</th>
-                <th>2023</th>
-                <th>2024</th>
+                <th>{priorLabel}</th>
+                <th>{currentLabel}</th>
                 <th>Cost change</th>
                 <th>Impact on PMPM trend</th>
                 <th>Inspect</th>
@@ -358,8 +370,8 @@ export function Experience() {
                   </td>
                   <td><Change value={trendImpact(id)} format="points" digits={2} /></td>
                   <td>
-                    <button onClick={() => choose("2024-12", id)}>
-                      Dec ’24 ↘
+                    <button onClick={() => choose(endMonth, id)}>
+                      {monthLabel(endMonth)} ↘
                     </button>
                   </td>
                 </tr>
@@ -379,7 +391,7 @@ export function Experience() {
             </tbody>
           </table></div>
           <details><summary>How the change is calculated</summary><p>
-            Impact equals each driver’s change per member per month (PMPM) divided by the prior year’s total net PMPM.
+            Impact equals each driver’s change per member per month (PMPM) divided by the comparison period’s total net PMPM.
             The contributions in percentage points add up to the overall trend before rounding.
             Each drug group deducts the full contractual rebate once. Adalimumab includes both reference and
             biosimilar products, separate from other specialty fills. Opportunities compare individual 2024 fills with fictional net offers, even when spending is flat.
@@ -387,7 +399,7 @@ export function Experience() {
         </section>
         <div id="support">
         <FinancialReview exact={exact}/>
-        {!control && <section id="bench">
+        {!control && full && <section id="bench">
           <small>Commercial reference points · source years shown</small>
           <h2>How does Summit compare?</h2>
           <p>Summit’s employer cost rose <Change value={employer.trendPercent} format="percent"/> per member per month.
@@ -458,12 +470,12 @@ export function Experience() {
               <thead>
                 <tr>
                   <th>Measure</th>
-                  <th>2023</th>
-                  <th>2024</th>
+                  <th>{priorLabel}</th>
+                  <th>{currentLabel}</th>
                 </tr>
               </thead>
               <tbody>
-                {utilization.map(([k, get]) => (
+                {utilization.filter(([k])=>full || !(k.startsWith("Top 1%") || k.includes("days covered"))).map(([k, get]) => (
                   <tr key={k}>
                     <td>{k}</td>
                     <td>{get(a)}</td>
@@ -473,7 +485,7 @@ export function Experience() {
               </tbody>
             </table>
           </section>
-            {!control && <Calibration />}
+            {!control && full && <Calibration />}
           </div>
         </div>}
         {tab==="clinical" && <div id="clinical">
@@ -784,6 +796,7 @@ export function Experience() {
           </section>
         </details>
         </>}
+        </ReportContext.Provider>
       </div>
     </AppShell>
   );

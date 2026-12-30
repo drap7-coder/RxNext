@@ -8,7 +8,7 @@ export function Flow({ values, focus }: { values: number[]; focus: number }) {
     <svg
       viewBox="0 0 420 240"
       role="img"
-      aria-label="Annual cost change by component"
+      aria-label="Cost change by component"
     >
       <defs>
         {colors.map((c, i) => (
@@ -74,6 +74,7 @@ export function DriverGraphic({
   values,
   focus,
   historyMode,
+  duration,
   delta,
   choose,
 }: {
@@ -81,6 +82,7 @@ export function DriverGraphic({
   values: number[];
   focus: number;
   historyMode: boolean;
+  duration: number;
   delta: number;
   choose: (id: string) => void;
 }) {
@@ -94,7 +96,7 @@ export function DriverGraphic({
             <svg
               viewBox="0 0 260 260"
               role="img"
-              aria-label="Annual cost change by driver. Arc lengths show absolute amounts. Negative values offset increases."
+              aria-label="Cost change by driver. Arc lengths show absolute amounts. Negative values offset increases."
             >
               <circle
                 cx="130"
@@ -150,7 +152,7 @@ export function DriverGraphic({
                 fontSize="11"
                 letterSpacing="1.8"
               >
-                ANNUAL CHANGE
+                COST CHANGE
               </text>
               <text
                 x="130"
@@ -160,7 +162,7 @@ export function DriverGraphic({
                 fontSize="25"
                 fontWeight="750"
               >
-                <Change as="tspan" value={delta * 12} />
+                <Change as="tspan" value={delta * duration} />
               </text>
             </svg>
           ) : (
@@ -193,13 +195,13 @@ export function DriverGraphic({
           >
             <i style={{ background: colors[i] }} />
             {label}
-            <b title={money(values[i] * 12, 2) + " annual change"}>
-              <Change value={values[i] * 12} />
+            <b title={money(values[i] * duration, 2) + " cost change"}>
+              <Change value={values[i] * duration} />
             </b>
           </button>
         ))}
         <small>
-          {ring ? "Arc size" : "Flow width"} = absolute annual change
+          {ring ? "Arc size" : "Flow width"} = absolute cost change
           <br />
           Avg. monthly change · <Change value={delta} />
         </small>

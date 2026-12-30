@@ -112,17 +112,16 @@ async function runViewport(browser, label, size) {
     margin:{left:"0.4in",right:"0.4in",top:"0.4in",bottom:"0.4in"}});
   log("Decision thresholds, sensitivity, claim pricing, product attribution and saved cost split passed");
   await page.goto(BASE, {waitUntil:"networkidle"});
+  await page.locator(".review-more summary").click();
   await checkActuals(".month-story h2, .month-story p b");
   await checkTone(page.locator(".s-hero h2 .metric-change"), "positive", "↑");
   await checkTone(page.locator(".s-hero button").filter({hasText:"Adalimumab"}).locator("b .metric-change"), "negative", "↓");
   await page.getByRole("button",{name:"Ring",exact:true}).click();
   await checkTone(page.locator(".s-hero tspan"), "positive", "↑");
   await page.getByRole("button",{name:"Flow",exact:true}).click();
-  await page.locator(".review-more summary").click();
   await page.locator(".trend-switch button").last().click();
   await checkActuals(".trend-summary span b");
   await checkTone(page.locator(".trend-summary strong"), "positive", "↑");
-  await page.locator(".review-more summary").click();
   await page.locator(".driver-months button").first().click();
   await page.locator(".month-story a").click();
   await page.waitForURL(/month=2024-01.*#ledger/);
@@ -150,6 +149,7 @@ async function runViewport(browser, label, size) {
   await drivers.first().click();
   await checkTone(page.locator(".cost-story h2 em"), "positive");
   await checkTone(page.locator(".pulse-kpis button").first().locator(".metric-change"), "positive", "↑");
+  await page.locator(".pulse-detail summary").click();
   await checkActuals(".pulse-key span b, .pulse-kpis strong");
   await page.locator(".pulse-months button").first().hover();
   await checkTone(page.locator(".pulse-key strong"), "negative", "↓");

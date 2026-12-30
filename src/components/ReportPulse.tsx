@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { monthLabel } from "@/lib/periods";
+import { useState, useRef } from "react";
 import { useReport } from "./ReportContext";
 import { names as groups, type Group } from "@/lib/employer";
 import { compactMoney, money } from "@/lib/format";
@@ -15,13 +16,14 @@ export function ReportPulse({ month, choose, focus: active, select }: {
   month: string;
   choose: (month: string, group?: string) => void;
 }) {
-  const { history: { months, current, prior, annualDelta, control, groups: available } } = useReport();
+  const detail = useRef<HTMLDetailsElement>(null);
+  const { months, length, overlap, priorLabel, currentLabel, caption, history: { months: allMonths, current, prior, annualDelta, control, groups: available } } = useReport();
   const growth = (current.net - prior.net) / 100;
   const drivers = [...available].sort((a,b)=>annualDelta(b)-annualDelta(a));
   const increases = Math.max(0, annualDelta(drivers[0]));
   const offsets = Math.max(0, -annualDelta(drivers.at(-1)!));
   const range = increases + offsets || 1;
-  const checks = control ? months.map(m => ({
+  const checks = control ? allMonths.map(m => ({
     month: m.month,
     matches: m.lives === 1 && m.events === 1 && m.fills === 1 && m.ingredient === 100000 &&
       m.plan === 100000 && m.glp1 === 100000 && m.net === 100000 &&
@@ -33,27 +35,28 @@ export function ReportPulse({ month, choose, focus: active, select }: {
   const [hover, setHover] = useState<number | null>(null);
   const data = months.map(m => values(m)[metric]);
   const max = Math.max(...data);
-  const selected = hover ?? Number(month.slice(-2)) - 1;
+  const selected = hover ?? months.slice(length).findIndex(m=>m.month===month);
   const format = (n: number, i: number) => i === 0 ? compactMoney(n) :
     i === 1 ? money(n, 2) : n.toLocaleString("en-US");
   return (
     <div className="pulse">
       <div className="cost-story">
         <div className="pulse-focus" aria-live="polite">
-          <small>2024 vs 2023 · Net cost change <Change value={growth} /></small>
+          <small>{caption} · Net cost change <Change value={growth} /></small>
           {!change ? <>
             <h2>{groups[active]} costs were unchanged</h2>
-            <p>{money(current[active] / 100)} each year · {current.fills} net fills in 2024.</p>
+            <p>{money(current[active] / 100)} each period · {current.fills.toLocaleString("en-US")} net {current.fills===1?"fill":"fills"} in {currentLabel}.</p>
           </> : <><h2>{groups[active]} {change < 0 ? "lowered costs by" : "raised costs by"} <em className={changeClass(change)}>{compactMoney(Math.abs(change))}</em></h2>
-          <p>{change < 0
-            ? "Without this offset, annual costs would have risen by " + compactMoney(growth-change) + "."
-            : "That accounts for " + share + "% of the annual increase in net plan cost."}</p></>}
+          <p>{growth && share > 0 && share <= 100
+            ? "That accounts for " + share + "% of the net cost "+(growth>0?"increase.":"decrease.")
+            : "All other groups together changed cost by "+compactMoney(growth-change)+"."}</p></>}
           <button onClick={() => choose(month, active)}>See {names[Number(month.slice(-2))-1]} {month.slice(0,4)} claims →</button>
         </div>
         {control ? <div className="control-check">
-          <small>Monthly reconciliation</small>
+          <small>All months · Jan 2023–Dec 2024</small>
           <h3>{checks.filter(m => m.matches).length} of 24 months match</h3>
           <p>One $1,000 GLP-1 fill per month. Select a month to inspect the claim.</p>
+          <details><summary>Inspect monthly checks</summary>
           {[2023, 2024].map((year, index) => <div key={year}>
             <b>{year}</b>
             {checks.slice(index * 12, index * 12 + 12).map(({month: key, matches}, i) =>
@@ -62,9 +65,9 @@ export function ReportPulse({ month, choose, focus: active, select }: {
                 title={names[i] + " " + year + (matches ? " · Matches" : " · Review")}>
                 {matches ? names[i] : "!"}
               </button>)}
-          </div>)}
+          </div>)}</details>
         </div> : <div className="driver-bars">
-          <small>Select a driver · annual impact</small>
+          <small>Select a driver · cost impact</small>
           {drivers.map(id=>{
             const amount = annualDelta(id);
             const zero = 100*offsets/range;
@@ -84,50 +87,50 @@ export function ReportPulse({ month, choose, focus: active, select }: {
         {labels.map((label, i) => {
           const value = values(current)[i];
           const delta = 100 * (value / values(prior)[i] - 1);
-          const series = months.slice(12).map(m => values(m)[i]);
+          const series = months.slice(length).map(m => values(m)[i]);
           const min = Math.min(...series);
           const range = Math.max(...series) - min || 1;
           const path = series.map((v, k) =>
-            (k ? "L" : "M") + k * 10 + " " + (36 - 30 * (v - min) / range)).join(" ");
+            (k ? "L" : "M") + k * 110 / Math.max(1,length-1) + " " + (36 - 30 * (v - min) / range)).join(" ");
           return (
-            <button key={label} aria-pressed={metric === i} onClick={() => setMetric(i)}>
+            <button key={label} aria-pressed={metric === i} onClick={() => {setMetric(i); if(detail.current) detail.current.open=true}}>
               <small>{label}</small>
               <strong>{format(value, i)}</strong>
-              <span><Change as="b" value={delta} format="percent" /> vs 2023</span>
-              <svg viewBox="0 0 110 42" aria-hidden="true">
+              <span><Change as="b" value={delta} format="percent" /> vs {priorLabel}</span>
+              {length>1 && <svg viewBox="0 0 110 42" aria-hidden="true">
                 <path d={path + " V42 H0 Z"} fill="currentColor" opacity=".12" />
                 <path d={path} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
-              </svg>
+              </svg>}
             </button>
           );
         })}
       </div>
+      <details ref={detail} className="pulse-detail"><summary>Monthly detail · {caption}</summary>
       <div className="pulse-panels">
         <section className="pulse-plot">
           <small>Monthly comparison · {labels[metric]}</small>
           <div className="pulse-key" aria-live="polite">
-            <b>{names[selected]}</b>
-            {[0, 1].map(y => <span key={y}>{2023+y} <b>{format(data[12*y+selected], metric)}</b></span>)}
-            <Change as="strong" value={100 * (data[selected+12]/data[selected] - 1)} format="percent" />
+            {[0, 1].map(y => <span key={y}>{monthLabel(months[length*y+selected].month)} <b>{format(data[length*y+selected], metric)}</b></span>)}
+            <Change as="strong" value={100 * (data[selected+length]/data[selected] - 1)} format="percent" />
           </div>
           <div className="pulse-months" onMouseLeave={() => setHover(null)} onBlur={() => setHover(null)}>
-            {names.map((name, i) => (
+            {months.slice(length).map(({month:name}, i) => (
               <div key={name} onMouseEnter={() => setHover(i)} data-active={selected === i}>
                 {[0, 1].map(y => {
-                  const index = i + y * 12;
+                  const index = i + y * length;
                   const id = months[index].month;
                   const title = id + " · " + format(data[index], metric);
-                  return <button key={id} aria-label={title} title={title}
+                  return <button key={y} aria-label={title} title={title}
                     onFocus={() => setHover(i)} onClick={() => choose(id)}
                     style={{ height: 100 * data[index] / max + "%" }} />;
                 })}
-                <span>{name}</span>
+                <span>{monthLabel(name).slice(0,3)}</span>
               </div>
             ))}
           </div>
-          <p>Select a bar to see all claims for the month.</p>
+          <p>{overlap>0 && "Shared months appear in both series. "}Select a bar to see all claims for the month.</p>
         </section>
-      </div>
+      </div></details>
     </div>
   );
 }

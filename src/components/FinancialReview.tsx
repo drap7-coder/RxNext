@@ -31,13 +31,14 @@ const categories = [
 ] as const;
 
 export function FinancialReview({exact}:{exact:boolean}) {
-  const { history:{prior,current,control}, mix, oldMix } = useReport();
+  const { full, caption, currentLabel, priorLabel, history:{prior,current,control}, mix, oldMix } = useReport();
   const before = costs(prior, oldMix);
   const after = costs(current, mix);
   const [pmpm, setPmpm] = useState(true);
   const rounded = !pmpm && !exact;
   const display = (n:number)=>rounded?summaryMoney(n):money(n,2);
-  const unit = pmpm ? "PMPM" : "Annual";
+  const totalLabel = full ? "Annual totals" : "Period totals";
+  const unit = pmpm ? "PMPM" : totalLabel;
   const dollars = (year: typeof after, cents: number) => cents / 100 / (pmpm ? year.lives : 1);
 
   function row([name, key]: (typeof components)[number] | (typeof categories)[number]) {
@@ -58,21 +59,21 @@ export function FinancialReview({exact}:{exact:boolean}) {
     <section id="cost" aria-label="Gross to net">
       <div className="rank-heading">
         <div>
-          <small>2024 vs 2023 · Synthetic plan</small>
+          <small>{caption} · Synthetic plan</small>
           <h2>Gross to net</h2>
         </div>
         <div className="cost-unit" role="group" aria-label="Financial reporting unit">
           <button aria-pressed={pmpm} onClick={() => setPmpm(true)}>PMPM</button>
-          <button aria-pressed={!pmpm} onClick={() => setPmpm(false)}>Annual totals</button>
+          <button aria-pressed={!pmpm} onClick={() => setPmpm(false)}>{totalLabel}</button>
         </div>
       </div>
       <p aria-live="polite">
-        {pmpm ? "Per member per month" : "Annual totals"} · {current.lives.toLocaleString("en-US")} eligible member-months
-        in 2024 · {current.users.toLocaleString("en-US")} {current.users === 1 ? "member" : "members"} with fills
+        {pmpm ? "Per member per month" : totalLabel} · {current.lives.toLocaleString("en-US")} eligible member-months
+        in {currentLabel} · {current.users.toLocaleString("en-US")} {current.users === 1 ? "member" : "members"} with fills
       </p>
       <div className="rank-scroll">
         <table aria-label={unit + " plan and member costs"}>
-          <thead><tr><th>{unit} · USD</th><th>2023</th><th>2024</th><th>Change</th><th>Year over year</th></tr></thead>
+          <thead><tr><th>{unit} · USD</th><th>{priorLabel}</th><th>{currentLabel}</th><th>Change</th><th>% change</th></tr></thead>
           <tbody>{components.map(row)}</tbody>
           <tbody>
             <tr><th colSpan={5}>Net plan cost by drug type</th></tr>
@@ -87,7 +88,7 @@ export function FinancialReview({exact}:{exact:boolean}) {
       <details>
         <summary>Calculation notes{!control && " and public report"}</summary>
         <p>
-          Each year uses its own eligible member-months, including members without prescriptions.
+          Each period uses its own eligible member-months, including members without prescriptions.
           Changes use unrounded amounts. Traditional includes nonspecialty brand and generic drugs.
           Specialty includes adalimumab. These two rows split the net total above.
           Higher member payments raise member costs even when the plan pays less.
