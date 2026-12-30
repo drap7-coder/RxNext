@@ -1,8 +1,9 @@
 "use client";
 
 import { Experience } from "@/components/Experience";
-import { historical, employer } from "@/lib/employer";
-import { projectionKey } from "@/lib/studio";
+import { historyFor, type ReportingHistory } from "@/lib/employer";
+import { ReportContext } from "@/components/ReportContext";
+import { projectionKey, readSelectedPlan } from "@/lib/studio";
 import { Ledger } from "@/components/Ledger";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -24,18 +25,15 @@ const railIcons = ["◫", "⌁", "⌇", "◇", "≡", "↙"];
 const projectionStorageKey = projectionKey;
 
 export default function Reports() {
-  const [historyMode, setHistoryMode] = useState(true);
+  const [report, setReport] = useState<ReportingHistory | null>();
   useEffect(() => {
-    const t = setTimeout(() => {
-      try {
-        const p =
-          JSON.parse(localStorage.getItem(projectionKey) || "null") || employer;
-        setHistoryMode(historical(p));
-      } catch {}
-    }, 0);
+    const t = setTimeout(() => setReport(historyFor(readSelectedPlan()) ?? null), 0);
     return () => clearTimeout(t);
   }, []);
-  return historyMode ? <Experience /> : <Scenario />;
+  if (report === undefined) return <main aria-busy="true">Loading analytics…</main>;
+  return report ? <ReportContext.Provider value={report}>
+    <Experience key={report.employer.planName} />
+  </ReportContext.Provider> : <Scenario />;
 }
 function Scenario() {
   const router = useRouter();

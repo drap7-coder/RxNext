@@ -1,20 +1,17 @@
 "use client";
 
 import {
-  restoreEmployer,
   clientSnapshot,
   employer,
-  historical,
-  annualDelta,
+  historyFor,
   type Group,
 } from "@/lib/employer";
-import { caseKey, readCase, projectionKey, steps, economics } from "@/lib/studio";
+import { caseKey, readCase, readSelectedPlan, steps, economics } from "@/lib/studio";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import {
-  sanitizeProjectionInputs,
   type DemoProjectionInputs,
 } from "@/lib/claims";
 import { compactMoney, money } from "@/lib/format";
@@ -70,17 +67,6 @@ const gates = [
   "Decision recorded",
 ];
 
-function readProjectionInputs(): DemoProjectionInputs {
-  try {
-    const raw = localStorage.getItem(projectionKey);
-    return raw
-      ? restoreEmployer(sanitizeProjectionInputs(JSON.parse(raw) as DemoProjectionInputs))
-      : employer;
-  } catch {
-    return employer;
-  }
-}
-
 export default function Solutions() {
   const [revision, bump] = useState(0);
   const [scenario, setScenario] = useState({
@@ -92,7 +78,7 @@ export default function Solutions() {
     const timer = setTimeout(
       () =>
         setScenario({
-          loaded: true, inputs: readProjectionInputs(),
+          loaded: true, inputs: readSelectedPlan(),
           id: new URLSearchParams(location.search).get("opp") || "",
         }),
       0,
@@ -100,7 +86,7 @@ export default function Solutions() {
     const restore = () => {
       bump((v) => v + 1);
       setScenario({
-        loaded: true, inputs: readProjectionInputs(),
+        loaded: true, inputs: readSelectedPlan(),
         id: new URLSearchParams(location.search).get("opp") || "",
       });
     };
@@ -145,7 +131,7 @@ function Pipeline({
       ),
     [projectionInputs],
   );
-  const historyMode = historical(projectionInputs);
+  const historyMode = historyFor(projectionInputs);
   const portfolioTotals = summarize(opportunities);
   const worklist = opportunities.map(item => ({
     item, record: readCase(projectionInputs, item.id, item.owner),
@@ -312,6 +298,7 @@ function Pipeline({
   return (
     <AppShell
       active="Opportunities"
+      report={historyMode}
       driver={opportunity?.id}
       organizationName={projectionInputs.planName}
       contextLeft={
@@ -435,7 +422,7 @@ function Pipeline({
               {historyMode ? (
                 <article>
                   <span>2024 vs 2023</span>
-                  <Change as="strong" value={annualDelta(opportunity.id as Group)} format="money" digits={2} />
+                  <Change as="strong" value={historyMode.annualDelta(opportunity.id as Group)} format="money" digits={2} />
                   <small>
                     {opportunity.id === "rebate"
                       ? "Change in outstanding earned credits"

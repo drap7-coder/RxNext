@@ -1,21 +1,19 @@
 import { useState } from "react";
-import { current, prior } from "@/lib/employer";
+import type { ReportYear } from "@/lib/employer";
 import { money } from "@/lib/format";
-import { mix, oldMix } from "@/lib/validation";
+import { useReport, type Mix } from "./ReportContext";
 import { Change } from "./Change";
 
-function costs(year: typeof current, report: typeof mix) {
+function costs(year: ReportYear, report: Mix) {
   const { Brand, Generic, Specialty } = report.breakdown.type;
   return {
     ...year,
     gross: year.ingredient + year.fee,
-    traditionalNet: Brand.net + Generic.net,
-    specialtyNet: Specialty.net,
+    traditionalNet: (Brand?.net ?? 0) + (Generic?.net ?? 0),
+    specialtyNet: Specialty?.net ?? 0,
   };
 }
 
-const before = costs(prior, oldMix);
-const after = costs(current, mix);
 
 const components = [
   ["Ingredient cost", "ingredient"],
@@ -33,6 +31,9 @@ const categories = [
 ] as const;
 
 export function FinancialReview() {
+  const { history:{prior,current,control}, mix, oldMix } = useReport();
+  const before = costs(prior, oldMix);
+  const after = costs(current, mix);
   const [pmpm, setPmpm] = useState(true);
   const unit = pmpm ? "PMPM" : "Annual";
   const dollars = (year: typeof after, cents: number) => cents / 100 / (pmpm ? year.lives : 1);
@@ -65,7 +66,7 @@ export function FinancialReview() {
       </div>
       <p aria-live="polite">
         {pmpm ? "Per member per month" : "Annual totals"} · {current.lives.toLocaleString("en-US")} eligible member-months
-        in 2024 · {current.users.toLocaleString("en-US")} members with fills
+        in 2024 · {current.users.toLocaleString("en-US")} {current.users === 1 ? "member" : "members"} with fills
       </p>
       <div className="rank-scroll">
         <table aria-label={unit + " plan and member costs"}>
@@ -79,22 +80,22 @@ export function FinancialReview() {
       </div>
       <p>
         Gross drug cost includes ingredient cost and dispensing fees. Subtract member payments to get plan paid.
-        Add the $1.75 fee per net fill and subtract rebates received to get net plan cost.
+        {control ? "There are no member payments, fees or rebates in this test. Gross and net plan costs match." : "Add the $1.75 fee per net fill and subtract rebates received to get net plan cost."}
       </p>
       <details>
-        <summary>Calculation notes and public report</summary>
+        <summary>Calculation notes{!control && " and public report"}</summary>
         <p>
           Each year uses its own eligible member-months, including members without prescriptions.
           Changes use unrounded amounts. Traditional includes nonspecialty brand and generic drugs.
           Specialty includes adalimumab. These two rows split the net total above.
           Higher member payments raise member costs even when the plan pays less.
         </p>
-        <p>
+        {!control && <p>
           The <a href="https://nj.gov/treasury/pensions/documents/pdf/trend/shbp-pharmacy-trend-update-6.25.25.pdf#page=4"
             target="_blank" rel="noreferrer">New Jersey SHBP pharmacy trend report</a> (Optum Rx, June 2025, pp. 3–7)
           illustrates the reporting structure. Summit uses fictional terms and synthetic claims. New Jersey’s
           plan payments before rebates have a different basis from Summit’s net figures.
-        </p>
+        </p>}
       </details>
     </section>
   );

@@ -1,6 +1,5 @@
 import {useState} from "react";
-import {mix,oldMix} from "@/lib/validation";
-import {months,current} from "@/lib/employer";
+import {useReport} from "./ReportContext";
 import {pct,compactMoney,money} from "@/lib/format";
 import {Change} from "./Change";
 import type {Inspect} from "./MixReport";
@@ -15,9 +14,10 @@ function Toggle({metric,set}:{metric:Metric;set:(m:Metric)=>void}){
 }
 
 export function Composition({inspect}:{inspect:Inspect}){
+  const {mix,history:{current}}=useReport();
   const [metric,set]=useState<Metric>("net");
-  const [index,pick]=useState(2);
   const rows=Object.entries(mix.breakdown.type);
+  const [index,pick]=useState(Math.min(2,rows.length-1));
   const [name,r]=rows[index];
   const stops=rows.map(([,row],i)=>{
     const start=rows.slice(0,i).reduce((s,[,v])=>s+v[metric],0);
@@ -27,7 +27,7 @@ export function Composition({inspect}:{inspect:Inspect}){
     <div><small>2024 · Drug mix</small><h2>{name} represents {pct(r.net/current.net)} of cost and {pct(r.fills/current.fills)} of fills</h2>
       <p>{spend(r.net)} across {count(r.fills)} fills · {money(r.net/r.fills/100,2)} per fill</p>
       <button onClick={()=>inspect("type",name,r.month)}>See {r.month} claims →</button></div>
-    <div className="viz-donut" style={{background:"conic-gradient("+stops.join(",")+")"}}><div>{pct(r[metric]/current[metric])}<small>{name} · {metric==="net"?"cost":"fills"}</small></div></div>
+    <div className="viz-donut" style={{background:rows.length===1 ? colors[0] : "conic-gradient("+stops.join(",")+")"}}><div>{pct(r[metric]/current[metric])}<small>{name} · {metric==="net"?"cost":"fills"}</small></div></div>
     <div><Toggle metric={metric} set={set}/>{rows.map(([label,row],i)=>
       <button className="viz-row" key={label} onClick={()=>pick(i)} aria-pressed={i===index}>
         <i style={{background:colors[i]}}/>{label}<b>{metric==="net"?spend(row.net):count(row.fills)}</b></button>)}</div>
@@ -35,8 +35,9 @@ export function Composition({inspect}:{inspect:Inspect}){
 }
 
 export function Channels({inspect}:{inspect:Inspect}){
+  const {mix,history:{current}}=useReport();
   const rows=Object.entries(mix.breakdown.lane);
-  const [index,pick]=useState(3);
+  const [index,pick]=useState(Math.min(3,rows.length-1));
   const [name,r]=rows[index];
   return <div className="viz">
     <div><small>2024 · Channel comparison</small><h2>{name} accounts for {pct(r.fills/current.fills)} of fills</h2>
@@ -50,6 +51,7 @@ export function Channels({inspect}:{inspect:Inspect}){
 }
 
 export function Classes({inspect}:{inspect:Inspect}){
+  const {mix,oldMix}=useReport();
   const [metric,set]=useState<Metric>("net");
   const [index,pick]=useState(0);
   const rows=Object.entries(mix.breakdown.class).sort((a,b)=>b[1][metric]-a[1][metric]).slice(0,6);
@@ -59,7 +61,7 @@ export function Classes({inspect}:{inspect:Inspect}){
   const fmt=metric==="net"?spend:count;
   const change=r[metric]-(prior[name]?.[metric]??0);
   return <div className="viz">
-    <div><small>Top six classes · 2024</small><h2>{name} · {fmt(r[metric])}</h2>
+    <div><small>{rows.length === 1 ? "Therapeutic class" : "Top six classes"} · 2024</small><h2>{name} · {fmt(r[metric])}</h2>
       <p>{metric==="net"?<Change value={change/100} />:<><Change format="count" value={change} /> fills</>} vs 2023 · {money(r.net/r.fills/100,2)} per fill</p>
       <Toggle metric={metric} set={m=>{set(m);pick(0)}}/>
       <button onClick={()=>inspect("class",name,r.month)}>See {r.month} claims →</button></div>
@@ -77,6 +79,7 @@ const monthNames = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const calendarMetrics = {net:"Net cost", fills:"Fills", rejects:"Rejections"};
 
 export function Calendar({month,choose}:{month:string;choose:(m:string)=>void}){
+  const {history:{months}}=useReport();
   const [key,set] = useState<keyof typeof calendarMetrics>("net");
   const data = months.map(m => m[key]);
   const lo = Math.min(...data), hi = Math.max(...data);

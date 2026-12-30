@@ -1,9 +1,6 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
-import {
-  sanitizeProjectionInputs,
-  type DemoProjectionInputs,
-} from "@/lib/claims";
+import type { DemoProjectionInputs } from "@/lib/claims";
 import { money, compactMoney as compact } from "@/lib/format";
 import {
   caseKey,
@@ -11,6 +8,7 @@ import {
   economics,
   decision,
   projectionKey,
+  readSelectedPlan,
   readCase,
   recommendations,
   steps,
@@ -26,8 +24,7 @@ import { Change } from "@/components/Change";
 import { netResult } from "@/lib/metric-tone";
 import { TrendChart } from "@/components/TrendChart";
 import { WorkspaceNav } from "@/components/WorkspaceNav";
-import { restoreEmployer, historical, clientSnapshot, current as latest } from "@/lib/employer";
-import { population } from "@/lib/claims/synthetic.mjs";
+import { historyFor, clientSnapshot } from "@/lib/employer";
 import { historicalReviews } from "@/lib/studio";
 
 const views = ["Overview", "Actions", "Outcomes", "Brief", "Pilot"];
@@ -81,7 +78,8 @@ export default function Studio() {
   const [answer, setAnswer] = useState("");
   const [notes, setNotes] = useState(false);
   const [message, setMessage] = useState("");
-  const historyMode = historical(plan);
+  const report = historyFor(plan);
+  const historyMode = !!report;
   const data = useMemo(() => clientSnapshot(plan), [plan]);
   const drivers = [...data.drivers].sort(
     (a, b) => Math.abs(b.dollars) - Math.abs(a.dollars),
@@ -103,10 +101,14 @@ export default function Studio() {
   const { net, gross, simulated } = economics(annual, current);
   const timing = historyMode && d.id === "rebate";
   const call = decision(annual, current, timing);
-  const evidence = historyMode ? explain(d.id as Group).summary : "";
+  const evidence = historyMode ? explain(d.id as Group, report).summary : "";
   const modeled = netResult(net);
   const attained = netResult(simulated);
-  const [title, next, measure] = (
+  const [title, next, measure] = report?.control ? [
+    "Reconcile the monthly GLP-1 fills",
+    "Check one paid brand claim per month against the member history and annual totals.",
+    "Verify that plan cost stays at $1,000 per fill and the annual change stays at zero.",
+  ] : (
     historyMode ? historicalReviews : recommendations
   )[d.id];
   const delta = data.delta;
@@ -131,12 +133,7 @@ export default function Studio() {
   }
   useEffect(() => {
     const t = setTimeout(() => {
-      let p = clients[0];
-      try {
-        const saved = localStorage.getItem(projectionKey);
-        if (saved) p = restoreEmployer(sanitizeProjectionInputs(JSON.parse(saved)));
-      } catch {}
-      load(p);
+      load(readSelectedPlan());
       const q = new URLSearchParams(location.search);
       setSelected(q.get("driver") || "");
       setView(views.find((v) => v.toLowerCase() === q.get("view")) || views[0]);
@@ -195,8 +192,10 @@ export default function Studio() {
     switchPlan(clients[0]);
   }
   const annualChange = money(delta * 12);
-  const finding = timing ? evidence : !d.dollars
-    ? d.name + " had no impact on annual plan cost."
+  const finding = report?.control
+    ? data.count + " paid brand GLP-1 claims for one member totaled " + money((report.prior.net + report.current.net) / 100) + " over two years."
+    : timing ? evidence : !d.dollars
+    ? d.name + " had no year-over-year change in plan cost."
     : d.name + (d.dollars < 0 ? " lowered " : " raised ") +
       (historyMode ? "annual plan cost by " : "projected annual cost by ") +
       compact(Math.abs(d.dollars) * 12) +
@@ -233,7 +232,7 @@ export default function Studio() {
           ? businessCase
           : /chang|trend|driver|spend|why|pressure/i.test(q)
             ? finding + (timing ? "" : " " + evidence) +
-              (historyMode
+              (historyMode && delta
                 ? " In 2024 versus 2023, total net plan cost rose by " +
                   money(delta * 12, 2) +
                   ". Share of change = " +
@@ -383,7 +382,9 @@ export default function Studio() {
           <aside>
             {slide < 2 ? (
               <>
-                <Flow values={values} focus={focus} />
+                {report?.control
+                  ? <h3>{data.count} paid fills · {money((report.prior.net + report.current.net) / 100)} over two years</h3>
+                  : <Flow values={values} focus={focus} />}
                 <p>
                   Annual cost change · <Change value={delta * 12} />
                   <br />
@@ -427,7 +428,7 @@ export default function Studio() {
       <WorkspaceNav
         active={view}
         driver={d.id}
-        summit={historyMode}
+        report={report}
         reset={reset}
       />
       <div className="s-body">
@@ -444,7 +445,7 @@ export default function Studio() {
             ) && <option value="-1">{plan.planName} · custom</option>}
             {clients.map((c, i) => (
               <option key={c.planName} value={i}>
-                {c.planName} {i === 0 ? "· 24 months" : "· scenario"}
+                {c.planName} {historyFor(c) ? "· 24 months" : "· scenario"}
               </option>
             ))}
           </select>
@@ -495,7 +496,7 @@ export default function Studio() {
                 <div>
                   <small>
                     {historyMode
-                      ? "2024 vs 2023 · annual net cost"
+                      ? "2024 vs 2023 · annual net cost change"
                       : "Projected annual cost change"}
                   </small>
                   <h2 title={money(delta * 12, 2)}>
@@ -506,14 +507,26 @@ export default function Studio() {
                     Explore analytics →
                   </a>
                 </div>
-                <DriverGraphic
+                {report?.control ? [report.prior, report.current].map((year, index) =>
+                  <div key={index} className="control-year">
+                    <small>{2023 + index} · Brand GLP-1</small>
+                    <strong>{money(year.net / 100)}</strong>
+                    <p>{year.fills} fills × {money(year.net / year.fills / 100)} each</p>
+                    <div>{report.months.slice(index * 12, index * 12 + 12).map(m =>
+                      <a key={m.month} aria-label={"Inspect " + m.month + " claims"}
+                        title={m.month + " · " + money(m.net / 100)}
+                        href={"/reports?month=" + m.month + "&driver=glp1#ledger"}>
+                        {new Date(m.month + "-01").toLocaleString("en-US", { month:"short", timeZone:"UTC" })}
+                      </a>)}</div>
+                  </div>
+                ) : <DriverGraphic
                   drivers={drivers}
                   values={values}
                   focus={focus}
                   historyMode={historyMode}
                   delta={delta}
                   choose={(id) => go("Overview", id)}
-                />
+                />}
               </div>
               <div className="review-call">
                 <div>
@@ -530,16 +543,16 @@ export default function Studio() {
                   <button onClick={()=>go("Actions")}>Review assumptions →</button>
                 </div>
               </div>
-              {historyMode && <DriverMonths key={d.id} driver={d.id as Group} name={d.name}/>}
+              {report && !report.control && <DriverMonths months={report.months} key={plan.planName + d.id} driver={d.id as Group} name={d.name}/>}
               {kpis}
-              {historyMode && (
+              {report && (
                 <>
                   <details className="review-more"><summary>Monthly trends and claim volume</summary>
-                  <TrendChart driver={d.id} />
+                  <TrendChart driver={d.id} report={report} />
                   <div className="trend-note">
-                    {population.distinct.toLocaleString("en-US")} distinct members ·{" "}
+                    {report.distinct.toLocaleString("en-US")} distinct {report.distinct === 1 ? "member" : "members"} ·{" "}
                     {data.count.toLocaleString("en-US")} transactions ·{" "}
-                    {compact(latest.net / 100)} in 2024 net plan cost
+                    {compact(report.current.net / 100)} in 2024 net plan cost
                   </div></details>
                 </>
               )}

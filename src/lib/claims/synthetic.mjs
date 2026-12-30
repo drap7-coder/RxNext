@@ -6,14 +6,19 @@ export const header = "id,member,date,status,original,drug,class,group,channel,n
 const columns = header.split(",");
 export const field = Object.fromEntries(columns.map((name, i) => [name, i]));
 
-export function bucket(member) {
+export const controlMember = "T00001";
+export function bucket(member, control = false) {
+  if (control) {
+    if (member !== controlMember) throw Error("Invalid test employer member");
+    return 0;
+  }
   if (!/^M\d{5}$/.test(member) || +member.slice(1) < 1 || +member.slice(1) > population.distinct)
     throw Error("Invalid synthetic member");
   return +member.slice(1) % 256;
 }
 
-/** @param {string} text @param {string} [expectedMonth] @returns {string[]} */
-export function parseFile(text, expectedMonth) {
+/** @param {string} text @param {string} [expectedMonth] @param {boolean} [control] @returns {string[]} */
+export function parseFile(text, expectedMonth, control = false) {
   const lines = text.replaceAll("\r\n", "\n").replace(/\n$/, "").split("\n");
   if (lines.shift() !== header || !lines.length) throw Error("Unexpected synthetic schema");
   const ids = new Set();
@@ -35,7 +40,7 @@ export function parseFile(text, expectedMonth) {
         (status === "Rejected" && cents.some(x => +x !== 0)) ||
         ingredient + fee - paid !== plan || plan - received + admin !== net)
       throw Error("Invalid synthetic event");
-    bucket(member);
+    bucket(member, control);
     ids.add(id);
   }
   return lines;

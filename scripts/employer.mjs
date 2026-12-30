@@ -1,3 +1,4 @@
+import { reportingPeriods, recordEvent, summarizeRoster } from "./totals.mjs";
 import { header, population, replacements } from "../src/lib/claims/synthetic.mjs";
 import { baseline, price as adjudicate, rejectReason, tiers, accumulator, replay } from "../src/lib/claims/contract.ts";
 import assert from "node:assert/strict";
@@ -23,48 +24,7 @@ const n = (max) => Math.floor(random() * max);
 const pick = (list) => list[n(list.length)];
 const chance = (p) => random() < p;
 const cents = Math.round;
-const zero = () => ({
-  events: 0,
-  fills: 0,
-  days: 0,
-  ingredient: 0,
-  fee: 0,
-  memberPaid: 0,
-  plan: 0,
-  earned: 0,
-  received: 0,
-  admin: 0,
-  net: 0,
-  traditional: 0,
-  generic: 0,
-  specialty: 0,
-  glp1: 0,
-  biosimilar: 0,
-  rebate: 0,
-  other: 0,
-  reversals: 0,
-  rejects: 0,
-  mail: 0,
-  nonpreferred: 0,
-});
-const months = Array.from({ length: 24 }, (_, i) => ({
-  ...zero(),
-  month: new Date(Date.UTC(2023, i)).toISOString().slice(0, 7),
-  lives: 0,
-}));
-const years = [0, 1].map(() => ({
-  ...zero(),
-  lives: 0,
-  users: 0,
-  top1: 0,
-  drugs: {},
-  groups: {},
-  channels: {},
-  pdcDays: 0,
-  pdcWindow: 0,
-  maintenanceUsers: 0,
-  glpUsers: 0,
-}));
+const { months, years } = reportingPeriods();
 const costs = [[], []];
 const members = [
   "member,family,relationship,ageAtEntry,sex,firstMonth,lastMonth",
@@ -417,44 +377,10 @@ for (let i = 0; i < population.distinct; i++) {
           ].join(",") + "\n",
         );
       if (buffers[m].length >= 5000) flush(m);
-      for (const t of [months[m], years[y]]) {
-        t.events++;
-        t.rejects += +(sign === 0);
-        t.reversals += +(sign < 0);
-        t.fills += sign;
-        t.days += sign * days * multiplier;
-        t.ingredient += sign * ingredient;
-        t.fee += sign * fee;
-        t.memberPaid += sign * memberPaid;
-        t.plan += sign * plan;
-        t.earned += sign * earned;
-        t.received += sign * received;
-        t.admin += sign * admin;
-        t.net += sign * net;
-        t[group] += sign * (plan - earned + admin);
-        t.rebate += sign * (earned - received);
-        if (type === "Generic") t.generic += sign;
-        if (type !== "Specialty") t.traditional += sign;
-        if (channel === "Mail") t.mail += sign;
-        if (network !== "Preferred") t.nonpreferred += sign;
-      }
-      const groupTotal = (years[y].groups[group] ??= {
-        events: 0,
-        fills: 0,
-        net: 0,
+      recordEvent(months[m], years[y], {
+        sign, supply, type, name, group, channel, network, ingredient, fee, memberPaid,
+        plan, earned, received, admin, net,
       });
-      groupTotal.events++;
-      groupTotal.fills += sign;
-      groupTotal.net += sign * (plan - earned + admin);
-      const channelTotal = (years[y].channels[channel] ??= {
-        fills: 0,
-        net: 0,
-      });
-      channelTotal.fills += sign;
-      channelTotal.net += sign * net;
-      const drugTotal = (years[y].drugs[name] ??= { fills: 0, net: 0 });
-      drugTotal.fills += sign;
-      drugTotal.net += sign * net;
       spend[y] += sign * net;
       return key;
     }
@@ -551,11 +477,7 @@ if (!replicate) files.forEach((file, i) => {
 assert(months.every(m => m.lives === population.monthly));
 if (!replicate) writeFileSync(dir + "members.csv", members.join("\n") + "\n");
 for (const [i, y] of years.entries()) {
-  y.top1 = costs[i]
-    .sort((a, b) => b - a)
-    .slice(0, Math.ceil(costs[i].length / 100))
-    .reduce((a, b) => a + b, 0);
-  y.eligible = costs[i].length;
+  summarizeRoster(y, costs[i]);
   if (!replicate)
     console.log(
       i + 2023,

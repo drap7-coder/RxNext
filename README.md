@@ -5,11 +5,28 @@ Action plan and Client brief. Claims are inside Analytics. Outcomes are an
 Action plan tab. Settings & demo tools contains data administration and the
 internal pilot. On mobile use Find or jump to reach these tools.
 
-Summit Industries is the default fictional employer. The other clients in the
-selector are separate assumption-driven scenarios and do not have claim histories.
+Summit Industries is the default fictional employer. Test Employer · GLP-1
+is a separate one-member case. The other three clients use projections.
 No confidential or real member data belongs in this public demonstration.
 
 See the [employer review and strategy audit](STRATEGY-AUDIT.md) for the decision, public benchmarks, reconciliation and limitations.
+
+## Reconcile a single member
+
+Choose **Test Employer · GLP-1** on Overview or open `/?client=glp1-test`.
+The [test agreement](public/glp1-test-agreement.txt) covers one fictional member
+with one approved $1,000 brand GLP-1 fill per month. Both years have 12 fills,
+$12,000 net cost and $1,000 PMPM. The 24-month total is $24,000. Expect zero
+growth and zero exposure to model. Open any month under Financials, then
+select the member to see all 24 fills. In Contract performance, a $10 preferred
+brand copay shifts $120 from plan to member in 2024. Restore the agreement
+to return to the original terms.
+
+The [generator](scripts/control.mjs) shares Summit’s pricing, totals and
+CSV analysis. It writes separate files under `public/glp1-test/`.
+Use `node scripts/pressure-test.mjs --control-only` to refresh those files
+and `src/lib/control.json`. With the site running, set `BASE_URL` and run
+`node scripts/check-control.mjs` for the browser reconciliation.
 
 ## Reproduce the files
 
@@ -24,7 +41,7 @@ npm run dev also generates files. No external data connection is needed for
 the generator. npm test and npm run lint check the application. With Playwright
 and Chromium available, run node scripts/review-smoke.mjs against BASE_URL.
 
-## Scope
+## Summit scope
 
 2023–24, one seeded commercial population. Exactly 25,000 IDs across both
 years. 2,000 entries replace 2,000 exits, keeping 23,000 enrolled each month. Mixed
@@ -81,7 +98,7 @@ unset or set to demo.
 
 ### Advisor workflow and validation
 
-Use Find or jump (⌘/Ctrl K) to navigate. Guided questions answer immediately. Ask submits typed questions using local keyword rules. The answer number confirms repeated submissions. Analytics connects the Summit ledger to six tabs. Other fictional employers retain their projection view.
+Use Find or jump (⌘/Ctrl K) to navigate. Guided questions answer immediately. Ask submits typed questions using local keyword rules. The answer number confirms repeated submissions. Analytics connects both claim histories to six tabs. Other fictional employers retain their projection view.
 
 ## Synthetic agreement and replay
 
@@ -133,7 +150,7 @@ return only permitted records, and replace public monthly and export paths too.
 ## Claims intake walkthrough
 
 Open /intake. Alex can run the duplicate, eligibility and net-cost failures,
-then validate the balanced two-event sample. Switch to Sam to approve it.
+then validate the balanced sample. Test Employer uses its single December claim. Switch to Sam to approve it.
 Jo can only view Summit intake. Change employers to see independent activity.
 A reload restores the history for the selected advisory employer, defaulting
 to Summit for unknown names. The intake selector changes only this page.

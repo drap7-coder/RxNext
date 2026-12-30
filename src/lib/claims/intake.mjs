@@ -1,8 +1,9 @@
-import { header, parseFile, field } from "./synthetic.mjs";
+import fixture from "../control.json" with { type: "json" };
+import { header, parseFile, field, controlMember } from "./synthetic.mjs";
 
 export const employers = {
   summit: "Summit Industries", acme: "ACME Holdings",
-  harbor: "Harborline Foods", juniper: "Juniper Works",
+  harbor: "Harborline Foods", juniper: "Juniper Works", control: "Test Employer · GLP-1",
 };
 export const profiles = {
   analyst: { name: "Alex · Analyst", scopes: Object.keys(employers), action: "validate" },
@@ -22,14 +23,15 @@ function check(actor, tenant) {
 function validate(tenant, sample) {
   if (!Object.hasOwn(samples, sample)) throw Error("Unknown batch.");
   const n = Object.keys(employers).indexOf(tenant) + 1;
-  const member = "M0000" + n;
-  const rows = [
+  const control = tenant === "control";
+  const member = control ? controlMember : "M0000" + n;
+  const rows = control ? [fixture.decemberSample.split(",")] : [
     ["R1",member,"2024-12-01","Paid","","Demo A","Demo","other","Retail","A",30,30,12000*n,100,1000,12000*n-900,500,500,50,12000*n-1350,0,"","Generic","RX1","A","Generic",80000*n,12000*n,0,"Exempt",0],
     ["R2",member,"2024-12-02","Rejected","","Demo B","Demo","other","Retail","A",30,30,0,0,0,0,0,0,0,0,0,"Denied","Generic","RX1","B","Generic",80000,12000,0,"Exempt",0],
   ];
-  if (sample === "duplicate") rows[1][field.id] = "R1";
+  if (sample === "duplicate") rows.push([...rows[0]]);
   if (sample === "mismatch") rows[0][field.net] = 0;
-  if (sample === "ineligible") rows[1][field.member] = "M00400";
+  if (sample === "ineligible") rows[0][field.member] = "M00400";
   const ids = new Set();
   let net = 0;
   for (const [index, row] of rows.entries()) {
@@ -38,7 +40,7 @@ function validate(tenant, sample) {
     ids.add(row[field.id]);
     if (row[field.member] !== member) return { issue: line + " has no matching December eligibility." };
     try {
-      parseFile(header + "\n" + row.join(","), "2024-12");
+      parseFile(header + "\n" + row.join(","), "2024-12", control);
     } catch {
       return { issue: line + " failed the schema or cents reconciliation check." };
     }

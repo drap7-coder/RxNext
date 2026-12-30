@@ -1,5 +1,6 @@
 "use client";
-import { demoReader } from "@/lib/claims/history";
+import { useReport } from "./ReportContext";
+import { claimsPath, controlReader, demoReader } from "@/lib/claims/history";
 import { population, replacements, dimension, field, header, parseFile } from "@/lib/claims/synthetic.mjs";
 import { Composition, Channels, Classes, Calendar } from "./AnalyticsVisuals";
 import { DrugMix, Ranking, Highlights, type Facet } from "./MixReport";
@@ -11,18 +12,12 @@ import { pct } from "@/lib/format";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Calibration } from "./Calibration";
-import { comparison, mix } from "@/lib/validation";
+import { comparison } from "@/lib/validation";
 import { savedKey, savedViews, type Pin } from "./WorkspaceNav";
 import { AppShell } from "./AppShell";
 import { getPbmClaimsData } from "@/lib/claims";
 import {
-  months,
-  prior as a,
-  current as b,
-  names,
-  employer,
-  annualDelta,
-  trendImpact,
+  prior as a, current as b, names, type ReportYear,
   type Group,
 } from "@/lib/employer";
 import { money } from "@/lib/format";
@@ -33,43 +28,41 @@ const count = (n: number) => n.toLocaleString("en-US");
 const usd = (n: number) => money(n / 100, 2);
 
 const trend = (x: number, y: number) => 100 * (y / x - 1);
-const basis = (y: typeof a) => (y.plan + y.memberPaid - y.received) / y.lives;
-const groups = Object.keys(names) as Group[];
-const base = "/experience/";
+const basis = (y: ReportYear) => (y.plan + y.memberPaid - y.received) / y.lives;
 const navitus = "https://navitus.com/drug-trend-reports/2024-snapshot/";
 const medone =
   "https://medone-rx.com/news/medone-releases-2024-drug-trend-report";
 const utilization = [
-  ["Member-months", (y: typeof a) => count(y.lives)],
-  ["Unique eligible", (y: typeof a) => count(y.eligible)],
-  ["Members filling prescriptions", (y: typeof a) => count(y.users)],
-  ["Net fills", (y: typeof a) => count(y.fills)],
+  ["Member-months", (y: ReportYear) => count(y.lives)],
+  ["Unique eligible", (y: ReportYear) => count(y.eligible)],
+  ["Members filling prescriptions", (y: ReportYear) => count(y.users)],
+  ["Net fills", (y: ReportYear) => count(y.fills)],
   [
     "Fills per member-year",
-    (y: typeof a) => ((12 * y.fills) / y.lives).toFixed(2),
+    (y: ReportYear) => ((12 * y.fills) / y.lives).toFixed(2),
   ],
-  ["Days supplied", (y: typeof a) => count(y.days)],
-  ["Rejected attempts", (y: typeof a) => count(y.rejects)],
-  ["Reversals", (y: typeof a) => count(y.reversals)],
-  ["GLP-1 users", (y: typeof a) => count(y.glpUsers)],
+  ["Days supplied", (y: ReportYear) => count(y.days)],
+  ["Rejected attempts", (y: ReportYear) => count(y.rejects)],
+  ["Reversals", (y: ReportYear) => count(y.reversals)],
+  ["GLP-1 users", (y: ReportYear) => count(y.glpUsers)],
   [
     "Specialty share of net cost",
-    (y: typeof a) => pct(y.channels.Specialty.net / y.net),
+    (y: ReportYear) => pct((y.channels.Specialty?.net ?? 0) / y.net),
   ],
   [
     "Top 1% of eligible people · net share",
-    (y: typeof a) => pct(y.top1 / y.net),
+    (y: ReportYear) => pct(y.top1 / y.net),
   ],
   [
     "Outside preferred network · fill share",
-    (y: typeof a) => pct(y.nonpreferred / y.fills),
+    (y: ReportYear) => pct(y.nonpreferred / y.fills),
   ],
   [
     "Generic lipid therapy days covered",
-    (y: typeof a) => pct(y.pdcDays / y.pdcWindow),
+    (y: ReportYear) => y.pdcWindow ? pct(y.pdcDays / y.pdcWindow) : "—",
   ],
-  ["Earned rebate credit", (y: typeof a) => usd(y.earned)],
-  ["Outstanding credit", (y: typeof a) => usd(y.rebate)],
+  ["Earned rebate credit", (y: ReportYear) => usd(y.earned)],
+  ["Outstanding credit", (y: ReportYear) => usd(y.rebate)],
 ] as const;
 const benchmarks = [
   ...comparison,
@@ -104,8 +97,8 @@ const benchmarks = [
     medone,
   ],
 ] as const;
-const groupsOf = (y: typeof a, id: Group) =>
-  id === "rebate" ? y.rebate : y.groups[id].net;
+const groupsOf = (y: ReportYear, id: Group) =>
+  id === "rebate" ? y.rebate : y.groups[id]?.net ?? 0;
 
 const tabs = {financials:"Financials",drugmix:"Drug mix",utilization:"Utilization",clinical:"Clinical trends",contract:"Contract performance",ledger:"Claims explorer"};
 type Tab = keyof typeof tabs;
@@ -114,6 +107,11 @@ type Slice = {facet:Facet; value:string};
 
 export function Experience() {
   getPbmClaimsData();
+  const { history: report, mix } = useReport();
+  const { months, prior: a, current: b, annualDelta, trendImpact, employer, control } = report;
+  const { groups } = report;
+  const base = claimsPath(control);
+  const reader = control ? controlReader : demoReader;
   const [month, setMonth] = useState("2024-12");
   const [focus, setFocus] = useState<Group>("glp1");
   const [filter, setFilter] = useState("");
@@ -156,7 +154,7 @@ export function Experience() {
       setDetail("");
       setMember("");
       setHistory([]);
-      setPins(savedViews());
+      setPins(savedViews(report));
       if (hash) requestAnimationFrame(() => {
         const target = document.getElementById(hash);
         if (target instanceof HTMLDetailsElement) target.open = true;
@@ -169,9 +167,10 @@ export function Experience() {
       clearTimeout(t);
       window.removeEventListener("popstate", restore);
     };
-  }, []);
+  }, [report, months, groups, mix]);
   function link(m = month, id = filter, term = query, kind = status, selection:Slice|null|undefined = slice) {
     const params = new URLSearchParams({ month: m });
+    if (control) params.set("client", "glp1-test");
     if (id) params.set("driver", id);
     else if (focus !== "glp1") params.set("focus", focus);
     if (selection) {params.set("facet",selection.facet);params.set("value",selection.value)}
@@ -188,7 +187,7 @@ export function Experience() {
       ? pins.filter((p) => p.href !== href)
       : [{ name, href }, ...pins].slice(0, 8);
     try {
-      localStorage.setItem(savedKey, JSON.stringify(list));
+      localStorage.setItem(savedKey(report), JSON.stringify(list));
       setPins(list);
     } catch {
       setFeedback("Storage unavailable");
@@ -200,7 +199,7 @@ export function Experience() {
     fetch(base + month + ".csv", { signal: controller.signal })
       .then(async (res) => {
         if (!res.ok) throw Error();
-        const lines = [header, ...parseFile(await res.text(), month)];
+        const lines = [header, ...parseFile(await res.text(), month, control)];
         if (lines.length !== months.find((m) => m.month === month)!.events + 1)
           throw Error();
         if (!controller.signal.aborted) setRaw({ month, lines });
@@ -210,19 +209,19 @@ export function Experience() {
           setRaw({ month, lines: [], error: true });
       });
     return () => controller.abort();
-  }, [month,tab]);
+  }, [month,tab,base,months,control]);
   useEffect(() => {
     if (!member) return;
     const controller = new AbortController();
     async function collect() {
-      const result = await demoReader.history(member, controller.signal);
+      const result = await reader.history(member, controller.signal);
       if (!controller.signal.aborted) setHistory(result);
     }
     collect().catch(() => {
       if (!controller.signal.aborted) setHistory(["error"]);
     });
     return () => controller.abort();
-  }, [member]);
+  }, [member,reader]);
   const matching = useMemo(() => {
     const term = query.trim().toLowerCase();
     const rows: string[] = [];
@@ -276,7 +275,7 @@ export function Experience() {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   function exportRows(lines: string[]) {
-    saveCsv([header, ...lines], "Summit-" + (member || month) + ".csv");
+    saveCsv([header, ...lines], (control ? "GLP1-test-" : "Summit-") + (member || month) + ".csv");
   }
   function inspect(facet:Facet,value:string,m:string) {
     choose(m,"","","",true,{facet,value});
@@ -285,6 +284,7 @@ export function Experience() {
   return (
     <AppShell
       active="Analytics"
+      report={report}
       driver={focus}
       organizationName={employer.planName}
       contextLeft={<strong>Analytics</strong>}
@@ -296,7 +296,7 @@ export function Experience() {
             <small>Synthetic commercial plan · Jan 2023 – Dec 2024</small>
             <h1>Analytics</h1>
             <p>
-              {count(population.distinct)} distinct members · {count(population.monthly)} active each month ·{" "}
+              {count(report.distinct)} distinct {report.distinct === 1 ? "member" : "members"} · {count(employer.lives)} active each month ·{" "}
               {count(a.events + b.events)} transactions
             </p>
           </div>
@@ -386,7 +386,7 @@ export function Experience() {
         </section>
         <div id="support">
         <FinancialReview />
-        <section id="bench">
+        {!control && <section id="bench">
           <small>Commercial reference points · source years shown</small>
           <h2>How does Summit compare?</h2>
           <p>Summit’s employer cost rose <Change value={employer.trendPercent} format="percent"/> per member per month.
@@ -435,7 +435,7 @@ export function Experience() {
             pricing and accounting may differ. These are individual PBM books,
             not national norms or an independent validation.
           </p></details>
-        </section>
+        </section>}
         </div>
         </div>}
         {tab==="drugmix" && <div id="drugmix"><Composition inspect={inspect}/><DrugMix inspect={inspect}/></div>}
@@ -472,7 +472,7 @@ export function Experience() {
               </tbody>
             </table>
           </section>
-            <Calibration />
+            {!control && <Calibration />}
           </div>
         </div>}
         {tab==="clinical" && <div id="clinical">
@@ -592,8 +592,8 @@ export function Experience() {
           ) : (
             <>
               <p>
-                Matching claims · {count(matching.rows.length)} events · {count(matching.fills)}{" "}
-                net fills · {usd(matching.total)} net plan cost{" "}
+                Matching claims · {count(matching.rows.length)} {matching.rows.length === 1 ? "event" : "events"} · {count(matching.fills)}{" "}
+                net {matching.fills === 1 ? "fill" : "fills"} · {usd(matching.total)} net plan cost{" "}
                 {filter &&
                   " · " +
                     usd(matching.bridge) +
@@ -755,7 +755,10 @@ export function Experience() {
             fills. Use the same signs for supply and quantity. Each reversal
             references its original ID.
           </p>
-          <details>
+          {control ? <p>
+            Test Employer covers one fictional member for 24 months. Each month has one approved
+            brand GLP-1 fill at $1,000 with no fees, member payment or rebate. The two years should match exactly.
+          </p> : <details>
             <summary>Model assumptions and limitations</summary>
             <p>
               Seeded simulation with {count(population.distinct)} distinct people, {count(replacements)} exits matched
@@ -779,7 +782,7 @@ export function Experience() {
               only. Top 1% uses annual net spend ranked over all eligible
               members, rounded up. Neither measure is risk adjusted.
             </p>
-          </details>
+          </details>}
           </section>
         </details>
         </>}

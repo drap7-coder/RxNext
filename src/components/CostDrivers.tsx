@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { explain } from "@/lib/attribution";
-import { current, names, prior, type Group } from "@/lib/employer";
+import { useReport } from "./ReportContext";
+import { names, type Group } from "@/lib/employer";
 import { money } from "@/lib/format";
 import { Change } from "./Change";
 import "./cost-drivers.css";
@@ -10,7 +11,9 @@ export function CostDrivers({ id, inspect }: {
   inspect: (month: string, product: string) => void;
 }) {
   const [pmpm, setPmpm] = useState(false);
-  const { detail, headline, summary } = explain(id);
+  const { history } = useReport();
+  const { current, prior } = history;
+  const { detail, headline, summary } = explain(id, history);
   if (!detail) return <section aria-label="Rebate timing">
     <small>CB-23 · settlement timing</small>
     <h2>{headline}</h2>

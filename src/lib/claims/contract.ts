@@ -10,6 +10,14 @@ export const baseline = {
   retailFloor: 195, extendedFloor: 575, mailFloor: 585, specialtyFloor: 1700,
 };
 export type Terms = typeof baseline;
+// One-member reconciliation case. Gross, plan paid and net must all match.
+export const controlTerms: Terms = {
+  ...baseline,
+  genericDiscount: 0, brandDiscount: 0, specialtyDiscount: 0, mailExtra: 0, networkPenalty: 0,
+  retailFee: 0, mailFee: 0, specialtyFee: 0, admin: 0,
+  genericCopay: 0, brandCopay: 0, nonpreferredCopay: 0, specialtyPercent: 0, deductible: 0,
+  retailFloor: 0, extendedFloor: 0, mailFloor: 0, specialtyFloor: 0,
+};
 export const buckets = ["Retail", "Retail90", "Mail", "Specialty"] as const;
 export const floorKeys = ["retailFloor","extendedFloor","mailFloor","specialtyFloor"] as const;
 export const tiers = ["Generic","Preferred brand","Nonpreferred brand","Specialty"];

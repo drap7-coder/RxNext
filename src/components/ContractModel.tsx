@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { baseline, replay, floorKeys, type Terms } from "@/lib/claims/contract";
-import { current, employer } from "@/lib/employer";
+import { baseline as summitTerms, controlTerms, replay, floorKeys, type Terms } from "@/lib/claims/contract";
+import { useReport } from "./ReportContext";
+import { claimsPath } from "@/lib/claims/history";
 import { compactMoney, money, pct } from "@/lib/format";
 import { Change } from "./Change";
-import { mix } from "@/lib/validation";
 import { Highlights, type Inspect } from "./MixReport";
 
 const lanes = ["Retail 30","Retail 90","Mail","Specialty"];
@@ -30,7 +30,6 @@ const fields: [string, [keyof Terms,string,number][]][] = [
 ];
 type Result = ReturnType<typeof replay>;
 const usd = (n:number)=>money(n/100,2);
-const storageKey = "rxnext:summit:cb23:2024:v1";
 const metrics = [
   ["Ingredient cost","ingredient"],["Dispensing fees","fee"],["Members pay","memberPaid"],
   ["Administration","admin"],["Earned credits","earned"],["Credits received","received"],
@@ -38,6 +37,9 @@ const metrics = [
 ] as const;
 
 export function ContractModel({inspect}:{inspect:Inspect}) {
+  const { history: { current, employer, control }, mix } = useReport();
+  const baseline = control ? controlTerms : summitTerms;
+  const storageKey = control ? "rxnext:glp1-test:2024:v1" : "rxnext:summit:cb23:2024:v1";
   const [source,setSource] = useState<{data:Uint32Array; original:Result}>();
   const [failed,setFailed] = useState(false);
   const [attempt,retry] = useState(0);
@@ -47,7 +49,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
   useEffect(()=>{
     const controller = new AbortController();
     async function load(){
-      const res = await fetch("/experience/cb23.bin", {signal:controller.signal});
+      const res = await fetch(claimsPath(control) + (control ? "replay.bin" : "cb23.bin"), {signal:controller.signal});
       if(!res.ok) throw Error();
       const data = new Uint32Array(await res.arrayBuffer());
       const original = replay(data,baseline);
@@ -67,7 +69,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
     }
     load().catch(()=>{if(!controller.signal.aborted)setFailed(true)});
     return ()=>controller.abort();
-  },[attempt]);
+  },[attempt,control,baseline,current,storageKey]);
 
   function run(next: Terms) {
     if(!source)return;
@@ -79,7 +81,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
       setNotice(next===baseline?"Contract restored.":"Scenario saved on this device.");
     } catch {setNotice("Calculated for this session. Browser storage unavailable.")}
   }
-  const [fee,preview] = useState(75);
+  const [fee,preview] = useState(control ? 0 : 75);
   const base = source?.original;
   const feeChange = (fee-Math.round(baseline.admin*100))*current.fills;
   const projected = current.net+feeChange;
@@ -103,10 +105,24 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
         {[[baseline.admin*100,"Agreement"],[fee,"Preview"]].map(([n,label])=>
           <div key={label} className="fee-bar">{label} · {usd(+n)}<strong>{compactMoney(+n*current.fills/100)}</strong>
             <span><i style={{width:pct(+n/350)}}/></span></div>)}
-        <small>Projected net at cutoff · {compactMoney(projected/100)}</small>
+        <small>Projected net at cutoff · {control ? usd(projected) : compactMoney(projected/100)}</small>
       </div>
     </div>
     <section className="cb-summary">
+      {control ? <>
+        <small>Synthetic test agreement · Jan 2023 – Dec 2024</small>
+        <h2>{employer.planName}</h2>
+        <p>One approved preferred brand fill at a retail pharmacy each month. The plan pays the full $1,000.</p>
+        <div className="cb-clauses">
+          <div><strong>Pricing</strong>The synthetic AWP and submitted ceiling both equal $1,000. The discount is 0%.</div>
+          <div><strong>Member payments</strong>No deductible or copay applies. The annual member limit is $2,000.</div>
+          <div><strong>Fees and credits</strong>No dispensing fee, administration fee, rebate or guarantee applies.</div>
+        </div>
+        <div className="cb-actions">
+          <a href="#model">Model changes ↓</a>
+          <a download href="/glp1-test-agreement.txt">Download agreement ↓</a>
+        </div>
+      </> : <>
       <small>Fictional agreement · CB-23 · Jan 2023 – Dec 2024</small>
       <h2>Summit Industries × Clear Brook Rx</h2>
       <p>Commercial pharmacy benefit · pass-through pricing · {employer.lives.toLocaleString("en-US")} active members each month</p>
@@ -124,6 +140,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
         <p>AWP means average wholesale price. All benchmarks are simulated. The generic ceiling represents a maximum allowable cost and the other ceilings represent submitted prices. Apply the deductible before cost sharing. Member payments cannot exceed the allowed amount or remaining annual limit. Limits reset January 1.</p>
         <p>Product rebate rates apply to ingredient cost. At the synthetic cutoff, 96.4% of second-half 2024 traditional brand credits have been received and other earned credits are paid in full. The annual settlement takes the greater of passed-through earnings or the minimum in each channel, without offsets. No real remittance or breach is implied.</p>
       </details>
+      </>}
     </section>
     <section>
       <small>2024 · Modeled pricing</small><h2>Discounts and dispensing</h2>
@@ -185,7 +202,8 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
           <tbody>{result.groups.map((g,i)=><tr key={i}><td>{lanes[i]}</td><td>{g.fills.toLocaleString("en-US")}</td><td>{money(terms[floorKeys[i]],2)}</td><td>{usd(g.earned/g.fills)}</td><td>{usd(g.short)}</td><td>{usd(g.balance)}</td></tr>)}</tbody>
         </table></div>
         <p>All brand and specialty net fills qualify. Guarantees remain binding even when modeled pass-through decreases. Balance includes both unpaid credits and any top-up.</p>
-        <div className="exp-controls"><a href="/reports?driver=rebate#ledger">Trace baseline credits ↗</a><Link href="/?view=actions&driver=rebate">Plan a review →</Link></div>
+        {control ? <div className="exp-controls"><a href="/reports?driver=glp1#ledger">Inspect baseline GLP-1 fills ↗</a></div> :
+        <div className="exp-controls"><a href="/reports?driver=rebate#ledger">Trace baseline credits ↗</a><Link href="/?view=actions&driver=rebate">Plan a review →</Link></div>}
       </>}
     </section>
   </div>;

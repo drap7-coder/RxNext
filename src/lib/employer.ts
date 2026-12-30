@@ -1,3 +1,5 @@
+import fixture from "./control.json";
+import { population } from "./claims/synthetic.mjs";
 import experience from "./experience.json";
 import {
   getPbmClaimsData,
@@ -6,17 +8,50 @@ import {
 } from "./claims";
 
 
+export const names = {
+  glp1: "GLP-1 therapies",
+  specialty: "Other specialty",
+  biosimilar: "Adalimumab",
+  rebate: "Rebate timing",
+  other: "Other traditional",
+};
+export type Group = keyof typeof names;
+
 export const { months, years } = experience;
 export const [prior, current] = years;
-export const employer: DemoProjectionInputs = {
-  planName: "Summit Industries",
-  lives: current.lives / 12,
-  annualSpend: prior.net / 100,
-  trendPercent:
-    (current.net / current.lives / (prior.net / prior.lives) - 1) * 100,
-  specialtySharePercent: (100 * current.channels.Specialty.net) / current.net,
-  pressurePoint: "glp1",
+export type ReportYear = Omit<typeof current, "groups" | "channels" | "drugs"> & {
+  groups: Partial<Record<Exclude<Group, "rebate">, { events: number; fills: number; net: number }>>;
+  channels: Record<string, { fills: number; net: number }>;
+  drugs: Partial<Record<string, { fills: number; net: number }>>;
 };
+type Periods = { months: typeof months; years: ReportYear[] };
+
+function reportingHistory(source: Periods, planName: string, distinct: number, control: boolean) {
+  const [prior, current] = source.years;
+  const employer: DemoProjectionInputs = {
+    planName,
+    lives: current.lives / 12,
+    annualSpend: prior.net / 100,
+    trendPercent: (current.net / current.lives / (prior.net / prior.lives) - 1) * 100,
+    specialtySharePercent: "Specialty" in current.channels ? (100 * current.channels.Specialty.net) / current.net : 0,
+    pressurePoint: "glp1",
+  };
+  const groups = (Object.keys(names) as Group[]).filter(id => id === "rebate"
+    ? !!(prior.earned || current.earned)
+    : !!(prior.groups[id]?.events || current.groups[id]?.events));
+  return {
+    groups, employer, prior, current, months: source.months, distinct, control,
+    annualDelta: (id: Group) => (current[id] - prior[id]) / 100,
+    trendImpact: (id: Group) => {
+      const change = current[id] / current.lives - prior[id] / prior.lives;
+      return 100 * change / (prior.net / prior.lives);
+    },
+  };
+}
+export const summit = reportingHistory(experience, "Summit Industries", population.distinct, false);
+export const control = reportingHistory(fixture, "Test Employer · GLP-1", 1, true);
+export const { employer, annualDelta, trendImpact } = summit;
+export type ReportingHistory = typeof summit;
 // Migrate only exact, previously published demo selections. Leave custom plans alone.
 export const previousSummit = {...employer, lives:46000, annualSpend:54328346.68,
   trendPercent:7.048732575198624,specialtySharePercent:44.841107887346894};
@@ -26,27 +61,15 @@ export function restoreEmployer(p: DemoProjectionInputs) {
   return [previousSummit, priorLargeSummit].some(seed =>
     JSON.stringify(p) === JSON.stringify(seed)) ? employer : p;
 }
-export const historical = (p: DemoProjectionInputs) =>
-  JSON.stringify(restoreEmployer(p)) === JSON.stringify(employer);
-export const names = {
-  glp1: "GLP-1 therapies",
-  specialty: "Other specialty",
-  biosimilar: "Adalimumab",
-  rebate: "Rebate timing",
-  other: "Other traditional",
-};
-export type Group = keyof typeof names;
-export function annualDelta(group: Group) {
-  return (current[group] - prior[group]) / 100;
+export function historyFor(p: DemoProjectionInputs) {
+  const key = JSON.stringify(restoreEmployer(p));
+  return [summit, control].find(h => JSON.stringify(h.employer) === key);
 }
-/** Contribution to overall net PMPM trend in percentage points, using prior total PMPM as the base. */
-export function trendImpact(group: Group) {
-  const change = current[group] / current.lives - prior[group] / prior.lives;
-  return 100 * change / (prior.net / prior.lives);
-}
+export const historical = (p: DemoProjectionInputs) => !!historyFor(p);
 export function clientSnapshot(plan: DemoProjectionInputs) {
   getPbmClaimsData();
-  if (!historical(plan)) {
+  const history = historyFor(plan);
+  if (!history) {
     const p = buildProjectionSnapshot(plan);
     return {
       drivers: p.drivers.map((d) => ({ ...d, events: d.lineage.length })),
@@ -56,6 +79,7 @@ export function clientSnapshot(plan: DemoProjectionInputs) {
       count: p.ledger.length,
     };
   }
+  const { current, prior, annualDelta } = history;
   const reviews = [
     ["glp1", "OPP-2094", "Clinical strategy"],
     ["specialty", "OPP-2088", "Network strategy"],
@@ -63,9 +87,9 @@ export function clientSnapshot(plan: DemoProjectionInputs) {
     ["rebate", "OPP-2079", "Finance"],
     ["other", "OPP-2095", "Pharmacy strategy"],
   ] as const;
-  const drivers = reviews.map(([id, code, owner]) => ({
+  const drivers = reviews.filter(([id]) => history.groups.includes(id)).map(([id, code, owner]) => ({
     id, code, owner, name: names[id], dollars: annualDelta(id) / 12,
-    events: id === "rebate" ? 0 : years.reduce((s, y) => s + y.groups[id].events, 0),
+    events: id === "rebate" ? 0 : [prior, current].reduce((s, y) => s + (y.groups[id]?.events ?? 0), 0),
   }));
   return {
     drivers,

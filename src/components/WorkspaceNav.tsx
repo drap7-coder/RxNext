@@ -1,13 +1,13 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
-import { current, names } from "@/lib/employer";
+import { useCallback, useEffect, useState, useRef } from "react";
+import { type ReportingHistory, names } from "@/lib/employer";
 import "./workspace.css";
 
-export const savedKey = "summit-claims-v1";
+export const savedKey = (report: ReportingHistory) => report.control ? "glp1-test-claims-v1" : "summit-claims-v1";
 export type Pin = { name: string; href: string };
-export function savedViews(): Pin[] {
+export function savedViews(report: ReportingHistory): Pin[] {
   try {
-    return JSON.parse(localStorage.getItem(savedKey) || "[]").filter(
+    return JSON.parse(localStorage.getItem(savedKey(report)) || "[]").filter(
       (p: Pin) => typeof p.name === "string" && p.href.startsWith("/reports?"),
     );
   } catch {
@@ -42,12 +42,12 @@ function Icon({ id }: { id: number }) {
 export function WorkspaceNav({
   active,
   driver = "",
-  summit = true,
+  report,
   reset,
 }: {
   active: string;
   driver?: string;
-  summit?: boolean;
+  report?: ReportingHistory;
   reset?: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -56,13 +56,13 @@ export function WorkspaceNav({
   const [term, setTerm] = useState("");
   const [pins, setPins] = useState<Pin[]>([]);
   const [position, setPosition] = useState(0);
-  function open() {
-    setPins(savedViews());
+  const open = useCallback(() => {
+    setPins(report ? savedViews(report) : []);
     setTerm("");
     setPosition(0);
     dialog.current?.showModal();
     field.current?.focus();
-  }
+  }, [report]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -73,7 +73,7 @@ export function WorkspaceNav({
     if (location.hash === "#controls" && panel.current) panel.current.open = true;
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, []);
+  }, [open]);
   const focus = driver ? encodeURIComponent(driver) : "";
   const context = focus ? "&driver=" + focus : "";
   const overview = (v: string) => "/?view=" + v + context;
@@ -92,19 +92,18 @@ export function WorkspaceNav({
     ["Internal presentation", overview("pilot") + "&present=1"],
   ];
   const currentPage = active === "Outcomes" ? "Actions" : active;
-  const extra = summit
+  const extra = report
     ? [
         ["Financial reconciliation", analytics + "#cost"],
         ["Cost drivers", analytics + "#bridge"],
-        ["Benchmarks", analytics + "#bench"],
-        ["Rebate guarantees", analytics + "#contract"],
+        ...(!report.control ? [["Benchmarks", analytics + "#bench"], ["Rebate guarantees", analytics + "#contract"]] : []),
         ["Drug mix", analytics + "#drugmix"],
         ["Clinical trends", analytics + "#clinical"],
         ["Contract performance", analytics + "#contract"],
         ["Utilization", analytics + "#utilization"],
         ["Downloads", analytics + "#files"],
-        ...Object.entries(names).map(([id, label]) => [
-          label,
+        ...report.groups.map(id => [
+          names[id],
           "/reports?driver=" + id + "#ledger",
         ]),
         ...pins.map((p) => ["Saved · " + p.name, p.href]),
@@ -113,20 +112,20 @@ export function WorkspaceNav({
   const q = term.trim().toLowerCase();
   const results = [
     ...pages,
-    ["Claims", analytics + (summit ? "#ledger" : "#scenario-ledger")],
+    ["Claims", analytics + (report ? "#ledger" : "#scenario-ledger")],
     ["Outcomes", overview("outcomes")],
     ["Opportunity portfolio", "/solutions"],
     ...tools,
     ...extra,
     ["Present", "/?present=1" + context],
-    ...(q && summit
-      ? Object.keys(current.drugs).map((drug) => [
+    ...(q && report
+      ? Object.keys(report.current.drugs).map((drug) => [
           drug,
           "/reports?q=" + encodeURIComponent(drug) + "#ledger",
         ])
       : []),
   ].filter(([label]) => label.toLowerCase().includes(q));
-  if (q && summit)
+  if (q && report)
     results.push([
       "Search December claims for “" + term + "”",
       "/reports?q=" + encodeURIComponent(term.trim()) + "#ledger",
@@ -193,7 +192,7 @@ export function WorkspaceNav({
             ref={field}
             aria-label="Find a destination"
             placeholder={
-              summit
+              report
                 ? "Search pages, drugs or saved views"
                 : "Search workspaces"
             }

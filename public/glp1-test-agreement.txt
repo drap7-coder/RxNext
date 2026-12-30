@@ -1,0 +1,15 @@
+RxNext | Test Employer · GLP-1 | January 2023 through December 2024
+Synthetic reconciliation case only. No actual prices or patient data.
+
+One fictional employee is covered every month. One preferred brand GLP-1
+prescription is filled on the first of each month at a preferred retail
+pharmacy. Each fill has 28 days of supply and approved prior authorization.
+
+The submitted ceiling and synthetic AWP are both $1,000. The discount,
+dispensing fee, administration fee, deductible and copay are all zero.
+The annual out-of-pocket limit is $2,000. No product rebates or guarantee
+minimums apply. The plan pays $1,000 per fill before and after settlement.
+
+Expected annual result in each year
+12 paid claims, 12 member-months, $12,000 net plan cost, $1,000 PMPM.
+Changes in the contract model apply only to the 2024 scenario.

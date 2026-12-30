@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { months } from "@/lib/employer";
+import type { ReportingHistory } from "@/lib/employer";
 import { Change } from "./Change";
 import { money, compactMoney } from "@/lib/format";
 
 const names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const metrics = ["Net cost", "PMPM", "Fills"];
-export function TrendChart({ driver }: { driver: string }) {
+export function TrendChart({ driver, report }: { driver: string; report: ReportingHistory }) {
+  const { months } = report;
   const [metric, setMetric] = useState(0);
   const [index, setIndex] = useState(11);
   const data = months.map(
@@ -13,9 +14,10 @@ export function TrendChart({ driver }: { driver: string }) {
   );
   const fmt = (x: number) =>
     metric === 2 ? x.toLocaleString("en-US") : money(x, metric === 1 ? 2 : 0);
-  const step = [500000, 10, 5000][metric];
-  const low = Math.floor(Math.min(...data) / step) * step;
-  const high = Math.ceil(Math.max(...data) / step) * step;
+  const flat = Math.max(...data) === Math.min(...data);
+  const step = (flat ? [250, 250, 1] : [500000, 10, 5000])[metric];
+  const low = (Math.floor(Math.min(...data) / step) - Number(flat)) * step;
+  const high = (Math.ceil(Math.max(...data) / step) + Number(flat)) * step;
   const x = (i: number) => (100 * i) / 11;
   const y = (v: number) => (100 * (high - v)) / (high - low);
   const change = 100 * (data[index + 12] / data[index] - 1);
@@ -68,7 +70,7 @@ export function TrendChart({ driver }: { driver: string }) {
         ).map((v) => (
           <div key={v} className="trend-rule" style={{ top: y(v) + "%" }}>
             <span>
-              {metric === 0
+              {flat ? fmt(v) : metric === 0
                 ? "$" + v / 1e6 + "M"
                 : metric === 1
                   ? "$" + v
@@ -138,7 +140,7 @@ export function TrendChart({ driver }: { driver: string }) {
         ))}
       </div>
       <div className="s-links">
-        <a href={"/reports?driver=" + driver + "#bench"}>Compare years &amp; benchmarks →</a>
+        {!report.control && <a href={"/reports?driver=" + driver + "#bench"}>Compare years &amp; benchmarks →</a>}
         <a href={"/reports?month=" + months[index + 12].month + "&focus=" + driver + "#ledger"}>
           Explore {names[index]} 2024 claims ↗
         </a>

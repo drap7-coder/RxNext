@@ -1,8 +1,9 @@
 import {
   defaultProjectionInputs as base,
+  sanitizeProjectionInputs,
   type DemoProjectionInputs,
 } from "./claims";
-import { employer, historical, restoreEmployer } from "./employer";
+import { employer, historyFor, control, restoreEmployer } from "./employer";
 export const clients: DemoProjectionInputs[] = [
   employer,
   base,
@@ -22,8 +23,24 @@ export const clients: DemoProjectionInputs[] = [
     specialtySharePercent: 41,
     pressurePoint: "rebates",
   },
+  control.employer,
 ];
 export const projectionKey = "rxnext-client-v2";
+// Check for exact historical fixtures before applying the minimums for projections.
+export function readSelectedPlan(): DemoProjectionInputs {
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("client") === "glp1-test") {
+    try { localStorage.setItem(projectionKey, JSON.stringify(control.employer)); } catch {}
+    return control.employer;
+  }
+  try {
+    const raw = localStorage.getItem(projectionKey);
+    if (raw) {
+      const stored = JSON.parse(raw);
+      return historyFor(stored)?.employer ?? restoreEmployer(sanitizeProjectionInputs(stored));
+    }
+  } catch { /* Use the first synthetic employer if the saved plan is unavailable. */ }
+  return employer;
+}
 export const steps = ["Validate", "Client review", "Pilot", "Measure"];
 export const recommendations: Record<string, [string, string, string]> = {
   glp1: [
@@ -81,13 +98,14 @@ export function readCase(
   id: string,
   owner: string,
 ): Case {
+  const report = historyFor(plan);
   const initial = {
     owner,
     due: "2027-02-15",
     stage: 0,
     adoption: 35,
     reduction: 18,
-    cost: historical(plan) && (id === "rebate" || id === "biosimilar") ? 0 : 85000,
+    cost: report && (report.control || id === "rebate" || id === "biosimilar") ? 0 : 85000,
     candidate: "Pending diligence",
     progress: 75,
     notes: "",
@@ -151,7 +169,7 @@ export function decision(annual: number, c: Terms, timing = false) {
   const attainment = threshold("progress");
   const gap = Math.max(0, -simulated);
   const title = timing ? "Reconcile outstanding credits"
-    : annual <= 0 ? "Monitor the offset"
+    : annual <= 0 ? "Monitor plan cost"
     : gross === 0 ? "Validate the assumptions"
     : net < 0 ? "Renegotiate before committing"
     : simulated < 0 ? "Hold funding until the case improves"

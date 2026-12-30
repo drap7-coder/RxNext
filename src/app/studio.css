@@ -795,3 +795,30 @@
  .studio .client-paper h3 {font-size:16px; margin:10px 0 4px}
  .studio .client-paper .paper-metrics {padding:10px 0}
 }
+
+.control-year {
+  padding: 18px;
+  background: #ffffff0a;
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+}
+.control-year strong {
+  display: block;
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.control-year > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 14px;
+}
+.s-hero .control-year a {
+  text-align: center;
+  font-size: 13px;
+  padding: 9px 0;
+}
+@media (min-width: 731px) and (max-width: 1120px) {
+  .s-hero:has(.control-year) > div:first-child { grid-column: 1/-1; }
+  .s-hero > div.control-year:last-child { grid-column: auto; }
+}

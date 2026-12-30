@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { months, current, prior, annualDelta, names as groups, type Group } from "@/lib/employer";
+import { useReport } from "./ReportContext";
+import { names as groups, type Group } from "@/lib/employer";
 import { compactMoney, money } from "@/lib/format";
 import { changeClass } from "@/lib/metric-tone";
 import { Change } from "./Change";
@@ -8,21 +9,26 @@ const labels = ["Net plan cost", "Cost per member / mo", "Net fills"];
 const names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const values = (m: { net: number; lives: number; fills: number }) =>
   [m.net / 100, m.net / m.lives / 100, m.fills];
-const growth = (current.net - prior.net) / 100;
-
-
-const drivers = (Object.keys(groups) as Group[]).sort((a,b)=>annualDelta(b)-annualDelta(a));
-const increases = annualDelta(drivers[0]);
-const offsets = Math.abs(annualDelta(drivers.at(-1)!));
-
 export function ReportPulse({ month, choose, focus: active, select }: {
   focus: Group;
   select: (id: Group) => void;
   month: string;
   choose: (month: string, group?: string) => void;
 }) {
+  const { history: { months, current, prior, annualDelta, control, groups: available } } = useReport();
+  const growth = (current.net - prior.net) / 100;
+  const drivers = [...available].sort((a,b)=>annualDelta(b)-annualDelta(a));
+  const increases = Math.max(0, annualDelta(drivers[0]));
+  const offsets = Math.max(0, -annualDelta(drivers.at(-1)!));
+  const range = increases + offsets || 1;
+  const checks = control ? months.map(m => ({
+    month: m.month,
+    matches: m.lives === 1 && m.events === 1 && m.fills === 1 && m.ingredient === 100000 &&
+      m.plan === 100000 && m.glp1 === 100000 && m.net === 100000 &&
+      !m.memberPaid && !m.fee && !m.admin && !m.earned && !m.received,
+  })) : [];
   const change = annualDelta(active);
-  const share = Math.round(100 * change / growth);
+  const share = growth ? Math.round(100 * change / growth) : 0;
   const [metric, setMetric] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
   const data = months.map(m => values(m)[metric]);
@@ -34,19 +40,35 @@ export function ReportPulse({ month, choose, focus: active, select }: {
     <div className="pulse">
       <div className="cost-story">
         <div className="pulse-focus" aria-live="polite">
-          <small>2024 vs 2023 · Net cost <Change value={growth} /></small>
-          <h2>{groups[active]} {change < 0 ? "lowered costs by" : "raised costs by"} <em className={changeClass(change)}>{compactMoney(Math.abs(change))}</em></h2>
+          <small>2024 vs 2023 · Net cost change <Change value={growth} /></small>
+          {!change ? <>
+            <h2>{groups[active]} costs were unchanged</h2>
+            <p>{money(current[active] / 100)} each year · {current.fills} net fills in 2024.</p>
+          </> : <><h2>{groups[active]} {change < 0 ? "lowered costs by" : "raised costs by"} <em className={changeClass(change)}>{compactMoney(Math.abs(change))}</em></h2>
           <p>{change < 0
             ? "Without this offset, annual costs would have risen by " + compactMoney(growth-change) + "."
-            : "That accounts for " + share + "% of the annual increase in net plan cost."}</p>
+            : "That accounts for " + share + "% of the annual increase in net plan cost."}</p></>}
           <button onClick={() => choose(month, active)}>See {names[Number(month.slice(-2))-1]} {month.slice(0,4)} claims →</button>
         </div>
-        <div className="driver-bars">
+        {control ? <div className="control-check">
+          <small>Monthly reconciliation</small>
+          <h3>{checks.filter(m => m.matches).length} of 24 months match</h3>
+          <p>One $1,000 GLP-1 fill per month. Select a month to inspect the claim.</p>
+          {[2023, 2024].map((year, index) => <div key={year}>
+            <b>{year}</b>
+            {checks.slice(index * 12, index * 12 + 12).map(({month: key, matches}, i) =>
+              <button key={key} onClick={() => choose(key)} aria-pressed={key === month}
+                aria-label={key + (matches ? " matches" : " needs review")}
+                title={names[i] + " " + year + (matches ? " · Matches" : " · Review")}>
+                {matches ? names[i] : "!"}
+              </button>)}
+          </div>)}
+        </div> : <div className="driver-bars">
           <small>Select a driver · annual impact</small>
           {drivers.map(id=>{
             const amount = annualDelta(id);
-            const zero = 100*offsets/(increases+offsets);
-            const width = 100*Math.abs(amount)/(increases+offsets);
+            const zero = 100*offsets/range;
+            const width = 100*Math.abs(amount)/range;
             return <button key={id} aria-pressed={active===id} onClick={()=>select(id)}>
               {groups[id]}
               <span aria-hidden="true">
@@ -56,7 +78,7 @@ export function ReportPulse({ month, choose, focus: active, select }: {
               <Change as="strong" value={amount} />
             </button>
           })}
-        </div>
+        </div>}
       </div>
       <div className="pulse-kpis">
         {labels.map((label, i) => {

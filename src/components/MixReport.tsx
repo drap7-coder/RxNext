@@ -1,14 +1,11 @@
 import { useState } from "react";
-import { mix, oldMix } from "@/lib/validation";
-import { current } from "@/lib/employer";
+import { useReport, type Breakdown } from "./ReportContext";
 import { compactMoney, money, pct } from "@/lib/format";
 
 import { Change } from "./Change";
 import { changeClass } from "@/lib/metric-tone";
 
-export type Facet = keyof typeof mix.breakdown;
-type Row = { fills:number; days:number; net:number; ingredient:number; awp:number; month:string };
-type Table = Record<string, Row>;
+export type Facet = keyof Breakdown;
 export type Inspect = (field:Facet,label:string,month:string) => void;
 const titles = {
   type:"Drug mix", tier:"Formulary tiers", drug:"Top products", class:"Therapeutic classes",
@@ -17,15 +14,17 @@ const titles = {
 const count = (n:number) => n.toLocaleString("en-US");
 
 export function Ranking({facet,inspect}: {facet:Facet;inspect:Inspect}) {
+  const {mix,oldMix,history:{current}} = useReport();
   const [all,setAll] = useState(false);
   const [sort,setSort] = useState<"net"|"fills"|"growth">(facet==="reason"?"fills":"net");
-  const table = mix.breakdown[facet] as Table;
-  const prior = oldMix.breakdown[facet] as Table;
+  const table = mix.breakdown[facet];
+  const prior = oldMix.breakdown[facet];
   const rows = Object.entries(table).map(([name,r])=>({
     ...r,name,growth:r.net-(prior[name]?.net??0),
   })).sort((a,b)=>b[sort]-a[sort]);
   const max = Math.max(...rows.map(r=>Math.abs(r[sort])),1);
   const rejected = facet==="reason";
+  if (!rows.length && rejected) return <section><h2>{titles[facet]}</h2><p>No rejected submissions in 2024.</p></section>;
   return <section className="rank-panel">
     <div className="rank-heading"><div><small>2024 · {rejected?"Attempts":"After received rebates"}</small>
       <h2>{titles[facet]}</h2></div>
@@ -60,19 +59,19 @@ export function Highlights({items}:{items:[string,React.ReactNode,string][]}) {
 }
 
 export function DrugMix({inspect}:{inspect:Inspect}) {
+  const {mix,history:{current}} = useReport();
   const {Generic, Specialty} = mix.breakdown.type;
   const products = mix.breakdown.drug;
   const reference = products["Humira 40mg"], bio = products["Hyrimoz 40mg"];
-  if (!bio || !reference) return <Ranking facet="type" inspect={inspect}/>;
-  const share = bio.fills/(bio.fills+reference.fills);
+  const share = bio && reference ? bio.fills/(bio.fills+reference.fills) : null;
   return <>
     <Highlights items={[
-      ["Generic dispensing",pct(Generic.fills / current.traditional),"Non-specialty fills"],
-      ["Specialty spend",pct(Specialty.net/current.net),count(Specialty.fills)+" net fills"],
-      ["Biosimilar uptake",pct(share),"Adalimumab fills only"],
+      ["Generic dispensing",pct((Generic?.fills ?? 0) / current.traditional),"Non-specialty fills"],
+      ["Specialty spend",pct((Specialty?.net ?? 0)/current.net),count(Specialty?.fills ?? 0)+" net fills"],
+      ["Biosimilar uptake",share === null ? "—" : pct(share),share === null ? "No adalimumab fills" : "Adalimumab fills only"],
     ]}/>
     <Ranking facet="type" inspect={inspect}/>
-    <section className="bio-band">
+    {share !== null && <section className="bio-band">
       <small>Adalimumab · 2024</small><h2>Reference vs biosimilar</h2>
       <div className="share-strip"><i style={{width:pct(1-share)}}/></div>
       <div className="bio-options">{[reference,bio].map((r,i)=>{
@@ -82,7 +81,7 @@ export function DrugMix({inspect}:{inspect:Inspect}) {
           {count(r.fills)} fills · {money(r.net/r.fills/100,2)} net per fill · {r.month} ↗</button>;
       })}</div>
       <p>Both products are specialty. Fill share measures use, not clinical interchangeability or verified savings.</p>
-    </section>
+    </section>}
     <Ranking facet="tier" inspect={inspect}/>
   </>;
 }

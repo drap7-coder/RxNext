@@ -3,14 +3,16 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dimension } from "../src/lib/claims/synthetic.mjs";
 import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
-const { years, months } = JSON.parse(readFileSync("src/lib/experience.json"));
-const read = (f) =>
+import { buildControl } from "./control.mjs";
+const readSummit = (f) =>
   (f === "members"
     ? readFileSync("public/experience/members.csv", "utf8")
     : gunzipSync(readFileSync("public/experience/" + f + ".csv.gz")).toString())
     .trimEnd()
     .split("\n")
     .slice(1);
+
+function analyze({ years, months }, read) {
 const members = read("members").map((line) => line.split(","));
 const attribution = [];
 const results = years.map((y, index) => {
@@ -112,7 +114,7 @@ const results = years.map((y, index) => {
   assert.equal(sum(prices, "fills"), y.fills);
   assert.equal(sum(pools, "earned"), y.earned);
   assert.equal(sum(pools, "received"), y.received);
-  assert.equal(classes.Specialty.fills, y.channels.Specialty.fills);
+  assert.equal(classes.Specialty?.fills ?? 0, y.channels.Specialty?.fills ?? 0);
   assert.equal(population.filter((p) => p.fills > 0).length, y.users);
   assert.equal(sum(population, "net"), y.net);
   const net = population.map((p) => p.net).sort((a, b) => b - a);
@@ -157,10 +159,24 @@ const results = years.map((y, index) => {
   console.log(year, JSON.stringify({ ...out, breakdown: undefined, prices: undefined }));
   return out;
 });
-for (const [file, data] of [["pressure", results], ["attribution", attribution]]) {
+return { results, attribution };
+}
+
+function publish(file, data) {
   const path = "src/lib/" + file + ".json";
   const output = JSON.stringify(data, null, 2) + "\n";
   if (process.argv.includes("--check"))
     assert.equal(readFileSync(path, "utf8") === output, true, file + " metrics changed. Run npm run experience.");
   else writeFileSync(path, output);
 }
+
+
+if (!process.argv.includes("--control-only")) {
+  const summit = JSON.parse(readFileSync("src/lib/experience.json"));
+  const { results, attribution } = analyze(summit, readSummit);
+  publish("pressure", results);
+  publish("attribution", attribution);
+}
+const control = buildControl();
+const { results, attribution } = analyze(control, control.read);
+publish("control", { decemberSample: control.read("2024-12")[0], months: control.months, years: control.years, pressure: results, attribution });

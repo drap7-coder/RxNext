@@ -8,16 +8,17 @@ import {
   decision,
   recommendations,
 } from "./studio";
-import { clientSnapshot } from "./employer";
+import { clientSnapshot, historical } from "./employer";
 
 it("keeps every employer, driver and assumption set separate", () => {
   const keys = clients.flatMap((plan) =>
     clientSnapshot(plan).drivers.map((d) => {
-      expect((plan === clients[0] ? historicalReviews : recommendations)[d.id]).toHaveLength(3);
+      expect((historical(plan) ? historicalReviews : recommendations)[d.id]).toHaveLength(3);
       return caseKey(plan, d.id);
     }),
   );
-  expect(new Set(keys).size).toBe(17);
+  expect(keys).toHaveLength(18);
+  expect(new Set(keys).size).toBe(keys.length);
   expect(keys).not.toContain(
     caseKey({ ...clients[0], annualSpend: 1e6 }, "glp1"),
   );
@@ -57,5 +58,5 @@ it("finds the minimum whole-percent break-even rates under partial delivery", ()
   expect(decision(annual,{...base,progress:0}).adoption).toBeNull();
   expect(decision(annual,{...base,cost:0}).adoption).toBe(0);
   expect(decision(0,base,true).title).toBe("Reconcile outstanding credits");
-  expect(decision(0,base).title).toBe("Monitor the offset");
+  expect(decision(0,base).title).toBe("Monitor plan cost");
 });

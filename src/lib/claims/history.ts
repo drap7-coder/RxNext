@@ -5,14 +5,22 @@ export interface ClaimsReader {
 }
 
 // Public demo only. A future private reader must authorize on the server.
-export const demoReader: ClaimsReader = {
-  async history(member, signal) {
-    const key = bucket(member);
-    const response = await fetch(`/experience/history/${key}.csv`, { signal });
-    if (!response.ok) throw Error("History unavailable");
-    const rows = parseFile(await response.text(), undefined);
-    const matches = rows.filter(row => row.split(",")[field.member] === member);
-    if (!matches.length) throw Error("Missing synthetic history");
-    return matches;
-  },
-};
+export function claimsPath(control: boolean) {
+  return control ? "/glp1-test/" : "/experience/";
+}
+
+function reader(control: boolean): ClaimsReader {
+  return {
+    async history(member, signal) {
+      const key = bucket(member, control);
+      const response = await fetch(claimsPath(control) + `history/${key}.csv`, { signal });
+      if (!response.ok) throw Error("History unavailable");
+      const rows = parseFile(await response.text(), undefined, control);
+      const matches = rows.filter(row => row.split(",")[field.member] === member);
+      if (!matches.length) throw Error("Missing synthetic history");
+      return matches;
+    },
+  };
+}
+export const demoReader = reader(false);
+export const controlReader = reader(true);

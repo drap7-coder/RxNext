@@ -1,10 +1,12 @@
 "use client";
 
 import { WorkspaceNav } from "./WorkspaceNav";
+import type { ReportingHistory } from "@/lib/employer";
 import type { ReactNode } from "react";
 
 type AppShellProps = {
   driver?: string;
+  report?: ReportingHistory;
   active: "Analytics" | "Opportunities";
   contextLeft: ReactNode;
   contextRight?: ReactNode;
@@ -16,6 +18,7 @@ type AppShellProps = {
 export function AppShell({
   active,
   driver,
+  report,
   contextLeft,
   contextRight,
   children,
@@ -27,7 +30,7 @@ export function AppShell({
       <WorkspaceNav
         active={active}
         driver={driver}
-        summit={organizationName === "Summit Industries"}
+        report={report}
       />
       <div>
         <div className="beta-context">

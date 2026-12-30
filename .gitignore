@@ -43,3 +43,5 @@ next-env.d.ts
 
 # Python test cache
 __pycache__/
+
+/public/glp1-test/

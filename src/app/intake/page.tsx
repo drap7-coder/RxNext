@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { summit, control } from "@/lib/employer";
 import { WorkspaceNav } from "@/components/WorkspaceNav";
 import { projectionKey } from "@/lib/studio";
 import { employers, profiles, samples, intake } from "@/lib/claims/intake.mjs";
@@ -63,12 +64,12 @@ export default function IntakePage() {
   }
   return (
     <main className="work-shell intake">
-      <WorkspaceNav active="Intake" summit={tenant === "summit"} />
+      <WorkspaceNav active="Intake" report={tenant === "summit" ? summit : tenant === "control" ? control : undefined} />
       <div className="intake-body">
         <small>DATA OPERATIONS / SYNTHETIC DEMO</small>
         <h1>Claims intake</h1>
         <p>Validate a December 2024 sample, then switch to a reviewer to approve it.
-          These two-row examples never change report totals.</p>
+          These samples never change report totals.</p>
         <div className="intake-grid">
           <label>Simulated profile
             <select disabled={!workspace} value={actor} onChange={e => {
@@ -113,7 +114,7 @@ export default function IntakePage() {
             <article key={i}>
               <div><strong>{labels[event.sample]}</strong>
                 <p>{users[event.actor].name} · {new Date(event.time).toLocaleString()}</p>
-                {event.issue || event.count + " events · $" + (event.net / 100).toFixed(2) + " net"}
+                {event.issue || event.count + (event.count === 1 ? " event · $" : " events · $") + (event.net / 100).toFixed(2) + " net"}
               </div>
               <b>{event.status}</b>
             </article>)}

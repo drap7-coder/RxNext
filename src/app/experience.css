@@ -483,3 +483,12 @@
   .exp .cost-unit {display:none}
   .exp #cost table, .exp #bridge table {font-size:10px}
 }
+
+.control-check h3 { font-size:24px; color:white; margin:6px 0 }
+.control-check > div { display:grid; grid-template-columns:45px repeat(12,1fr); gap:4px; align-items:center; margin-top:10px }
+.exp .control-check button { background:#ffffff12; color:white; border:1px solid #ffffff28; padding:9px 0; font-size:12px; border-radius:7px }
+.exp .control-check button:hover, .exp .control-check button[aria-pressed=true] { background:#91ebe0; color:#092945 }
+@media(max-width:1300px) {
+  .control-check > div { grid-template-columns:45px repeat(6,1fr) }
+  .control-check b { grid-row:span 2 }
+}

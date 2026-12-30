@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {months, type Group} from "@/lib/employer";
+import type {ReportingHistory, Group} from "@/lib/employer";
 import {money,changeDisplay,compactMoney} from "@/lib/format";
 import {economics,decision,steps,type Case} from "@/lib/studio";
 import {Change} from "./Change";
@@ -8,7 +8,7 @@ import "./review-charts.css";
 
 const labels="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 
-export function DriverMonths({driver,name}:{driver:Group;name:string}){
+export function DriverMonths({driver,name,months}:{driver:Group;name:string;months:ReportingHistory["months"]}){
   const deltas=months.slice(12).map((m,i)=>(m[driver]-months[i][driver])/100);
   const max=Math.max(...deltas.map(Math.abs));
   const high=Math.max(0,...deltas);
