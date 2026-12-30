@@ -1,7 +1,8 @@
 "use client";
 import { ReportContext } from "./ReportContext";
 import { PeriodPicker, usePeriod } from "./Reporting";
-import { compare, initial, monthLabel } from "@/lib/periods";
+import { SpendTrend, OpportunityShelf } from "./PlanReview";
+import { compare, initial } from "@/lib/periods";
 import { claimsPath, controlReader, demoReader } from "@/lib/claims/history";
 import { population, replacements, dimension, field, header, parseFile } from "@/lib/claims/synthetic.mjs";
 import { Composition, Channels, Classes, Calendar } from "./AnalyticsVisuals";
@@ -98,8 +99,6 @@ const benchmarks = [
     medone,
   ],
 ] as const;
-const groupsOf = (y: ReportYear, id: Group) =>
-  y.groups[id]?.net ?? 0;
 
 const tabs = {financials:"Financials",drugmix:"Drug mix",utilization:"Utilization",clinical:"Clinical trends",contract:"Contract performance",ledger:"Claims explorer"};
 type Tab = keyof typeof tabs;
@@ -111,7 +110,7 @@ export function Experience({report}:{report:ReportingHistory}) {
   const annual = useMemo(()=>compare(report,initial),[report]);
   const {period: selectedPeriod, update} = usePeriod(report);
   const period = selectedPeriod ?? annual;
-  const {prior:a, current:b, annualDelta, trendImpact, employer} = period.history;
+  const {prior:a, current:b, employer} = period.history;
   const {months, groups, control} = report;
   const {mix} = annual;
   const {full, caption, currentLabel, priorLabel, endMonth} = period;
@@ -119,7 +118,7 @@ export function Experience({report}:{report:ReportingHistory}) {
   const reader = control ? controlReader : demoReader;
   const [month, setMonth] = useState("2024-12");
   const [exact,setExact] = useState(false);
-  const annualMoney = (cents:number)=>exact ? usd(cents) : summaryMoney(cents/100);
+  const [quote,setQuote]=useState("glp1");
   const [focus, setFocus] = useState<Group>("glp1");
   const [filter, setFilter] = useState("");
   const [query, setQuery] = useState("");
@@ -148,6 +147,7 @@ export function Experience({report}:{report:ReportingHistory}) {
       setSlice(Object.hasOwn(mix.breakdown,facet) && (Object.hasOwn(mix.breakdown[facet],value) || Object.hasOwn(annual.oldMix.breakdown[facet],value)) ? {facet,value} : undefined);
       const id = params.get("driver") as Group;
       const driver = (params.get("focus") || id) as Group;
+      setQuote(report.portfolio.items.some(r=>r.id===driver)?driver:"glp1");
       setFocus(groups.includes(driver) ? driver : "glp1");
       setFilter(groups.includes(id) ? id : "");
       const m = params.get("month");
@@ -179,7 +179,7 @@ export function Experience({report}:{report:ReportingHistory}) {
     const params = new URLSearchParams({ month: m });
     if (control) params.set("client", "glp1-test");
     if (id) params.set("driver", id);
-    else if (focus !== "glp1") params.set("focus", focus);
+    else if (quote !== "glp1") params.set("focus", quote);
     if (selection) {params.set("facet",selection.facet);params.set("value",selection.value)}
     if (term) params.set("q", term);
     if (kind) params.set("status", kind);
@@ -292,10 +292,10 @@ export function Experience({report}:{report:ReportingHistory}) {
     <AppShell
       active="Analytics"
       report={report}
-      driver={focus}
+      driver={quote}
       organizationName={employer.planName}
       contextLeft={<strong>Analytics</strong>}
-      contextRight={<Link href={"/solutions?opp=" + focus}>Opportunities →</Link>}
+      contextRight={<Link href={"/solutions?opp=" + quote}>Opportunities →</Link>}
     >
       <div className="exp">
         <header className="analytics-head">
@@ -327,76 +327,29 @@ export function Experience({report}:{report:ReportingHistory}) {
           : <PeriodPicker period={period} update={update}/>}
         <ReportContext.Provider value={tab==="contract" || tab==="ledger" ? annual : period} key={caption}>
         {tab==="financials" && <div id="financials">
+        <label className="annual-precision"><input type="checkbox" checked={exact} onChange={e=>setExact(e.target.checked)}/>
+          Show exact {full ? "annual" : "period"} dollars</label>
+        <SpendTrend period={period} exact={exact}/>
+        <details id="therapy" className="pr-detail" open={control || undefined}>
+          <summary>Therapy detail · {names[focus]}</summary>
+          <p>Compare GLP-1s and adalimumab with the rest of their categories. These figures are already included in plan spending above.</p>
         <ReportPulse select={id=>{
+          setQuote(id);
           setFocus(id);
           setFilter(id);
           setQuery("");
           setStatus("");
           setSlice(undefined);
           setPage(0);
-          window.history.replaceState(null, "", link(month,id,"","",null).replace("#ledger","#financials"));
+          window.history.replaceState(null, "", link(month,id,"","",null).replace("#ledger","#therapy"));
         }} month={detailMonth} choose={choose} focus={focus} />
-        <label className="annual-precision"><input type="checkbox" checked={exact} onChange={e=>setExact(e.target.checked)}/>
-          Show exact {full ? "annual" : "period"} dollars</label>
         <CostDrivers exact={exact} id={focus} inspect={(m,value)=>choose(m,focus,"","",true,{facet:"drug",value})}/>
         <div className="analytics-next">
           <strong>{names[focus]} · Full year 2024</strong>
           <a href={"/solutions?opp=" + focus}>Compare opportunities →</a>
         </div>
-        <section id="bridge">
-          <small>{caption} · Net cost</small>
-          <h2>What moved net plan cost?</h2>
-          <div className="rank-scroll"><table>
-            <thead>
-              <tr>
-                <th>Component</th>
-                <th>{priorLabel}</th>
-                <th>{currentLabel}</th>
-                <th>Cost change</th>
-                <th>Impact on PMPM trend</th>
-                <th>Inspect</th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map((id) => (
-                <tr key={id} className={id === focus ? "focused-driver" : undefined}>
-                  <td>{names[id]}</td>
-                  <td>{annualMoney(groupsOf(a, id))}</td>
-                  <td>{annualMoney(groupsOf(b, id))}</td>
-                  <td
-                    title={money(annualDelta(id), 2)}
-                  >
-                    <Change value={annualDelta(id)} format={exact?"money":"summary"} digits={exact?2:0}/>
-                  </td>
-                  <td><Change value={trendImpact(id)} format="points" digits={2} /></td>
-                  <td>
-                    <button onClick={() => choose(endMonth, id)}>
-                      {monthLabel(endMonth)} ↘
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              <tr>
-                <th>Net plan cost</th>
-                <th>{annualMoney(a.net)}</th>
-                <th>{annualMoney(b.net)}</th>
-                <th
-                  title={usd(b.net - a.net)}
-                >
-                  <Change value={(b.net - a.net) / 100} format={exact?"money":"summary"} digits={exact?2:0}/>
-                </th>
-                <th><Change value={employer.trendPercent} format="percent" digits={2} /></th>
-                <td />
-              </tr>
-            </tbody>
-          </table></div>
-          <details><summary>How the change is calculated</summary><p>
-            Impact equals each driver’s change per member per month (PMPM) divided by the comparison period’s total net PMPM.
-            The contributions in percentage points add up to the overall trend before rounding.
-            Each drug group deducts the full contractual rebate once. Adalimumab includes both reference and
-            biosimilar products, separate from other specialty fills. Opportunities compare individual 2024 fills with fictional net offers, even when spending is flat.
-          </p></details>
-        </section>
+        </details>
+        <OpportunityShelf period={period}/>
         <div id="support">
         <FinancialReview exact={exact}/>
         {!control && full && <section id="bench">

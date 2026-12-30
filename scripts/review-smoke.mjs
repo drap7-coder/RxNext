@@ -79,10 +79,15 @@ async function runViewport(browser, label, size) {
   await grid.screenshot({path:OUT+"/"+label+"-stress.png",animations:"disabled"});
   await grid.getByRole("button",{name:/75% adoption, 100% of quoted savings/}).click();
   await grid.getByText("Apply to action plan").click();
-  await page.getByLabel("Focus driver").selectOption("biosimilar");
+  await page.getByLabel("Selected opportunity").selectOption("biosimilar");
   await page.locator(".price-link").filter({hasText:"$922K"}).waitFor();
-  await page.getByLabel("Focus driver").selectOption("other");
+  await page.getByLabel("Selected opportunity").selectOption("other");
   await page.getByRole("link",{name:"Analytics",exact:true}).click();
+  async function openTherapy(){
+    const section=page.locator("#therapy");
+    if(!await section.evaluate(el=>el.open)) await section.locator(":scope > summary").click();
+  }
+  await openTherapy();
   const why = page.getByRole("region",{name:"Cost attribution"});
   await why.filter({hasText:"$610K"}).waitFor();
   await page.getByLabel("Show exact annual dollars").check();
@@ -106,7 +111,7 @@ async function runViewport(browser, label, size) {
     throw Error("Implementation cost changed after saving");
   await page.getByRole("link",{name:"Client brief",exact:true}).click();
   await page.locator(".paper-top").filter({hasText:"Brand price review"}).waitFor();
-  await page.getByLabel("Focus driver").selectOption("glp1");
+  await page.getByLabel("Selected opportunity").selectOption("glp1");
   await page.locator(".client-paper").screenshot({path:OUT+"/"+label+"-default-brief.png", animations:"disabled"});
   if (label==="desktop") await page.pdf({path:OUT+"/client-brief.pdf",format:"Letter",printBackground:true,
     margin:{left:"0.4in",right:"0.4in",top:"0.4in",bottom:"0.4in"}});
@@ -115,7 +120,7 @@ async function runViewport(browser, label, size) {
   await page.locator(".review-more summary").click();
   await checkActuals(".month-story h2, .month-story p b");
   await checkTone(page.locator(".s-hero h2 .metric-change"), "positive", "↑");
-  await checkTone(page.locator(".s-hero button").filter({hasText:"Adalimumab"}).locator("b .metric-change"), "negative", "↓");
+  await checkTone(page.locator(".s-hero button").filter({hasText:"Member contribution"}).locator("b .metric-change"), "negative", "↓");
   await page.getByRole("button",{name:"Ring",exact:true}).click();
   await checkTone(page.locator(".s-hero tspan"), "positive", "↑");
   await page.getByRole("button",{name:"Flow",exact:true}).click();
@@ -128,9 +133,10 @@ async function runViewport(browser, label, size) {
   await page.locator("#ledger tbody tr").first().waitFor();
   await page.getByRole("link",{name:"Overview",exact:true}).click();
   await page.waitForLoadState("networkidle");
-  await page.getByLabel("Focus driver").selectOption("specialty");
+  await page.getByLabel("Selected opportunity").selectOption("specialty");
   await page.getByText("Explore analytics →").click();
-  await page.getByRole("heading",{name:"Other specialty"}).first().waitFor();
+  await openTherapy();
+  await page.getByRole("heading",{name:"Specialty excluding adalimumab"}).first().waitFor();
   await checkView("Analytics");
   const heading=await page.locator(".analytics-head").innerText();
   for(const text of ["25,000 distinct members","23,000 active each month",(prior.events+current.events).toLocaleString("en-US")+" transactions"])
@@ -138,10 +144,11 @@ async function runViewport(browser, label, size) {
   await page.getByText("Compare opportunities →").click();
   await page.waitForURL(/opp=specialty/);
   await page.getByRole("link",{name:"Overview",exact:true}).click();
-  await page.waitForFunction(() => document.querySelector('[aria-label="Focus driver"]')?.value === "specialty");
-  await page.getByLabel("Focus driver").selectOption("glp1");
+  await page.waitForFunction(() => document.querySelector('[aria-label="Selected opportunity"]')?.value === "specialty");
+  await page.getByLabel("Selected opportunity").selectOption("glp1");
   await page.getByRole("link",{name:"Analytics",exact:true}).click();
   await page.getByRole("heading", { name: "Analytics" }).waitFor();
+  await openTherapy();
   const drivers = page.locator(".driver-bars button");
   await drivers.last().click();
   await page.locator(".cost-story h2").filter({hasText:"Adalimumab lowered costs"}).waitFor();
@@ -200,7 +207,7 @@ async function runViewport(browser, label, size) {
   await page.locator(".composition .viz-row").first().click();
   await page.locator(".composition .viz-row").nth(1).hover();
   if(await page.locator(".composition .viz-row").nth(1).evaluate(el=>getComputedStyle(el).color===getComputedStyle(el).backgroundColor))throw Error("Unreadable category");
-  await page.locator(".composition h2").filter({hasText:"Generic"}).waitFor();
+  await page.locator(".composition h2").filter({hasText:"Non-specialty generic"}).waitFor();
   await page.getByText("Reference vs biosimilar").waitFor();
   await page.screenshot({path:OUT+"/"+label+"-mix.png"});
   await page.getByRole("button",{name:/Hyrimoz 40mg/}).click();
@@ -269,6 +276,7 @@ async function runViewport(browser, label, size) {
   await page.getByRole("button",{name:"Restore contract"}).click();
   log("Six analytics tabs, exact filters, agreement, member cost shift and contract replay passed");
   await tab("Financials");
+  await openTherapy();
   await page.locator(".pulse-focus button").click();
   await page.waitForURL(/driver=glp1/);
   log("Monthly claims and indexed history loaded");

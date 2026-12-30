@@ -1,5 +1,5 @@
 import {useState} from "react";
-import type {ReportingHistory, Group} from "@/lib/employer";
+import type {ReportingHistory} from "@/lib/employer";
 import {money,summaryMoney,changeDisplay} from "@/lib/format";
 import {economics,decision,steps,type Case} from "@/lib/studio";
 import {Change} from "./Change";
@@ -8,10 +8,10 @@ import "./review-charts.css";
 
 import {monthLabel} from "@/lib/periods";
 
-export function DriverMonths({driver,name,months}:{driver:Group;name:string;months:ReportingHistory["months"]}){
+export function DriverMonths({months}:{months:ReportingHistory["months"]}){
   const length=months.length/2;
   const labels=months.slice(length).map(m=>monthLabel(m.month).slice(0,3));
-  const deltas=months.slice(length).map((m,i)=>(m[driver]-months[i][driver])/100);
+  const deltas=months.slice(length).map((m,i)=>(m.net-months[i].net)/100);
   const max=Math.max(...deltas.map(Math.abs));
   const high=Math.max(0,...deltas);
   const range=high-Math.min(0,...deltas)||1;
@@ -21,12 +21,12 @@ export function DriverMonths({driver,name,months}:{driver:Group;name:string;mont
   const i=Math.max(0,index);
   return <div className="review-chart month-story">
     <div>
-      <small>{name} · Net plan cost</small>
+      <small>All drugs · Net plan cost</small>
       <div aria-live="polite">
-        <h2>{monthLabel(months[i+length].month)} · {money(months[i+length][driver]/100)}</h2>
-        <p><Change as="strong" value={deltas[i]} /> vs {monthLabel(months[i].month)} · <b>{money(months[i][driver]/100)}</b></p>
+        <h2>{monthLabel(months[i+length].month)} · {money(months[i+length].net/100)}</h2>
+        <p><Change as="strong" value={deltas[i]} /> vs {monthLabel(months[i].month)} · <b>{money(months[i].net/100)}</b></p>
       </div>
-      <a href={"/reports?driver="+driver+"&month="+months[i+length].month+"#ledger"}>Open {labels[i]} claims →</a>
+      <a href={"/reports?month="+months[i+length].month+"#ledger"}>Open {labels[i]} claims →</a>
     </div>
     <div>
       <small>Cost change by month · vs comparison period</small>

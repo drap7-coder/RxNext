@@ -48,7 +48,9 @@ try {
   await page.locator("#financials").waitFor();
   await check(".control-check", /24 of 24 months match/);
   await page.getByLabel("Show exact annual dollars").check();
-  await check("#bridge", /\$12,000.00\s+\$12,000.00/);
+  await check("#bridge", /\$12,000.00\s+→\s+\$12,000.00/);
+  assert.equal(await page.locator("#annual-offers [data-offer]").count(),1);
+  await check("#annual-offers", /\$1,200/);
   await check('[data-component="net"]', /\$1,000.00\s+\$1,000.00/);
   await button("Annual totals");
   await check('[data-component="net"]', /\$12,000.00\s+\$12,000.00/);
@@ -57,7 +59,7 @@ try {
   await button("2023-04 matches");
   await page.getByText("2023-04-01",{exact:true}).waitFor();
   await link("Drug mix");
-  await check("#drugmix", /Brand represents 100.0% of cost and 100.0% of fills/);
+  await check("#drugmix", /Non-specialty brand represents 100.0% of cost and 100.0% of fills/);
   await link("Utilization");
   await check("#utilization", /Retail 30 accounts for 100.0%/);
   await link("Clinical trends");

@@ -20,7 +20,7 @@ type Monthly = {
   breakdown: Partial<Record<Facet, Record<string, number[]>>>;
   groups: Partial<Record<Group, {events:number; fills:number; products:Record<string, number[]>}>>;
 };
-type Index = { monthly: Monthly[]; counts: Record<string, Counts>;
+type Index = { typeByDrug: Record<string,string>; monthly: Monthly[]; counts: Record<string, Counts>;
   flows: Record<string, typeof summit.flows["12-23"]> };
 export type MetricInputs = Pick<ReportYear,"net"|"lives"|"users"|"generic"|"traditional"|"glp1"|"eligible"|"memberPaid"|"top1"> &
   {specialtyNet:number};
@@ -129,6 +129,7 @@ export function compare(report:ReportingHistory, settings:Selection) {
     month:m.month, ...inputs(i,i+11),
   })) : [];
   return {
+    typeByDrug:index.typeByDrug,
     flows:index.flows[from+"-"+to],
     monthly:pairedMonths.map(m=>{
       const i=report.months.indexOf(m);

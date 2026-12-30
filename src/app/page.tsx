@@ -17,9 +17,10 @@ import {
 import "./studio.css";
 import {DriverMonths,Roadmap,Sensitivity} from "@/components/ReviewCharts";
 import { offers } from "@/lib/claims/interventions.mjs";
-import { names, type Group } from "@/lib/employer";
+import { compare, initial } from "@/lib/periods";
 import { DriverGraphic, Flow } from "@/components/DriverGraphic";
-import { explain } from "@/lib/attribution";
+import { trend } from "@/lib/plan-review";
+import { SpendTrend, OpportunityShelf } from "@/components/PlanReview";
 import { PortfolioBrief, PortfolioPlan, PortfolioSwitch, reach, recommendation } from "@/components/Portfolio";
 import { usePortfolio } from "@/components/usePortfolio";
 import { portfolioKey } from "@/lib/portfolio";
@@ -100,11 +101,12 @@ export default function Studio() {
   const portfolio = usePortfolio(plan,data.opportunities.map(item=>({
     item, record:records[item.id] ?? readCase(plan,item.id,item.owner),
   })));
-  const drivers = report && planning ? data.opportunities.map(item => ({
+  const drivers = report ? data.opportunities.map(item => ({
     id:item.id, name:item.name, owner:item.owner,
     dollars:trends.find(t => t.id === item.id)?.dollars ?? 0,
   })) : trends;
-  const d = drivers.find((x) => x.id === selected) || drivers[0];
+  const d = drivers.find((x) => x.id === selected) ||
+    drivers.find(x=>x.id===trends[0].id) || drivers[0];
   const opportunity = data.opportunities.find((o) => o.id === d.id)!;
   const annual = opportunity.annual;
   const screen = opportunity.screen;
@@ -126,15 +128,15 @@ export default function Studio() {
   };
   const { net, gross, simulated } = economics(annual, current);
   const call = decision(annual, current);
-  const trend = report?.groups.find(id => id===d.id);
-  const evidence = trend && report ? explain(trend, report, period?.attribution).summary : "";
+  const analysis = useMemo(()=>period ? trend(period) : original ? trend(compare(original,initial)) : undefined,[period,original]);
+  const evidence = analysis?.summary ?? "";
   const modeled = netResult(net);
   const attained = netResult(simulated);
   const [title, next, measure] = (historyMode ? historicalReviews : recommendations)[d.id];
   const delta = data.delta;
-  const values = drivers.map(x => x.dollars);
+  const values = analysis ? analysis.effects.map(x=>x.cents/100/duration) : drivers.map(x => x.dollars);
   if (!historyMode) values.push(data.balance);
-  const focus = drivers.indexOf(d);
+  const focus = analysis?.largest.index ?? drivers.indexOf(d);
   const share = delta ? Math.round((d.dollars / delta) * 100) : 0;
   function load(p: DemoProjectionInputs) {
     setPlan(p);
@@ -199,7 +201,7 @@ export default function Studio() {
     setMessage("");
     setSlide(-1);
     history.pushState(null, "", "/?view=" + v.toLowerCase() + "&driver=" + id);
-    window.scrollTo(0, 0);
+    if (v!=="Overview" || !id || !period) window.scrollTo(0, 0);
   }
   function switchPlan(p: DemoProjectionInputs) {
     localStorage.setItem(projectionKey, JSON.stringify(p));
@@ -218,14 +220,10 @@ export default function Studio() {
     switchPlan(clients[0]);
   }
   const costChange = summaryMoney(delta * duration);
-  const trendName = trend ? names[trend] : d.name;
-  const finding = report?.control
-    ? period && !period.full ? report.current.fills+" brand GLP-1 "+(duration===1?"fill":"fills")+" for one member in each period."
-    : data.count + " paid brand GLP-1 claims for one member totaled " + money((report.prior.net + report.current.net) / 100) + " over two years."
-    : report && !trend ? "This comparison uses 2024 paid fills across drug groups." : !d.dollars
-    ? trendName + " had no change in plan cost."
-    : trendName + (d.dollars < 0 ? " lowered " : " raised ") +
-      (historyMode ? "plan cost by " : "projected annual cost by ") +
+  const finding = report
+    ? comparison+" · Net plan cost went from "+summaryMoney(report.prior.net/100)+" to "+summaryMoney(report.current.net/100)+"."
+    : !d.dollars ? d.name+" had no change in plan cost."
+    : d.name + (d.dollars < 0 ? " lowered " : " raised ") + "projected annual cost by " +
       compact(Math.abs(d.dollars) * duration) +
       (delta && share && Math.abs(share)<=100
         ? (share < 0 ? ", offsetting " : ", accounting for ") + Math.abs(share) +
@@ -259,22 +257,11 @@ export default function Studio() {
     setAnswer(
       /valid|risk|next|action|check/i.test(q)
         ? next + " " + measure
-        : /sav|net|return|roi|cost/i.test(q)
-          ? businessCase
-          : /chang|trend|driver|spend|why|pressure/i.test(q)
-            ? finding + (" " + evidence) +
-              (historyMode && delta
-                ? " "+comparison+" · Total net plan cost changed by " +
-                  summaryMoney(delta * duration) +
-                  ". Share of change = " +
-                  summaryMoney(d.dollars * duration) +
-                  " ÷ " +
-                  summaryMoney(delta * duration) +
-                  " ≈ " +
-                  share +
-                  "%."
-                : " Total change is " + costChange + ".")
-            : "Try asking about spend, potential savings or validation for the selected driver.",
+        : /chang|trend|driver|spend|why|pressure/i.test(q)
+          ? finding+" "+evidence+" Total change is "+costChange+"."
+          : /sav|net|return|roi|cost/i.test(q)
+            ? businessCase
+            : "Ask about plan spending, potential savings or how to validate this offer.",
     );
   }
   const internal = view === "Pilot";
@@ -348,7 +335,7 @@ export default function Studio() {
 
   const driverSelect = (
     <select
-      aria-label="Focus driver"
+      aria-label={report?"Selected opportunity":"Focus driver"}
       value={portfolioView ? "portfolio" : d.id}
       onChange={(e) => go(view, e.target.value)}
     >
@@ -437,7 +424,7 @@ export default function Studio() {
                 <p>
                   Cost change · <Change value={delta * duration} />
                   <br />
-                  {d.name} · <Change value={d.dollars * duration} />
+                  {analysis?.largest.label ?? d.name} · <Change value={analysis ? analysis.largest.cents/100 : d.dollars * duration} />
                 </p>
               </>
             ) : slide === 5 && internal ? (
@@ -545,41 +532,20 @@ export default function Studio() {
                 <PeriodPicker period={period} update={next=>{setAnswer("");changePeriod(next)}}>
                   <Scorecard period={period}/>
                 </PeriodPicker>
-                <div className="driver-heading"><h2>What changed?</h2>{driverSelect}</div>
+                <SpendTrend period={period} dashboard focus={d.id}/>
               </>}
-              <div className="s-hero">
+              {!period && <div className="s-hero">
                 <div>
-                  <small>
-                    {historyMode
-                      ? "Net plan cost change"
-                      : "Projected annual cost change"}
-                  </small>
-                  <h2 title={money(delta * duration, 2)}>
-                    <Change value={delta * duration} />
-                  </h2>
-                  <p>{finding} {evidence}</p>
-                  <a href={"/reports?driver=" + d.id}>
-                    Explore analytics →
-                  </a>
+                  <small>Projected annual cost change</small>
+                  <h2 title={money(delta * duration, 2)}><Change value={delta * duration} /></h2>
+                  <p>{finding}</p>
+                  <a href={"/reports?driver=" + d.id}>Explore analytics →</a>
                 </div>
-                {report?.control ? [report.prior, report.current].map((year, index) =>
-                  <div key={index} className="control-year">
-                    <small>{index ? period?.currentLabel : period?.priorLabel} · Brand GLP-1</small>
-                    <strong>{money(year.net / 100)}</strong>
-                    <p>{year.fills} {year.fills===1?"fill":"fills"} × {money(year.net / year.fills / 100)} each</p>
-                  </div>
-                ) : <DriverGraphic
-                  drivers={drivers}
-                  values={values}
-                  focus={focus}
-                  historyMode={historyMode}
-                  duration={duration}
-                  delta={delta}
-                  choose={(id) => go("Overview", id)}
-                />}
-              </div>
+                <DriverGraphic drivers={drivers} values={values} focus={focus} historyMode={false}
+                  duration={duration} delta={delta} choose={(id) => go("Overview", id)}/>
+              </div>}
               {report && period ? <details className="review-more" key={comparison}>
-                <summary>Monthly detail · {comparison}</summary>
+                <summary>Monthly detail · All drugs · {comparison}</summary>
                 {period.overlap>0 && <p>Months shared by both periods show the same claims in both series.</p>}
                 {report.control ? <div className="control-months">{[0,1].map(i=>
                   <div key={i}><b>{i?period.currentLabel:period.priorLabel}</b>
@@ -590,13 +556,20 @@ export default function Studio() {
                         {new Date(m.month + "-01").toLocaleString("en-US", { month:"short", timeZone:"UTC" })}
                       </a>)}
                   </div>)}</div>
-                : <DriverMonths months={period.months} key={d.id} driver={d.id as Group} name={d.name}/>}
+                : <DriverMonths months={period.months}/>}
                 <TrendChart driver={d.id} report={report} period={period}/>
                 <div className="trend-note">
                   {period.currentLabel} · {report.current.eligible.toLocaleString("en-US")} eligible {report.current.eligible===1?"member":"members"} ·{" "}
                   {report.current.events.toLocaleString("en-US")} transactions · {compact(report.current.net / 100)} net plan cost
                 </div>
               </details> : kpis}
+              {period && <>
+                <OpportunityShelf period={period} selected={d.id} choose={id=>{
+                  go("Overview",id);
+                  requestAnimationFrame(()=>document.getElementById("quote")?.scrollIntoView({block:"start"}));
+                }}/>
+                <div className="driver-heading" id="quote"><h2>Selected opportunity</h2>{driverSelect}</div>
+              </>}
               {screen && <div className="price-link">
                 <div><small>Full year 2024 · {opportunity.name} · fictional offer</small>
                   <strong>{summaryMoney(screen.current/100)} → {summaryMoney(screen.alternative/100)}</strong>
@@ -604,7 +577,6 @@ export default function Studio() {
                 </div>
                 <div className="s-links">
                   <a className="s-primary" href={"/solutions?opp="+d.id}>Inspect opportunity →</a>
-                  <a href="/solutions">Build portfolio →</a>
                 </div>
               </div>}
               <div className="review-call">
@@ -673,8 +645,8 @@ export default function Studio() {
                         </small>
                         <p>{answer}</p>
                         {historyMode && (
-                          <a href={"/reports?driver=" + d.id + "&month="+(period?.endMonth??"2024-12")+"#ledger"}>
-                            Inspect claims for {d.name} →
+                          <a href="/reports?spend=All#bridge">
+                            Inspect plan trends →
                           </a>
                         )}
                       </div>

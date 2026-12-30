@@ -19,7 +19,7 @@ function expected(x) {
 function source(start,end) {
   const key = start+"-"+end;
   if (!sums.has(key)) {
-    let net=0,fills=0,lives=0,spec=0,glp1=0,member=0,generic=0,traditional=0;
+    let net=0,fills=0,lives=0,spec=0,glp1=0,member=0,generic=0,genericNet=0,brandNet=0,traditional=0;
     const costs=new Map(roster.filter(r=>r[5]<=months[end].month && r[6]>=months[start].month).map(r=>[r[0],0]));
     const members=new Map();
     for(const m of months.slice(start,end+1)) {
@@ -33,14 +33,15 @@ function source(start,end) {
         if(row[22]==="Specialty") spec+=+row[19];
         else traditional+=signed;
         if(row[7]==="glp1") glp1+=+row[19];
-        if(row[22]==="Generic") generic+=signed;
+        if(row[22]==="Generic") {generic+=signed;genericNet+=+row[19];}
+        if(row[22]==="Brand") brandNet+=+row[19];
         member+=+row[14];
         fills+=signed;
         net+=+row[19];
       }
     }
     const top1=[...costs.values()].sort((a,b)=>b-a).slice(0,Math.ceil(costs.size/100)).reduce((n,v)=>n+v,0);
-    sums.set(key,{net,fills,lives,spec,glp1,member,generic,traditional,eligible:costs.size,top1,users:[...members.values()].filter(n=>n>0).length});
+    sums.set(key,{net,fills,lives,spec,glp1,member,generic,genericNet,brandNet,traditional,eligible:costs.size,top1,users:[...members.values()].filter(n=>n>0).length});
   }
   return sums.get(key);
 }
@@ -114,6 +115,49 @@ async function test(width,height) {
   assert.equal(await page.locator(".trend-panel").isVisible(),false);
   await shot("dashboard");
   await drillAll();
+  const offer=id=>page.locator('#annual-offers [data-offer="'+id+'"]');
+  assert.equal(await page.locator("#annual-offers [data-offer]").count(),7);
+  await offer("network").click();
+  await page.locator(".price-link").filter({hasText:"Preferred pharmacy routing"}).waitFor();
+  await page.locator('[data-spend="Brand"]').click();
+  await page.locator(".s-hero button").filter({hasText:"Member contribution"}).click();
+  await tab("Explore analytics →");
+  await page.locator('[data-spend="Brand"][aria-pressed="true"]').waitFor();
+  await page.locator('[data-effect="3"][aria-pressed="true"]').waitFor();
+  await page.getByLabel("Show exact annual dollars").check();
+  const [before,after]=[source(0,11),source(12,23)];
+  for(const [type,key] of [["Generic","genericNet"],["Brand","brandNet"],["Specialty","spec"]]) {
+    const row=page.locator('[data-spend="'+type+'"]');
+    const text=await row.innerText();
+    assert.ok(text.includes(usd(after[key]/100)) && text.includes(usd(before[key]/100)));
+    assert.ok(text.includes(pct(after[key]/after.net*100)));
+  }
+  assert.equal(await page.locator(".pr-summary strong").textContent(),usd(before.brandNet/100)+" → "+usd(after.brandNet/100));
+  assert.equal(await page.locator(".pr-effects button").count(),4);
+  const units=page.getByRole("group",{name:"Trend reporting unit"});
+  await units.getByRole("button",{name:"PMPM"}).click();
+  assert.ok((await page.locator(".pr-total").innerText()).includes(usd((after.brandNet-before.brandNet)/after.lives/100)));
+  await fit();
+  for(const effect of ["Utilization","Drug mix","Member contribution","Unit cost"]) {
+    await page.locator(".pr-effects button").filter({hasText:effect}).click();
+    assert.equal(await page.locator(".pr-explain h3").innerText(),effect);
+    await page.locator(".pr-explain a").first().waitFor();
+  }
+  const product=page.locator(".pr-explain a").first();
+  const name=new URL(await product.getAttribute("href"),url).searchParams.get("value");
+  await product.click();
+  await page.waitForURL(/facet=drug.*ledger/);
+  await page.locator("#ledger tbody tr").first().getByText(name,{exact:true}).waitFor();
+  await tab("Financials");
+  await page.locator('[data-spend="Brand"][aria-pressed="true"]').waitFor();
+  await mode("All drugs");
+  await offer("biosimilar").click();
+  await page.waitForURL(/solutions.*opp=biosimilar/);
+  await page.getByRole("heading",{name:"Biosimilar conversion",exact:true}).first().waitFor();
+  await tab("Overview");
+  await caption("Jan–Dec 2024 vs Jan–Dec 2023");
+  await offer("glp1").click();
+  await fit();
   await page.locator(".metric-context button").click();
   await dialog.locator(".metric-model").click();
   await page.waitForURL(/solutions.*opp=glp1/);
@@ -155,6 +199,7 @@ async function test(width,height) {
   const line = page.locator('[data-component="net"] td');
   assert.equal(await line.nth(0).innerText(),usd(source(0,5).net/100));
   assert.equal(await line.nth(1).innerText(),usd(source(12,17).net/100));
+  await page.locator("#therapy > summary").click();
   await page.locator(".pulse-detail summary").click();
   assert.equal(await page.locator(".pulse-months button").count(),12);
   await page.locator(".pulse-months button").last().click();
@@ -210,7 +255,7 @@ async function test(width,height) {
   await caption("Jan–Dec 2024 vs Jan–Dec 2023");
   await fit();
   await page.close();
-  console.log(width+" px · all eight dashboard comparisons and drilldowns, annual, rolling, YTD, custom, monthly claims, analytics, employer isolation and annual pricing passed");
+  console.log(width+" px · spend vs claims, trend drivers, product drilldown, modeled offers, eight dashboard comparisons and drilldowns, annual, rolling, YTD, custom, monthly claims, analytics, employer isolation and annual pricing passed");
 }
 try {
   for(const view of [[1360,850],[390,844]]) await test(...view);

@@ -3,7 +3,7 @@ import { summit, type Group } from "./employer";
 import fixture from "./control.json";
 import { compactMoney, money } from "./format";
 
-type Product = { days: number; combined: number; member: number; month: string };
+export type Product = { days: number; combined: number; member: number; month: string };
 export type Period = { users: number; products: Record<string, Product> };
 
 function totals({ products, users }: Period) {
@@ -19,23 +19,30 @@ function totals({ products, users }: Period) {
 // the bridge additive. New products enter at current rates in the mix step.
 export function attribute(before: Period, after: Period) {
   const a = totals(before), b = totals(after);
-  const volume = a.days ? Math.round(a.combined * b.days / a.days) : 0;
-  const mix = Math.round(Object.entries(after.products).reduce((sum, [name, p]) => {
-    const base = before.products[name];
-    return sum + (base?.days ? p.days * base.combined / base.days : p.combined);
-  }, 0));
-  const parts = [
-    { label: "Days supplied", cents: volume - a.combined },
-    { label: "Product mix", cents: mix - volume },
-    { label: "Cost per day", cents: b.combined - mix },
-    { label: "Cost sharing effect", cents: a.member - b.member },
-  ];
+  // Cumulative rounding preserves both the product totals and the four
+  // effects to the cent. New products enter the mix at their observed cost.
+  let priorCost=0, repriced=0, volume=0, mix=0;
   const products = [...new Set([...Object.keys(before.products), ...Object.keys(after.products)])]
     .map(name => {
       const prev = before.products[name], next = after.products[name];
-      const net = (p?: Product) => p ? p.combined - p.member : 0;
-      return { name, month: next?.month || prev.month, cents: net(next) - net(prev) };
+      const start = prev?.combined ?? 0, end = next?.combined ?? 0;
+      priorCost += start;
+      repriced += prev?.days ? (next?.days ?? 0)*start/prev.days : end;
+      const nextVolume = a.days ? Math.round(priorCost*b.days/a.days) : 0;
+      const nextMix = Math.round(repriced);
+      const atVolume = nextVolume-volume, atMix=nextMix-mix;
+      volume=nextVolume;
+      mix=nextMix;
+      const member=(prev?.member ?? 0)-(next?.member ?? 0);
+      const effects=[atVolume-start,atMix-atVolume,end-atMix,member];
+      return { name, month: next?.month || prev.month, cents:end-start+member, effects };
     }).sort((x, y) => Math.abs(y.cents) - Math.abs(x.cents));
+  const parts = [
+    { label: "Utilization", cents: volume - a.combined },
+    { label: "Drug mix", cents: mix - volume },
+    { label: "Unit cost", cents: b.combined - mix },
+    { label: "Member contribution", cents: a.member - b.member },
+  ];
   return { a, b, parts, products, change: b.combined - b.member - a.combined + a.member };
 }
 

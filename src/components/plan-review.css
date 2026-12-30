@@ -1,0 +1,92 @@
+.plan-review {color:#132d54; margin:22px 0 18px; font-variant-numeric:tabular-nums; scroll-margin-top:90px}
+.pr-heading,.pr-caption,.pr-summary,.pr-total,.pr-explain a,.pr-options :is(button,a) {
+  display:flex; align-items:center; justify-content:space-between; gap:8px 14px;
+}
+.pr-heading, .pr-caption, .pr-summary {flex-wrap:wrap}
+.pr-heading {margin:18px 0 11px}
+.plan-review .pr-heading h2 {display:flex; align-items:center; gap:9px; font-size:clamp(18px,1.75vw,23px); margin:0}
+.pr-heading h2 span {color:#2152b1; font-size:12px; letter-spacing:0; background:#e0eafa; border-radius:7px; padding:6px}
+.pr-heading>span,.pr-caption {color:#526684; font-size:13px}
+.pr-heading a,.pr-caption a,.pr-caption summary {color:#184fbe; font-weight:650; cursor:pointer}
+.pr-spend,.pr-analysis,.pr-opps,.pr-detail {border:1px solid #dce5ef; background:white; border-radius:18px; overflow:hidden}
+.pr-strip {display:flex; height:8px}
+.pr-strip i {height:100%}
+.pr-types {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:#dce5ef}
+.plan-review .pr-types button {
+  text-align:left; background:white; color:#143058; min-width:0;
+  padding:16px clamp(14px,1.55vw,24px); font-size:14px; border:0; border-radius:0;
+}
+.pr-types button>span,.pr-types strong {display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px}
+.pr-types button>span:first-child {font-weight:650; line-height:1.3}
+.pr-types button i {width:9px; height:9px; border-radius:50%}
+.pr-types button strong {font-size:clamp(22px,2vw,30px); margin:5px 0; line-height:1.25; letter-spacing:-.04em}
+.pr-types button strong span {color:#4a6181; font-size:14px; font-weight:550; letter-spacing:0}
+.pr-types button>span:last-child {font-size:13px; color:#4a6181; font-weight:500}
+.pr-types button .metric-change {font-weight:700}
+.pr-caption {padding:10px 20px; border-top:1px solid #e1e9f4; background:#f6faff; font-size:12px}
+.plan-review .pr-caption button {border:1px solid #c9d9ed; color:#2555aa; border-radius:8px; padding:5px 11px; font-size:12px; background:white}
+.plan-review .pr-caption button[aria-pressed=true] {color:white; background:#194fc4; border-color:#194fc4}
+.plan-review .pr-types button:enabled:hover,.plan-review .pr-effects button:hover,.plan-review .pr-options :is(button,a):hover {background:#eef6ff}
+.plan-review .pr-types button[aria-pressed=true],.plan-review .pr-effects button[aria-pressed=true],
+.plan-review .pr-options button[aria-pressed=true] {box-shadow:inset 0 0 0 2px #2962cb; background:#eff5ff}
+.plan-review button:focus-visible {outline-offset:-3px}
+.pr-summary {padding:18px 22px; border-bottom:1px solid #dfe7f2;}
+.pr-summary strong {font-size:clamp(19px,2vw,25px); letter-spacing:-.035em}
+.pr-summary strong span {color:#8095b1}
+.pr-summary>div>div {color:#485e7d; font-size:13px}
+.pr-columns {display:grid;grid-template-columns:1fr 1fr; gap:24px; padding:20px}
+.pr-effects {display:flex; flex-direction:column; gap:5px; justify-content:center}
+.plan-review .pr-effects button {display:grid; grid-template-columns:38% 1fr auto; align-items:center; text-align:left; font-size:13px; font-weight:600; gap:10px; color:#173459; background:white; border-radius:9px; padding:13px 10px; border:1px solid #e0e8f4}
+.pr-track {height:9px; position:relative; background:#edf0f6; border-radius:4px}
+.pr-track::after {content:""; position:absolute; left:50%; top:-3px; height:15px; border-left:1px solid #9cabc1}
+.pr-track i {position:absolute; height:100%; border-radius:3px; background:currentColor}
+.pr-total {padding:11px 10px 0; font-weight:700}
+.pr-explain {padding:17px 19px; background:#f4f8fc; border-radius:12px}
+.pr-explain h3 {margin:0 0 5px; font-size:19px}
+.pr-explain p,.pr-opps p {margin:6px 0 10px; font-size:13px; line-height:1.5; color:#475d7e}
+.pr-explain small,.pr-options small {display:block; margin:15px 0 6px; font-size:11px; color:#4c6080}
+.pr-explain a {font-weight:600; color:#194fc4; font-size:13px; padding:7px 0; border-top:1px solid #dde5f0}
+.pr-explain a:hover {text-decoration:underline}
+.exp #bridge .pr-caption details {margin:0; width:min(100%,480px)}
+.exp .pr-detail {padding:16px 20px; margin-bottom:16px; scroll-margin-top:90px}
+.pr-detail>summary {color:#194fc4; font-weight:650; cursor:pointer}
+#annual-offers {scroll-margin-top:90px}
+.pr-opps {border-color:#bcdedc; padding:18px 22px; background:#f1fbfa}
+.pr-opps b {color:#0e5e5c}
+.pr-options {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 18px}
+.pr-options small {margin-top:6px}
+.plan-review .pr-options :is(button,a) {
+  font-size:13px; width:100%; background:white; font-weight:650; color:#133865;
+  text-align:left; padding:11px 12px; margin-top:4px; border:1px solid #d3e5e7; border-radius:9px;
+}
+.pr-options :is(button,a) b {white-space:nowrap}
+#quote {scroll-margin-top:90px}
+@media(min-width:1100px) {
+  .pr-options {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pr-options>div:last-child:not(:only-child) {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .pr-options>div:last-child small {grid-column:1/-1}
+}
+@media(max-width:980px) {
+  .pr-columns {grid-template-columns:1fr; gap:18px}
+  .pr-types button>span:first-child {font-size:13px}
+}
+@media(max-width:700px) {
+  .pr-types,.pr-options {grid-template-columns:1fr}
+  .pr-types button>span:first-child {font-size:13px; gap:5px}
+  .plan-review .pr-types button {display:grid;grid-template-columns:1fr auto;gap:0 5px;padding:12px 14px}
+  .pr-types button strong {justify-content:end; font-size:19px; margin:0; gap:5px}
+  .pr-types button strong span {font-size:12px}
+  .pr-types button>span:last-child {grid-column:1/-1; font-size:12px}
+  .pr-caption,.pr-columns,.pr-opps,.pr-summary,.exp .pr-detail {padding:12px}
+  .pr-heading>span {font-size:12px}
+  .pr-explain {padding:14px}
+  .pr-summary strong {font-size:18px}
+  .pr-types button i {width:7px;height:7px}
+  .plan-review .pr-effects button {font-size:12px; padding:10px 8px}
+}
+@media(max-width:420px) {
+  .plan-review .pr-types button {padding:10px}
+  .pr-types button>span:first-child {font-size:12px}
+  .pr-types button strong {font-size:17px}
+  .pr-types button strong span {font-size:11px}
+}

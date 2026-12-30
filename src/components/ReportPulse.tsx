@@ -67,7 +67,7 @@ export function ReportPulse({ month, choose, focus: active, select }: {
               </button>)}
           </div>)}</details>
         </div> : <div className="driver-bars">
-          <small>Select a driver · cost impact</small>
+          <small>Therapy detail · Net cost change</small>
           {drivers.map(id=>{
             const amount = annualDelta(id);
             const zero = 100*offsets/range;

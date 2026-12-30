@@ -1,3 +1,4 @@
+import { drugTypeName } from "@/lib/plan-review";
 import { useState } from "react";
 import { useReport, type Breakdown } from "./ReportContext";
 import { compactMoney, money, pct } from "@/lib/format";
@@ -20,7 +21,7 @@ export function Ranking({facet,inspect}: {facet:Facet;inspect:Inspect}) {
   const table = mix.breakdown[facet];
   const prior = oldMix.breakdown[facet];
   const rows = Object.entries(table).map(([name,r])=>({
-    ...r,name,growth:r.net-(prior[name]?.net??0),
+    ...r,name,label:facet==="type"?drugTypeName(name):name,growth:r.net-(prior[name]?.net??0),
   })).sort((a,b)=>b[sort]-a[sort]);
   const max = Math.max(...rows.map(r=>Math.abs(r[sort])),1);
   const rejected = facet==="reason";
@@ -38,13 +39,13 @@ export function Ranking({facet,inspect}: {facet:Facet;inspect:Inspect}) {
           {facet==="lane" && <th>Days</th>}</>}
         <th>Claims</th></tr></thead>
       <tbody>{rows.slice(0,all?undefined:8).map(r=><tr key={r.name}>
-        <td><strong>{r.name}</strong><div className="rank-line"><i className={sort==="growth"?changeClass(r.growth):undefined} style={{width:100*Math.abs(r[sort])/max+"%",background:sort==="growth"?"currentColor":undefined}} /></div></td>
+        <td><strong>{r.label}</strong><div className="rank-line"><i className={sort==="growth"?changeClass(r.growth):undefined} style={{width:100*Math.abs(r[sort])/max+"%",background:sort==="growth"?"currentColor":undefined}} /></div></td>
         <td>{count(r.fills)}</td>
         {rejected?<td>{pct(r.fills/current.rejects)}</td>:<>
           <td title={money(r.net/100,2)}>{compactMoney(r.net/100)}</td>
           <td>{pct(r.net/current.net)}</td><td>{r.fills?money(r.net/r.fills/100,2):"—"}</td>
           <td title={money(r.growth/100,2)}><Change value={r.growth/100} /></td>{facet==="lane" && <td>{count(r.days)}</td>}</>}
-        <td><button aria-label={"Inspect "+r.name+" "+r.month} onClick={()=>inspect(facet,r.name,r.month)}>{r.month} ↗</button></td>
+        <td><button aria-label={"Inspect "+r.label+" "+r.month} onClick={()=>inspect(facet,r.name,r.month)}>{r.month} ↗</button></td>
       </tr>)}</tbody>
     </table></div>
     {rows.length>8 && <button onClick={()=>setAll(!all)}>{all?"Top eight":"Show all "+rows.length}</button>}

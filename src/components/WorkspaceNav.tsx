@@ -98,7 +98,9 @@ export function WorkspaceNav({
   const extra = report
     ? [
         ["Financial reconciliation", analytics + "#cost"],
-        ["Cost drivers", analytics + "#bridge"],
+        ["Spend and trend drivers", analytics + "#bridge"],
+        ["Therapy detail", analytics + "#therapy"],
+        ["Modeled opportunities",analytics + "#annual-offers"],
         ...(!report.control ? [["Benchmarks", analytics + "#bench"], ["Rebate guarantees", analytics + "#contract"]] : []),
         ["Drug mix", analytics + "#drugmix"],
         ["Clinical trends", analytics + "#clinical"],

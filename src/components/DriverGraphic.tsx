@@ -12,7 +12,7 @@ export function Flow({ values, focus }: { values: number[]; focus: number }) {
     >
       <defs>
         {colors.map((c, i) => (
-          <linearGradient key={c} id={"flow" + i}>
+          <linearGradient key={c} id={"flow" + i} gradientUnits="userSpaceOnUse" x1="12" x2="402">
             <stop stopColor="#3477fc" />
             <stop offset="1" stopColor={c} />
           </linearGradient>

@@ -1,3 +1,4 @@
+import {drugTypeName,categories} from "@/lib/plan-review";
 import {useState} from "react";
 import {useReport} from "./ReportContext";
 import {pct,compactMoney,money} from "@/lib/format";
@@ -6,7 +7,7 @@ import type {Inspect} from "./MixReport";
 
 const count=(n:number)=>n.toLocaleString("en-US");
 const spend=(n:number)=>compactMoney(n/100);
-const colors=["#71ebce","#87b6ff","#ffca84"];
+const colors=["#71ebce","#87b6ff","#baa4ff"];
 type Metric="net"|"fills";
 function Toggle({metric,set}:{metric:Metric;set:(m:Metric)=>void}){
   return <div className="viz-toggle">{(["net","fills"] as const).map(m=>
@@ -16,21 +17,25 @@ function Toggle({metric,set}:{metric:Metric;set:(m:Metric)=>void}){
 export function Composition({inspect}:{inspect:Inspect}){
   const {mix,currentLabel,history:{current}}=useReport();
   const [metric,set]=useState<Metric>("net");
-  const rows=Object.entries(mix.breakdown.type);
+  const rows=categories.flatMap(id=>{
+    const row=mix.breakdown.type[id];
+    return row ? [[id,row] as const] : [];
+  });
   const [index,pick]=useState(Math.min(2,rows.length-1));
   const [name,r]=rows[index];
+  const palette=rows.map(([id])=>colors[categories.indexOf(id)]);
   const stops=rows.map(([,row],i)=>{
     const start=rows.slice(0,i).reduce((s,[,v])=>s+v[metric],0);
-    return colors[i]+" "+pct(start/current[metric])+" "+pct((start+row[metric])/current[metric]);
+    return palette[i]+" "+pct(start/current[metric])+" "+pct((start+row[metric])/current[metric]);
   });
   return <div className="viz composition">
-    <div><small>{currentLabel} · Drug mix</small><h2>{name} represents {pct(r.net/current.net)} of cost and {pct(r.fills/current.fills)} of fills</h2>
+    <div><small>{currentLabel} · Drug mix</small><h2>{drugTypeName(name)} represents {pct(r.net/current.net)} of cost and {pct(r.fills/current.fills)} of fills</h2>
       <p>{spend(r.net)} across {count(r.fills)} fills · {money(r.net/r.fills/100,2)} per fill</p>
       <button onClick={()=>inspect("type",name,r.month)}>See {r.month} claims →</button></div>
-    <div className="viz-donut" style={{background:rows.length===1 ? colors[0] : "conic-gradient("+stops.join(",")+")"}}><div>{pct(r[metric]/current[metric])}<small>{name} · {metric==="net"?"cost":"fills"}</small></div></div>
+    <div className="viz-donut" style={{background:rows.length===1 ? palette[0] : "conic-gradient("+stops.join(",")+")"}}><div>{pct(r[metric]/current[metric])}<small>{drugTypeName(name)} · {metric==="net"?"cost":"fills"}</small></div></div>
     <div><Toggle metric={metric} set={set}/>{rows.map(([label,row],i)=>
       <button className="viz-row" key={label} onClick={()=>pick(i)} aria-pressed={i===index}>
-        <i style={{background:colors[i]}}/>{label}<b>{metric==="net"?spend(row.net):count(row.fills)}</b></button>)}</div>
+        <i style={{background:palette[i]}}/>{drugTypeName(label)}<b>{metric==="net"?spend(row.net):count(row.fills)}</b></button>)}</div>
   </div>
 }
 

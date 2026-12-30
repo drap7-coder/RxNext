@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ReportYear } from "@/lib/employer";
 import { money, summaryMoney } from "@/lib/format";
 import { useReport, type Mix } from "./ReportContext";
+import { spendLabels } from "@/lib/plan-review";
 import { Change } from "./Change";
 
 function costs(year: ReportYear, report: Mix) {
@@ -9,7 +10,8 @@ function costs(year: ReportYear, report: Mix) {
   return {
     ...year,
     gross: year.ingredient + year.fee,
-    traditionalNet: (Brand?.net ?? 0) + (Generic?.net ?? 0),
+    genericNet: Generic?.net ?? 0,
+    brandNet: Brand?.net ?? 0,
     specialtyNet: Specialty?.net ?? 0,
   };
 }
@@ -26,7 +28,8 @@ const components = [
   ["Net plan cost", "net"],
 ] as const;
 const categories = [
-  ["Traditional", "traditionalNet"],
+  [spendLabels.Generic, "genericNet"],
+  [spendLabels.Brand, "brandNet"],
   ["Specialty", "specialtyNet"],
 ] as const;
 
@@ -89,8 +92,8 @@ export function FinancialReview({exact}:{exact:boolean}) {
         <summary>Calculation notes{!control && " and public report"}</summary>
         <p>
           Each period uses its own eligible member-months, including members without prescriptions.
-          Changes use unrounded amounts. Traditional includes nonspecialty brand and generic drugs.
-          Specialty includes adalimumab. These two rows split the net total above.
+          Changes use unrounded amounts. GLP-1s are included in non-specialty brand.
+          Specialty includes adalimumab. These three rows split the net total above.
           Higher member payments raise member costs even when the plan pays less.
         </p>
         {!control && <p>

@@ -13,9 +13,9 @@ import {
 
 export const names = {
   glp1: "GLP-1 therapies",
-  specialty: "Other specialty",
+  specialty: "Specialty excluding adalimumab",
   biosimilar: "Adalimumab",
-  other: "Other traditional",
+  other: "Non-specialty excluding GLP-1s",
 };
 export type Group = keyof typeof names;
 

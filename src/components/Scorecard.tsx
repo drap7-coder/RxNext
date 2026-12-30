@@ -45,14 +45,14 @@ function ChartRows({period,metric}:{period:Comparison;metric:Metric}) {
     <p className="metric-insight">{insight}</p>
     {excluding!==null && <p className="metric-aside">Net PMPM trend excluding GLP-1s <b><Delta amount={excluding}/></b></p>}
     <div className="metric-break">
-      <div className="metric-legend"><span>Driver · Prior → current</span><span>Impact on {share?"share":metric.id==="net"?"net cost":"PMPM"}</span></div>
+      <div className="metric-legend"><span>{metric.id==="pmpm"?"Driver · Largest product effect":"Driver · Prior → current"}</span><span>Impact on {share?"share":metric.id==="net"?"net cost":"PMPM"}</span></div>
       {rows.map(r=>{
         const direction=changeClass(r.effect,format==="summary"?0:3);
         const width=50*Math.abs(r.effect)/max;
         const item=<>
           <div className="metric-input">
             <b>{r.name}{r.href && <span aria-hidden="true"> ↗</span>}</b>
-            <span>{display(r.before,r.unit)} → {display(r.after,r.unit)}</span>
+            <span>{r.context ?? (display(r.before,r.unit)+" → "+display(r.after,r.unit))}</span>
           </div>
           <div aria-hidden="true" className="metric-rail">
             <i className={direction} style={{width:width+"%",left:(r.effect<0?50-width:50)+"%"}}/>

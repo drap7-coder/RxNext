@@ -1,5 +1,5 @@
 import { explain } from "./attribution";
-import { names } from "./employer";
+import { spend, trend } from "./plan-review";
 import { money, summaryMoney, type ChangeFormat } from "./format";
 import type { Comparison, MetricInputs } from "./periods";
 
@@ -16,7 +16,7 @@ export const metrics = [
 export type Metric = typeof metrics[number];
 type Id = Metric["id"];
 type Unit = Metric["unit"] | "count" | "frequency";
-export type Driver = { name:string; before:number; after:number; unit:Unit; effect:number; href?:string };
+export type Driver = { name:string; before:number; after:number; unit:Unit; effect:number; context?:string; href?:string };
 const count = (n:number) => n.toLocaleString("en-US");
 const share = (x:number,y:number) => 100*x/(x+y);
 export const relative = (a:number,b:number) => a ? (b-a)/a*100 : null;
@@ -74,39 +74,49 @@ export function drivers(p:Comparison,metric:Metric) {
     return "/reports?"+params+"#"+hash;
   };
   const claim = (field:string,match:string,month=p.endMonth)=>url("ledger",{month,facet:field,value:match});
-  const group = (driver:string)=>url("financials",{driver,month:p.endMonth});
+  const group = (driver:string)=>url("therapy",{driver,month:p.endMonth});
   const type = (name:string)=>mix.breakdown.type[name] ? claim("type",name,mix.breakdown.type[name].month) : undefined;
-  const rates = id==="pmpm" || id==="member";
   let rows:Driver[], heading:string, insight:string, definition:string;
   let route=url(metric.tab), link="Open "+(metric.tab==="drugmix"?"drug mix":metric.tab);
-  if (rates) {
-    const key=id==="pmpm"?"net":"memberPaid";
+  if (id==="pmpm") {
+    const plan=trend(p);
+    rows=plan.effects.map(r=>({name:r.label,unit:"money",before:0,after:0,effect:r.pmpm,
+      context:r.cents===0?"No change":r.products[0].name,href:url("bridge",{spend:"All",effect:String(r.index)})}));
+    heading="What moved net PMPM?";
+    insight=plan.summary+" Net fills went from "+count(a.fills)+" to "+count(b.fills)+".";
+    definition="Divide the four plan cost effects by covered member-months. Both periods have the same enrollment base. Product labels identify the largest absolute contributor to each effect.";
+    route=url("bridge",{spend:"All"});
+    link="Explore trend drivers";
+  } else if (id==="member") {
+    const key="memberPaid";
     const initial=a[key]/100/a.lives, final=b[key]/100/b.lives;
     const baseCost=a[key]/100/a.fills, newCost=b[key]/100/b.fills;
     const mid=b.fills/b.lives*baseCost;
     rows=[
       {name:"Fills / 1,000 member-months",unit:"frequency",before:1000*a.fills/a.lives,after:1000*b.fills/b.lives,effect:mid-initial,href:url("utilization")},
-      {name:id==="pmpm"?"Plan cost per fill":"Member payment per fill",unit:"money",before:baseCost,after:newCost,effect:final-mid,href:url("cost")},
+      {name:"Member payment per fill",unit:"money",before:baseCost,after:newCost,effect:final-mid,href:url("cost")},
     ];
-    heading=id==="pmpm"?"Utilization and cost per prescription":"Member cost sharing and use";
+    heading="Member cost sharing and use";
     const main=Math.abs(rows[0].effect)>Math.abs(rows[1].effect) ? "Prescription volume per member" : rows[1].name;
     const impact=rows.reduce((x,y)=>Math.abs(x.effect)>Math.abs(y.effect)?x:y).effect;
     insight=initial===final ? "The two periods have the same cost per member per month." :
       main+" had the larger effect, "+(impact>0?"adding ":"reducing cost by ")+money(Math.abs(impact),2)+" per member per month.";
     insight+=" Net fills went from "+count(a.fills)+" to "+count(b.fills)+".";
-    definition=(id==="member"?"Payments at the pharmacy exclude premiums. ":"Net plan cost includes administration and deducts contractual rebates. ")+
+    definition="Payments at the pharmacy exclude premiums. "+
       "We first change fills per member-month at the prior cost per fill, then change cost per fill. The latter includes changes in drug mix.";
     route=url("cost");
     link="See gross-to-net costs";
   } else if (id==="net") {
-    rows=h.groups.map(key=>({name:names[key],unit:"summary",before:a[key]/100,after:b[key]/100,
-      effect:(b[key]-a[key])/100,href:group(key)}));
-    const main=[...h.groups].sort((x,y)=>Math.abs(h.annualDelta(y))-Math.abs(h.annualDelta(x)))[0];
-    heading="Net cost by drug group";
-    insight=names[main]+" · "+explain(main,h,p.attribution).summary;
-    definition="Plan payments plus administration less rebate credits. Each claim belongs to one group. Adalimumab is separate from other specialty drugs.";
-    route=group(main);
-    link="Inspect "+names[main];
+    const categories=spend(p);
+    rows=categories.map(r=>({name:r.name,unit:"summary",before:r.before/100,after:r.after/100,
+      effect:r.delta/100,href:r.month?url("bridge",{spend:r.id}):undefined}));
+    const main=categories.reduce((x,y)=>Math.abs(x.delta)>Math.abs(y.delta)?x:y);
+    heading="Net plan cost by drug type";
+    insight=main.delta===0?"Net cost was unchanged across all categories.":
+      main.name+" spending "+(main.delta>0?"rose":"fell")+" by "+summaryMoney(Math.abs(main.delta)/100)+". "+trend(p,main.id).summary;
+    definition="Net plan cost is plan payments plus administration less rebate credits. Each fill belongs to exactly one category. GLP-1s are included in non-specialty brands and adalimumab in specialty.";
+    route=url("bridge",{spend:"All"});
+    link="Explore plan spending";
   } else if (id==="participation" || id==="generic") {
     const generic=id==="generic";
     const before=generic?a.generic:a.users, after=generic?b.generic:b.users;

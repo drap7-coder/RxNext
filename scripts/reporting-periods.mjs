@@ -8,7 +8,7 @@ export function reportingPeriods(months, members) {
       month >= first && month <= last ? mask | (1 << i) : mask, 0);
     return [id, { eligible, users: 0, groups: {}, costs:new Float64Array(months.length) }];
   }));
-  const monthly = [];
+  const monthly = [], typeByDrug = {};
   function start(month) {
     const i = monthly.length;
     const bit = 1 << i;
@@ -31,6 +31,11 @@ export function reportingPeriods(months, members) {
         g.fills += sign;
         if (!sign) return;
         people.get(r[1]).costs[i] += Number(r[19]);
+        // The fixture has a stable drug type per product. Stop if that changes
+        // rather than allocating a product to two spend categories.
+        assert(["Generic","Brand","Specialty"].includes(r[22]));
+        typeByDrug[r[5]] ??= r[22];
+        assert.equal(typeByDrug[r[5]],r[22]);
         const product = g.products[r[5]] ??= [0,0,0];
         product[0] += sign * +r[11];
         product[1] += +r[19] + +r[14];
@@ -109,7 +114,7 @@ export function reportingPeriods(months, members) {
         }
       }
     }
-    return {monthly, counts, flows};
+    return {monthly, counts, flows, typeByDrug};
   }
   return {start, finish};
 }
