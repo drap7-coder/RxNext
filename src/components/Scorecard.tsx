@@ -76,7 +76,7 @@ function ChartRows({period,metric}:{period:Comparison;metric:Metric}) {
         return <div className="metric-pair" key={m.month}>
           {[i,i+length].map(k=>{
             const month=period.months[k].month;
-            const params=new URLSearchParams({month,client:period.history.control?"glp1-test":"summit"});
+            const params=new URLSearchParams({month,client:period.history.client});
             if(metric.id==="glp1") params.set("driver","glp1");
             if(metric.id==="generic" || metric.id==="specialty") {
               params.set("facet","type");
@@ -92,7 +92,7 @@ function ChartRows({period,metric}:{period:Comparison;metric:Metric}) {
     </details>
     <div className="metric-action">
       <a className="s-primary" href={route}>{link} →</a>
-      {offer && <a className="metric-model" href={"/solutions?opp="+offer+"&client="+(period.history.control?"glp1-test":"summit")}>
+      {offer && <a className="metric-model" href={"/solutions?opp="+offer+"&client="+(period.history.client)}>
         {offers[offer].name} →<span>Hypothetical · Full year 2024</span>
       </a>}
     </div>

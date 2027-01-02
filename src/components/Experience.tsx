@@ -3,10 +3,11 @@ import { ReportContext } from "./ReportContext";
 import { PeriodPicker, usePeriod } from "./Reporting";
 import { SpendTrend, OpportunityShelf } from "./PlanReview";
 import { compare, initial } from "@/lib/periods";
-import { claimsPath, controlReader, demoReader } from "@/lib/claims/history";
+import { claimsPath, controlReader, demoReader, auditReader } from "@/lib/claims/history";
 import { population, replacements, dimension, field, header, parseFile } from "@/lib/claims/synthetic.mjs";
 import { Composition, Channels, Classes, Calendar } from "./AnalyticsVisuals";
 import { DrugMix, Ranking, Highlights, type Facet } from "./MixReport";
+import {AuditSummary, ClaimPricing} from "./PricingAudit";
 import { ContractModel } from "./ContractModel";
 import { FinancialReview } from "./FinancialReview";
 import { CostDrivers } from "./CostDrivers";
@@ -111,11 +112,11 @@ export function Experience({report}:{report:ReportingHistory}) {
   const {period: selectedPeriod, update} = usePeriod(report);
   const period = selectedPeriod ?? annual;
   const {prior:a, current:b, employer} = period.history;
-  const {months, groups, control} = report;
+  const {months, groups, control, audit, source} = report;
   const {mix} = annual;
   const {full, caption, currentLabel, priorLabel, endMonth} = period;
-  const base = claimsPath(control);
-  const reader = control ? controlReader : demoReader;
+  const base = claimsPath(source);
+  const reader = audit ? auditReader : control ? controlReader : demoReader;
   const [month, setMonth] = useState("2024-12");
   const [exact,setExact] = useState(false);
   const [quote,setQuote]=useState("glp1");
@@ -177,7 +178,7 @@ export function Experience({report}:{report:ReportingHistory}) {
   }, [report, months, groups, mix, annual]);
   function link(m = month, id = filter, term = query, kind = status, selection:Slice|null|undefined = slice) {
     const params = new URLSearchParams({ month: m });
-    if (control) params.set("client", "glp1-test");
+    if (source) params.set("client", report.client);
     if (id) params.set("driver", id);
     else if (quote !== "glp1") params.set("focus", quote);
     if (selection) {params.set("facet",selection.facet);params.set("value",selection.value)}
@@ -206,7 +207,7 @@ export function Experience({report}:{report:ReportingHistory}) {
     fetch(base + month + ".csv", { signal: controller.signal })
       .then(async (res) => {
         if (!res.ok) throw Error();
-        const lines = [header, ...parseFile(await res.text(), month, control)];
+        const lines = [header, ...parseFile(await res.text(), month, source)];
         if (lines.length !== months.find((m) => m.month === month)!.events + 1)
           throw Error();
         if (!controller.signal.aborted) setRaw({ month, lines });
@@ -216,7 +217,7 @@ export function Experience({report}:{report:ReportingHistory}) {
           setRaw({ month, lines: [], error: true });
       });
     return () => controller.abort();
-  }, [month,tab,base,months,control]);
+  }, [month,tab,base,months,source]);
   useEffect(() => {
     if (!member) return;
     const controller = new AbortController();
@@ -269,6 +270,11 @@ export function Experience({report}:{report:ReportingHistory}) {
     if (scroll)
       requestAnimationFrame(()=>document.getElementById("ledger")?.scrollIntoView());
   }
+  const selectedLine=detail || (matching.rows.length===1 && /^R[0-9]+$/i.test(query) ? matching.rows[0] : "");
+  useEffect(()=>{
+    if (tab==="ledger" && selectedLine && !detail && audit)
+      document.querySelector(".pa-claim")?.scrollIntoView({block:"center"});
+  },[tab,selectedLine,detail,audit]);
   function saveCsv(lines: string[], filename: string) {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
@@ -281,7 +287,7 @@ export function Experience({report}:{report:ReportingHistory}) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   function exportRows(lines: string[]) {
-    saveCsv([header, ...lines], (control ? "GLP1-test-" : "Summit-") + (member || month) + ".csv");
+    saveCsv([header, ...lines], (audit ? "Audit-test-" : control ? "GLP1-test-" : "Summit-") + (member || month) + ".csv");
   }
   function inspect(facet:Facet,value:string,m:string) {
     choose(m,"","","",true,{facet,value});
@@ -329,6 +335,7 @@ export function Experience({report}:{report:ReportingHistory}) {
         {tab==="financials" && <div id="financials">
         <label className="annual-precision"><input type="checkbox" checked={exact} onChange={e=>setExact(e.target.checked)}/>
           Show exact {full ? "annual" : "period"} dollars</label>
+        {audit && <AuditSummary period={period}/>}
         <SpendTrend period={period} exact={exact}/>
         <details id="therapy" className="pr-detail" open={control || undefined}>
           <summary>Therapy detail · {names[focus]}</summary>
@@ -352,7 +359,7 @@ export function Experience({report}:{report:ReportingHistory}) {
         <OpportunityShelf period={period}/>
         <div id="support">
         <FinancialReview exact={exact}/>
-        {!control && full && <section id="bench">
+        {!source && full && <section id="bench">
           <small>Commercial reference points · source years shown</small>
           <h2>How does Summit compare?</h2>
           <p>Summit’s employer cost rose <Change value={employer.trendPercent} format="percent"/> per member per month.
@@ -438,7 +445,7 @@ export function Experience({report}:{report:ReportingHistory}) {
               </tbody>
             </table>
           </section>
-            {!control && full && <Calibration />}
+            {!source && full && <Calibration />}
           </div>
         </div>}
         {tab==="clinical" && <div id="clinical">
@@ -447,7 +454,10 @@ export function Experience({report}:{report:ReportingHistory}) {
           <div id="drugs"><Ranking facet="drug" inspect={inspect}/></div>
           <p>Classes are mutually exclusive synthetic groupings, not diagnosis codes. Adalimumab is tracked separately from other inflammation therapies.</p>
         </div>}
-        {tab==="contract" && <div id="contract"><ContractModel inspect={inspect}/></div>}
+        {tab==="contract" && <div id="contract">
+          <AuditSummary period={annual} inspect={(m,id)=>choose(m,"",id)}/>
+          <ContractModel inspect={inspect}/>
+        </div>}
         {tab==="ledger" && <>
         <div id="ledger">
         <Calendar month={month} choose={m=>choose(m,filter,query,status,false)}/>
@@ -574,6 +584,7 @@ export function Experience({report}:{report:ReportingHistory}) {
                     <th>Date</th>
                     <th>Product</th>
                     <th>Status</th>
+                    <th>Pricing audit</th>
                     <th>Net</th>
                   </tr>
                 </thead>
@@ -592,7 +603,7 @@ export function Experience({report}:{report:ReportingHistory}) {
                                 setDetail(line);
                                 requestAnimationFrame(() =>
                                   document
-                                    .querySelector(".exp-detail")
+                                    .querySelector(".pa-claim")
                                     ?.scrollIntoView({ block: "center" }),
                                 );
                               }}
@@ -608,7 +619,7 @@ export function Experience({report}:{report:ReportingHistory}) {
                                 setDetail(line);
                                 requestAnimationFrame(() =>
                                   document
-                                    .querySelector(".exp-detail")
+                                    .querySelector(".pa-claim")
                                     ?.scrollIntoView({ block: "center" }),
                                 );
                               }}
@@ -619,6 +630,7 @@ export function Experience({report}:{report:ReportingHistory}) {
                           <td>{c[field.date]}</td>
                           <td>{c[field.drug]}</td>
                           <td>{c[field.status]}</td>
+                          <td>{c[field.complianceStatus]}</td>
                           <td>{usd(+c[field.net])}</td>
                         </tr>
                       );
@@ -643,12 +655,14 @@ export function Experience({report}:{report:ReportingHistory}) {
                   Filtered CSV · cents ↓
                 </button>
               </div>
-              {detail && (
+              {selectedLine && <ClaimPricing line={selectedLine}/>}
+              {selectedLine && (
                 <div className="exp-detail">
-                  {detail.split(",").map((v, i) => (
+                  {selectedLine.split(",").map((v, i) => (
                     <div key={i}>
                       <small>{raw.lines[0].split(",")[i]}</small>
-                      <b>{(i >= field.ingredient && i <= field.net) || [field.deductible,field.awp,field.ceiling].includes(i) ? usd(+v) : v || "—"}</b>
+                      <b>{(i >= field.ingredient && i <= field.net) || [field.deductible,field.awp,field.ceiling,field.copay,field.coinsurance,field.expectedIngredient,field.expectedRebate,field.pricingVariance].includes(i) ? usd(+v) :
+                        v && [field.contractDiscountPct,field.effectiveDiscountPct].includes(i) ? v+"%" : v || "—"}</b>
                     </div>
                   ))}
                 </div>
@@ -721,7 +735,8 @@ export function Experience({report}:{report:ReportingHistory}) {
             fills. Use the same signs for supply and quantity. Each reversal
             references its original ID.
           </p>
-          {control ? <p>
+          <p>Member paid includes deductible, copay and coinsurance. Discount columns use percentages. The product rebate rate uses basis points (100 = 1%). Compare expectedRebate with received. Pricing variance equals billed net less expected net with member payments fixed.</p>
+          {audit ? <p>Two fictional employees have one monthly fill each. Pricing checks compare each billed amount with agreement AT-24. The clean 2023 baseline and three deliberate 2024 exceptions are included.</p> : control ? <p>
             Test Employer covers one fictional member for 24 months. Each month has one approved
             brand GLP-1 fill at $1,000 with no fees, member payment or rebate. The two years should match exactly.
           </p> : <details>

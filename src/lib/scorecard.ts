@@ -70,7 +70,7 @@ export function drivers(p:Comparison,metric:Metric) {
   const {prior:a,current:b}=h;
   const {id}=metric;
   const url = (hash:string,query:Record<string,string>={})=>{
-    const params=new URLSearchParams({client:h.control?"glp1-test":"summit",...query});
+    const params=new URLSearchParams({client:h.client,...query});
     return "/reports?"+params+"#"+hash;
   };
   const claim = (field:string,match:string,month=p.endMonth)=>url("ledger",{month,facet:field,value:match});

@@ -4,7 +4,7 @@ import {
   type DemoProjectionInputs,
 } from "./claims";
 import { offers } from "./claims/interventions.mjs";
-import { employer, historyFor, control, restoreEmployer, previousCreditBasis } from "./employer";
+import { employer, historyFor, control, audit, restoreEmployer, previousCreditBasis } from "./employer";
 export const clients: DemoProjectionInputs[] = [
   employer,
   base,
@@ -25,13 +25,14 @@ export const clients: DemoProjectionInputs[] = [
     pressurePoint: "network",
   },
   control.employer,
+  audit.employer,
 ];
 export const projectionKey = "rxnext-client-v2";
 // Check for exact historical fixtures before applying the minimums for projections.
 export function readSelectedPlan(): DemoProjectionInputs {
   const client = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("client");
-  if (client === "glp1-test" || client === "summit") {
-    const plan = client === "glp1-test" ? control.employer : employer;
+  if (client === "audit-test" || client === "glp1-test" || client === "summit") {
+    const plan = client==="audit-test" ? audit.employer : client === "glp1-test" ? control.employer : employer;
     try { localStorage.setItem(projectionKey, JSON.stringify(plan)); } catch {}
     return plan;
   }
@@ -107,9 +108,9 @@ export function readCase(
     owner,
     due: "2027-02-15",
     stage: 0,
-    adoption: report ? (report.control ? 100 : 70) : 35,
+    adoption: report ? (report.source ? 100 : 70) : 35,
     reduction: report ? 100 : 18,
-    cost: report?.control ? 0 : report && id === "contract" ? 15000 : 85000,
+    cost: report?.source ? 0 : report && id === "contract" ? 15000 : 85000,
     candidate: "Pending diligence",
     progress: report?.control ? 100 : 75,
     notes: "",
@@ -119,7 +120,7 @@ export function readCase(
     const saved = localStorage.getItem(caseKey(plan, id));
     if (saved) return {...initial, ...JSON.parse(saved)};
     // Keep prior notes and ownership without applying old growth-based economics.
-    if (report) {
+    if (report && !report.audit) {
       const old = report.control ? plan : previousCreditBasis;
       const key = "rxnext-review-v1:" + JSON.stringify([old.planName, old.lives, old.annualSpend,
         old.trendPercent, old.specialtySharePercent, old.pressurePoint, id]);

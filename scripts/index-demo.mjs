@@ -17,5 +17,5 @@ for (const { month, events } of months) {
 }
 mkdirSync(root + "/history", { recursive: true });
 for (const [key, rows] of parts)
-  writeFileSync(root + "/history/" + key + ".csv.gz", gzipSync([header, ...rows].join("\n") + "\n"));
+  writeFileSync(root + "/history/" + key + ".csv.gz", gzipSync([header, ...rows].join("\n") + "\n", {level:8}));
 console.log("Generated", parts.size, "synthetic history partitions");

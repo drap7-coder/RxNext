@@ -27,6 +27,11 @@ const components = [
   ["Rebate credits", "received"],
   ["Net plan cost", "net"],
 ] as const;
+const sharingRows = [
+  ["Deductible","deductible"],
+  ["Copays","copay"],
+  ["Coinsurance","coinsurance"],
+] as const;
 const categories = [
   [spendLabels.Generic, "genericNet"],
   [spendLabels.Brand, "brandNet"],
@@ -34,9 +39,9 @@ const categories = [
 ] as const;
 
 export function FinancialReview({exact}:{exact:boolean}) {
-  const { full, caption, currentLabel, priorLabel, history:{prior,current,control}, mix, oldMix } = useReport();
-  const before = costs(prior, oldMix);
-  const after = costs(current, mix);
+  const { full, caption, currentLabel, priorLabel, history:{prior,current,control,audit}, mix, oldMix, sharing, oldSharing } = useReport();
+  const before = {...costs(prior, oldMix),...oldSharing};
+  const after = {...costs(current, mix),...sharing};
   const [pmpm, setPmpm] = useState(true);
   const rounded = !pmpm && !exact;
   const display = (n:number)=>rounded?summaryMoney(n):money(n,2);
@@ -44,7 +49,7 @@ export function FinancialReview({exact}:{exact:boolean}) {
   const unit = pmpm ? "PMPM" : totalLabel;
   const dollars = (year: typeof after, cents: number) => cents / 100 / (pmpm ? year.lives : 1);
 
-  function row([name, key]: (typeof components)[number] | (typeof categories)[number]) {
+  function row([name, key]: (typeof components)[number] | (typeof categories)[number] | (typeof sharingRows)[number]) {
     const base = dollars(before, before[key]);
     const actual = dollars(after, after[key]);
     return (
@@ -82,6 +87,10 @@ export function FinancialReview({exact}:{exact:boolean}) {
             <tr><th colSpan={5}>Net plan cost by drug type</th></tr>
             {categories.map(row)}
           </tbody>
+          <tbody>
+            <tr><th colSpan={5}>Member payments by component</th></tr>
+            {sharingRows.map(row)}
+          </tbody>
         </table>
       </div>
       <p>
@@ -89,14 +98,14 @@ export function FinancialReview({exact}:{exact:boolean}) {
         {control ? "There are no member payments, fees or rebates in this test. Gross and net plan costs match." : "Add the $1.75 fee per net fill and subtract rebate credits to get net plan cost."}
       </p>
       <details>
-        <summary>Calculation notes{!control && " and public report"}</summary>
+        <summary>Calculation notes{!control && !audit && " and public report"}</summary>
         <p>
           Each period uses its own eligible member-months, including members without prescriptions.
           Changes use unrounded amounts. GLP-1s are included in non-specialty brand.
           Specialty includes adalimumab. These three rows split the net total above.
           Higher member payments raise member costs even when the plan pays less.
         </p>
-        {!control && <p>
+        {!control && !audit && <p>
           The <a href="https://nj.gov/treasury/pensions/documents/pdf/trend/shbp-pharmacy-trend-update-6.25.25.pdf#page=4"
             target="_blank" rel="noreferrer">New Jersey SHBP pharmacy trend report</a> (Optum Rx, June 2025, pp. 3–7)
           illustrates the reporting structure. Summit uses fictional terms and synthetic claims. New Jersey’s

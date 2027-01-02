@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { accumulator, controlTerms, price, rejectReason, replay, tiers } from "../src/lib/claims/contract.ts";
-import { controlMember, field, header, parseFile } from "../src/lib/claims/synthetic.mjs";
+import { auditedRow, controlMember, field, header, parseFile } from "../src/lib/claims/synthetic.mjs";
 import { recordEvent, reportingPeriods, summarizeRoster } from "./totals.mjs";
 
 export function buildControl() {
@@ -27,13 +27,13 @@ export function buildControl() {
       const awp = 100000, ceiling = 100000, rebateBps = 0;
       assert.equal(rejectReason(true, true, true, drug.supply, 30, true), "");
       const cost = price(controlTerms, account, flags, awp, ceiling, rebateBps);
-      const line = [
+      const line = auditedRow([
         "R" + (900001 + history.length), controlMember, m.month + "-01", "Paid", "",
         drug.name, "GLP-1", drug.group, drug.channel, drug.network, 3, drug.supply,
         cost.ingredient, cost.fee, cost.memberPaid, cost.plan, cost.earned, cost.received,
         cost.admin, cost.net, rows.length, "", drug.type, "TEST01", "TEST-RX-" + period,
         tiers[1], awp, ceiling, cost.deductible, "Approved", rebateBps,
-      ].join(",");
+      ],true);
       writeFileSync(dir + m.month + ".csv", csv([line]));
       recordEvent(m, year, { ...drug, ...cost, sign: 1 });
       rows.push(line);

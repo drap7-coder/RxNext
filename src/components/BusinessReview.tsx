@@ -107,11 +107,11 @@ function historical(topic:Topic,p:Comparison,annual:Comparison):Slide {
       const c=annualContract(annual);
       return {
         basis:"Full year 2024 · Base agreement",
-        headline:c.control?"The plan paid the full $1,000 per fill":c.short?usd(c.short)+" in additional annual rebate guarantees":"Credits met all four channel guarantees",
+        headline:c.audit?usd(c.variance)+" in excess plan cost across "+annual.history.exceptions.length+" claims":c.control?"The plan paid the full $1,000 per fill":c.short?usd(c.short)+" in additional annual rebate guarantees":"Credits met all four channel guarantees",
         body:<><Stats items={[["Rebate credits",usd(c.current.earned),c.control?"None in test agreement":c.terms.passThrough+"% pass-through"],
-          ["Administration",usd(c.current.admin),money(c.terms.admin,2)+" per fill"],["Guarantee top-up",usd(c.short),c.control?"No guarantees":c.floors.filter(r=>!r.short).length+" of 4 floors met"]]}/>
+          ["Administration",usd(c.current.admin),money(c.terms.admin,2)+" per fill"],["Guarantee top-up",usd(c.short),c.audit?"Two active channels":c.control?"No guarantees":c.floors.filter(r=>!r.short).length+" of 4 floors met"]]}/>
           {c.rows.map(r=><Row key={r.id} name={r.name} amount={pct(r.effective)+" effective"} hint={r.discount+"% base"} share={r.effective}/>)}
-          <p>Discounts from synthetic average wholesale price reflect channel, network and price limits. Annual top-ups are separate from claim credits.</p></>,
+          <p>{c.audit?usd(c.variance-c.rebateGap)+" in ingredient overcharges and "+usd(c.rebateGap)+" in missing credits. The corrected cost is "+money((c.current.net-c.variance)/100,2)+". Disputed fills are excluded from savings.":"Discounts from synthetic average wholesale price reflect channel, network and price limits. Annual top-ups are separate from claim credits."}</p></>,
         note:"Review the base agreement. Each channel minimum is tested separately. Saved contract scenarios are available in Analytics.",
       };
     }

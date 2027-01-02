@@ -1,5 +1,6 @@
 import annual from "./attribution.json";
 import { summit, type Group } from "./employer";
+import audit from "./audit-employer.json";
 import fixture from "./control.json";
 import { compactMoney, money } from "./format";
 
@@ -49,7 +50,7 @@ export function attribute(before: Period, after: Period) {
 export function explain(id: Group, history = summit, periods?: Partial<Record<Group, Period>>[]) {
   const { current } = history;
   // JSON imports infer optional keys for products introduced during 2024.
-  const [before, after] = (periods ?? (history.control ? fixture.attribution : annual)) as Partial<Record<Group, Period>>[];
+  const [before, after] = (periods ?? (history.audit ? audit.attribution : history.control ? fixture.attribution : annual)) as Partial<Record<Group, Period>>[];
   const empty = { users: 0, products: {} };
   const detail = attribute(before[id] ?? empty, after[id] ?? empty);
   if (detail.parts.every(p => p.cents === 0)) {

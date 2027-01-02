@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { compare, initial, type Selection } from "./periods";
-import { summit, control } from "./employer";
+import { audit, summit, control } from "./employer";
 import { spend, trend } from "./plan-review";
 
 it("ties plan, category, product and driver effects to the same net cents over every period", () => {
@@ -9,7 +9,7 @@ it("ties plan, category, product and driver effects to the same net cents over e
     cases.push({mode:"rolling",start:0,end},{mode:"ytd",start:0,end});
     for (let start=0;start<=end;start++) cases.push({mode:"custom",start,end});
   }
-  for(const report of [summit,control]) for(const selection of cases) {
+  for(const report of [summit,control,audit]) for(const selection of cases) {
     const p=compare(report,selection);
     const {current,prior}=p.history;
     const rows=spend(p);

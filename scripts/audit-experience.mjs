@@ -96,7 +96,15 @@ for (const [i, y] of years.entries()) {
       // Independent CB-23 check from exported inputs. Deliberately do not
       // call the pricing engine. Undo both counters on a linked reversal.
       const [tier, awp, ceiling, deductible, pa, rate] = row.slice(25);
-      assert.equal(row.length,31);
+      assert.equal(row.length,39);
+      const [flat,coins,discountPct,effective,expected,expectedCredit,variance,compliance]=row.slice(31);
+      assert.equal(+flat + +coins + +deductible,copay);
+      assert.equal(tier==="Specialty"?+flat:+coins,0);
+      assert.equal(+expected,ingredient);
+      assert.equal(+expectedCredit,earned);
+      assert.equal(+variance,0);
+      assert.equal(compliance,sign===1?"Matched":status);
+      if(sign) assert.equal(+effective,Math.round((+awp-Math.abs(ingredient))*10000/+awp)/100);
       const account = accounts.get(member) || { date:"", paid:0, deductible:0 };
       assert(account.date <= date);
       account.date = date;
@@ -114,6 +122,7 @@ for (const [i, y] of years.entries()) {
         const generic = tier === "Generic", special = tier === "Specialty";
         const discount = (generic ? 8200 : special ? 1600 : 1800)
           + (channel === "Mail" ? 300 : 0) - (network === "Preferred" ? 0 : 150);
+        assert.equal(+discountPct,discount/100);
         assert.equal(ingredient,Math.min(+ceiling, Math.round(+awp*(10000-discount)/10000)));
         assert.equal(fee, special ? 350 : channel === "Mail" ? 50 : 135);
         const allowed = ingredient + fee;

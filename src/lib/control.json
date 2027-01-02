@@ -1,5 +1,5 @@
 {
-  "decemberSample": "R900024,T00001,2024-12-01,Paid,,Ozempic 1mg,GLP-1,glp1,Retail,Preferred,3,28,100000,0,0,100000,0,0,0,100000,11,,Brand,TEST01,TEST-RX-2024,Preferred brand,100000,100000,0,Approved,0",
+  "decemberSample": "R900024,T00001,2024-12-01,Paid,,Ozempic 1mg,GLP-1,glp1,Retail,Preferred,3,28,100000,0,0,100000,0,0,0,100000,11,,Brand,TEST01,TEST-RX-2024,Preferred brand,100000,100000,0,Approved,0,0,0,0,0,100000,0,0,Matched",
   "months": [
     {
       "events": 1,

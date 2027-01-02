@@ -36,6 +36,7 @@ export const offers = {
 // Compare alternatives in cents. An offer cannot charge a member more or
 // create a negative drug price. Stable order resolves ties before aggregation.
 export function bestOffer(c) {
+  if (c[f.complianceStatus] !== "Matched") return;
   const net = +c[f.net], admin = +c[f.admin], base = net - admin;
   const member = +c[f.memberPaid], qty = +c[f.quantity], supply = +c[f.days];
   if (c[f.status] !== "Paid" || supply <= 0 || qty <= 0 || net <= 0 ||

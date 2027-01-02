@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { money, summaryMoney } from "@/lib/format";
-import { claimsPath } from "@/lib/claims/history";
+import { claimsPath, type Source } from "@/lib/claims/history";
 import { parseFile } from "@/lib/claims/synthetic.mjs";
 import { offers, screenClaims } from "@/lib/claims/interventions.mjs";
 import type { Screen } from "@/lib/opportunities";
@@ -13,7 +13,7 @@ const count = (n:number) => n.toLocaleString("en-US");
 const label = (month:string) => new Date(month + "-01").toLocaleString("en-US",{month:"short",timeZone:"UTC"});
 
 // Read back the released ledger on demand. Never display a stale or partial match.
-async function inspect(control:boolean, id:string, item:Month, signal?:AbortSignal) {
+async function inspect(control:Source, id:string, item:Month, signal?:AbortSignal) {
   const response = await fetch(claimsPath(control) + item.month + ".csv", {signal});
   if (!response.ok) throw Error("Missing month");
   const result = screenClaims(parseFile(await response.text(),item.month,control));
@@ -24,7 +24,7 @@ async function inspect(control:boolean, id:string, item:Month, signal?:AbortSign
   return rows;
 }
 
-export function ClaimProof({screen,control}:{screen:Screen;control:boolean}) {
+export function ClaimProof({screen,control}:{screen:Screen;control:Source}) {
   const [month,pick] = useState<Month>();
   const [page,setPage] = useState(0);
   const [rows,setRows] = useState<Row[]>();
@@ -55,7 +55,7 @@ export function ClaimProof({screen,control}:{screen:Screen;control:boolean}) {
       }
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob(chunks,{type:"text/csv"}));
-      link.download = (control?"Test-":"Summit-")+screen.id+"-2024.csv";
+      link.download = (control==="audit"?"Audit-":control?"Test-":"Summit-")+screen.id+"-2024.csv";
       link.click();
       setTimeout(()=>URL.revokeObjectURL(link.href),1500);
       setDownload("");
@@ -72,7 +72,7 @@ export function ClaimProof({screen,control}:{screen:Screen;control:boolean}) {
       <div><small>Alternative plan cost</small><strong title={usd(screen.alternative)}>{summaryMoney(screen.alternative/100)}</strong></div>
       <div><small>Reduction before costs</small><strong>{(100*screen.saving/screen.current).toFixed(1)}%</strong></div>
     </div>
-    <p>{offer.basis} {control && "12 fills × ($1,000 − $900) = $1,200 per year."}</p>
+    <p>{offer.basis} {control===true && "12 fills × ($1,000 − $900) = $1,200 per year."}</p>
     <div className="proof-months">{screen.months.map(m=>
       <button key={m.month} aria-label={"Inspect priced fills "+m.month} aria-pressed={month?.month===m.month}
         title={m.month+" · "+count(m.fills)+" fills · "+usd(m.saving)} onClick={()=>select(m)}>
@@ -83,7 +83,7 @@ export function ClaimProof({screen,control}:{screen:Screen;control:boolean}) {
       {failed ? <button onClick={()=>select(month)}>Retry month</button> : !rows ? <p role="status">Reconciling monthly claims…</p> : <>
         <div className="proof-scroll"><table><thead><tr><th>Claim ↗</th><th>Member</th><th>Product</th><th>Current</th><th>Alternative</th><th>Difference</th></tr></thead>
           <tbody>{rows.slice(page*5,page*5+5).map(r=><tr key={r.claim}>
-            <td><a href={"/reports?month="+month.month+"&q="+r.claim+"&client="+(control?"glp1-test":"summit")+"#ledger"}>{r.claim} ↗</a></td>
+            <td><a href={"/reports?month="+month.month+"&q="+r.claim+"&client="+(control==="audit"?"audit-test":control?"glp1-test":"summit")+"#ledger"}>{r.claim} ↗</a></td>
             <td>{r.member}</td><td>{r.product}</td>
             <td data-label="Current">{usd(r.current)}</td><td data-label="Alternative">{usd(r.alternative)}</td>
             <td data-label="Difference">{usd(r.saving)}</td>

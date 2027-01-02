@@ -17,7 +17,7 @@ it("keeps every employer, driver and assumption set separate", () => {
       return caseKey(plan, d.id);
     }),
   );
-  expect(keys).toHaveLength(20);
+  expect(keys).toHaveLength(22);
   expect(new Set(keys).size).toBe(keys.length);
   expect(keys).not.toContain(
     caseKey({ ...clients[0], annualSpend: 1e6 }, "glp1"),

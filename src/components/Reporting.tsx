@@ -13,7 +13,7 @@ function subscribe(fn:()=>void) {
 }
 const server = () => "";
 export function usePeriod(report?: ReportingHistory) {
-  const key = "rxnext-period-v1-" + (report?.control ? "control" : "summit");
+  const key = "rxnext-period-v1-" + (report?.audit ? "audit" : report?.control ? "control" : "summit");
   const raw = useSyncExternalStore(subscribe, () => {
     try { return fallback.get(key) ?? sessionStorage.getItem(key) ?? ""; }
     catch { return fallback.get(key) ?? ""; }

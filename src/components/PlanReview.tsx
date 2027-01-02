@@ -22,8 +22,8 @@ const fallback=new Map<string,string>();
 
 // Navigation within a tab retains the analysis focus separately from the
 // employer's chosen quote. Explicit links from KPI cards take precedence.
-function useAnalysis(control:boolean) {
-  const key="rx-analysis-"+(control?"test":"summit");
+function useAnalysis(control:boolean,audit:boolean) {
+  const key="rx-analysis-"+(audit?"audit":control?"test":"summit");
   const raw=useSyncExternalStore(listen,()=>{
     const params=new URLSearchParams(location.search);
     if (location.hash==="#bridge" && params.has("spend"))
@@ -54,7 +54,7 @@ function useAnalysis(control:boolean) {
 type Props={period:Comparison; exact?:boolean; dashboard?:boolean; focus?:string};
 export function SpendTrend({period:p,exact=false,dashboard=false,focus}:Props) {
   const {control,prior,current}=p.history;
-  const {scope,index,select}=useAnalysis(control);
+  const {scope,index,select}=useAnalysis(control,p.history.audit);
   const rows=spend(p);
   const analysis=useMemo(()=>trend(p,scope),[p,scope]);
   const {change,effects,largest}=analysis;
@@ -64,7 +64,7 @@ export function SpendTrend({period:p,exact=false,dashboard=false,focus}:Props) {
   const fmt=perMember || exact ? "money" : "summary";
   const digits=perMember || exact?2:0;
   const dollars=(n:number)=>exact?money(n/100,2):summaryMoney(n/100);
-  const client=control?"glp1-test":"summit";
+  const client=p.history.client;
   const params=new URLSearchParams({client,spend:scope,effect:String(active.index)});
   if (focus) params.set("focus",focus);
   const monthly=change/100/p.length;
@@ -169,15 +169,15 @@ const reviews=[
   ["Formulary & pricing",["other","generic","network","contract"]],
 ] as const;
 export function OpportunityShelf({period,selected,choose}:{period:Comparison;selected?:string;choose?:(id:string)=>void}) {
-  const {portfolio,control}=period.history;
+  const {portfolio,client}=period.history;
   return <div className="plan-review" id="annual-offers">
     <div className="pr-heading">
       <h2><span>03</span> What could we change?</h2>
-      <a href={control?"/solutions?client=glp1-test":"/solutions"}>Build portfolio →</a>
+      <a href={"/solutions?client="+client}>Build portfolio →</a>
     </div>
     <div className="pr-opps">
       <div><b>Modeled opportunities · Full year 2024</b>
-        <p>Fictional offers applied to eligible fills at full adoption, before program costs. Each fill counts once. These estimates stay fixed when the reporting period changes.</p>
+        <p>Fictional offers applied to eligible fills at full adoption, before program costs. Each fill counts once. These estimates stay fixed when the reporting period changes.{period.history.audit && " Fills with pricing exceptions are excluded."}</p>
       </div>
       <div className="pr-options">
         {reviews.map(([group,ids])=>{
@@ -187,7 +187,7 @@ export function OpportunityShelf({period,selected,choose}:{period:Comparison;sel
               const id=item.id as keyof typeof offers;
               const content=<><span>{offers[id].name}</span><b>{summaryMoney(item.saving/100)} ›</b></>;
               return choose?<button key={id} type="button" data-offer={id} aria-pressed={selected===id} onClick={()=>choose(id)}>{content}</button>:
-                <a key={id} data-offer={id} href={"/solutions?opp="+id+"&client="+(control?"glp1-test":"summit")}>{content}</a>;
+                <a key={id} data-offer={id} href={"/solutions?opp="+id+"&client="+client}>{content}</a>;
             })}
           </div>;
         })}

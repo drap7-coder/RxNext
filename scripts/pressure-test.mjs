@@ -4,6 +4,7 @@ import { dimension } from "../src/lib/claims/synthetic.mjs";
 import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { reportingPeriods } from "./reporting-periods.mjs";
+import { buildAuditEmployer } from "./audit-employer.mjs";
 import { buildControl } from "./control.mjs";
 const readSummit = (f) =>
   (f === "members"
@@ -188,3 +189,9 @@ const control = buildControl();
 const { results, attribution, periods } = analyze(control, control.read);
 publish("control-periods", periods);
 publish("control", { decemberSample: control.read("2024-12")[0], months: control.months, years: control.years, pressure: results, attribution });
+
+const audit=buildAuditEmployer();
+const checked=analyze(audit,audit.read);
+publish("audit-periods",checked.periods);
+publish("audit-employer",{decemberSample:audit.read("2024-12")[0],months:audit.months,years:audit.years,
+  exceptions:audit.exceptions,pressure:checked.results,attribution:checked.attribution});

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { explain } from "./attribution";
 import { compare, initial, selection, type Selection } from "./periods";
-import { summit, control, clientSnapshot } from "./employer";
+import { audit, summit, control, clientSnapshot } from "./employer";
 import pressure from "./pressure.json";
 
 it("uses the two complete plan years on first visit and invalid session state", () => {
@@ -22,7 +22,7 @@ it("reconciles every supported span, metric breakdown and cost driver to monthly
     cases.push({mode:"rolling",start:0,end},{mode:"ytd",start:0,end});
     for (let start=0;start<=end;start++) cases.push({mode:"custom",start,end});
   }
-  for (const report of [summit,control]) for (const settings of cases) {
+  for (const report of [summit,control,audit]) for (const settings of cases) {
     const p = compare(report, settings);
     const {current,prior,groups} = p.history;
     for (const [i,year] of [prior,current].entries()) {
@@ -32,6 +32,8 @@ it("reconciles every supported span, metric breakdown and cost driver to monthly
       expect(year.users).toBeLessThanOrEqual(year.eligible);
       expect(year.net).toBe(year.plan+year.admin-year.earned);
       expect(year.eligible).toBeGreaterThanOrEqual(report.employer.lives);
+      const member = i ? p.sharing : p.oldSharing;
+      expect(member.deductible+member.copay+member.coinsurance).toBe(year.memberPaid);
       const mix = (i ? p.mix : p.oldMix).breakdown;
       for(const [facet,table] of Object.entries(mix)) {
         const rows = Object.values(table);

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { summit, control } from "@/lib/employer";
+import { summit, control, audit } from "@/lib/employer";
 import { WorkspaceNav } from "@/components/WorkspaceNav";
 import { projectionKey } from "@/lib/studio";
 import { employers, profiles, samples, intake } from "@/lib/claims/intake.mjs";
@@ -64,7 +64,7 @@ export default function IntakePage() {
   }
   return (
     <main className="work-shell intake">
-      <WorkspaceNav active="Intake" report={tenant === "summit" ? summit : tenant === "control" ? control : undefined} />
+      <WorkspaceNav active="Intake" report={tenant==="audit"?audit:tenant === "summit" ? summit : tenant === "control" ? control : undefined} />
       <div className="intake-body">
         <small>DATA OPERATIONS / SYNTHETIC DEMO</small>
         <h1>Claims intake</h1>

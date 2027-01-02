@@ -1,5 +1,5 @@
 import { reportingPeriods, recordEvent, summarizeRoster } from "./totals.mjs";
-import { header, population, replacements } from "../src/lib/claims/synthetic.mjs";
+import { auditedRow, header, population, replacements } from "../src/lib/claims/synthetic.mjs";
 import { baseline, price as adjudicate, rejectReason, tiers, accumulator, replay } from "../src/lib/claims/contract.ts";
 import assert from "node:assert/strict";
 const tape = [];
@@ -348,7 +348,7 @@ for (let i = 0; i < population.distinct; i++) {
       ].map((x) => x * sign);
       if (!replicate)
         buffers[m].push(
-          [
+          auditedRow([
             key,
             id,
             dates[day],
@@ -373,7 +373,7 @@ for (let i = 0; i < population.distinct; i++) {
             id + "-" + name.split(" ")[0],
             tiers[tier], awp, ceiling, sign * deductible,
             requiresPA ? (!sign && missing ? "Missing" : "Approved") : "Exempt", bps,
-          ].join(",") + "\n",
+          ]) + "\n",
         );
       if (buffers[m].length >= 5000) flush(m);
       recordEvent(months[m], years[y], {
@@ -470,7 +470,7 @@ for (let i = 0; i < population.distinct; i++) {
 }
 if (!replicate) files.forEach((file, i) => {
   flush(i);
-  writeFileSync(file, gzipSync(Buffer.concat(chunks[i])));
+  writeFileSync(file, gzipSync(Buffer.concat(chunks[i]), {level: 8}));
   chunks[i] = [];
 });
 assert(months.every(m => m.lives === population.monthly));
@@ -519,5 +519,5 @@ for (const year of [2023, 2024]) {
     .filter((f) => f.includes(String(year)))
     .map((f, i) => gunzipSync(readFileSync(f)).toString("utf8").slice(i ? header.length + 1 : 0))
     .join("");
-  writeFileSync(dir + year + ".csv.gz", gzipSync(csv, { level: 3 }));
+  writeFileSync(dir + year + ".csv.gz", gzipSync(csv, { level: 8 }));
 }

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, useRef } from "react";
 import { type ReportingHistory, names } from "@/lib/employer";
 import "./workspace.css";
 
-export const savedKey = (report: ReportingHistory) => report.control ? "glp1-test-claims-v1" : "summit-claims-v1";
+export const savedKey = (report: ReportingHistory) => report.client+"-claims-v1";
 export type Pin = { name: string; href: string };
 export function savedViews(report: ReportingHistory): Pin[] {
   try {
@@ -104,7 +104,8 @@ export function WorkspaceNav({
         ["Spend and trend drivers", analytics + "#bridge"],
         ["Therapy detail", analytics + "#therapy"],
         ["Modeled opportunities",analytics + "#annual-offers"],
-        ...(!report.control ? [["Benchmarks", analytics + "#bench"], ["Rebate guarantees", analytics + "#contract"]] : []),
+        ...(!report.source ? [["Benchmarks", analytics + "#bench"]] : []),
+        ["Contract & pricing audit", analytics + "#contract"],
         ["Drug mix", analytics + "#drugmix"],
         ["Clinical trends", analytics + "#clinical"],
         ["Contract performance", analytics + "#contract"],

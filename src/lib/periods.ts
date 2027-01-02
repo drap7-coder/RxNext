@@ -1,3 +1,4 @@
+import audit from "./audit-periods.json";
 import control from "./control-periods.json";
 import summit from "./summit-periods.json";
 import type { Group, ReportYear, ReportingHistory } from "./employer";
@@ -17,6 +18,7 @@ export type Breakdown = Record<Facet, Record<string, Category>>;
 export type Mix = { breakdown: Breakdown };
 type Counts = { eligible:number; users:number; top1:number; groups:Partial<Record<Group, number>> };
 type Monthly = {
+  sharing:{deductible:number;copay:number;coinsurance:number};
   breakdown: Partial<Record<Facet, Record<string, number[]>>>;
   groups: Partial<Record<Group, {events:number; fills:number; products:Record<string, number[]>}>>;
 };
@@ -41,10 +43,14 @@ function interval(report: ReportingHistory, index: Index, from:number, to:number
   const attribution: Partial<Record<Group, Period>> = {};
   const groups: ReportYear["groups"] = {};
   const totals = { ...months[0] };
+  const sharing={deductible:0,copay:0,coinsurance:0};
   for (const [i, m] of months.entries()) {
     if (i) for (const key of Object.keys(m) as (keyof Month)[])
       if (key !== "month") totals[key] += m[key];
     const row = index.monthly[from+i];
+    sharing.deductible+=row.sharing.deductible;
+    sharing.copay+=row.sharing.copay;
+    sharing.coinsurance+=row.sharing.coinsurance;
     for (const facet of Object.keys(row.breakdown) as Facet[]) {
       for (const [name, [fills, net, days, awp, ingredient]] of Object.entries(row.breakdown[facet]!)) {
         const item = breakdown[facet][name] ??= {fills:0,net:0,days:0,awp:0,ingredient:0,month:""};
@@ -88,12 +94,12 @@ function interval(report: ReportingHistory, index: Index, from:number, to:number
   const first=months[0].month, last=months.at(-1)!.month;
   const label = first===last ? monthLabel(first) :
     (first.slice(0,4)===last.slice(0,4) ? monthNames[from%12] : monthLabel(first))+"–"+monthLabel(last);
-  return { summary, attribution, mix:{breakdown}, months, label };
+  return { summary, sharing, attribution, mix:{breakdown}, months, label };
 }
 
 export function compare(report:ReportingHistory, settings:Selection) {
   const {mode, start, end} = settings;
-  const index:Index = report.control ? control : summit;
+  const index:Index = report.audit ? audit : report.control ? control : summit;
   const to = 12 + end;
   const from = mode==="rolling" ? to-11 : 12+start;
   const length = to-from+1;
@@ -129,7 +135,7 @@ export function compare(report:ReportingHistory, settings:Selection) {
     month:m.month, ...inputs(i,i+11),
   })) : [];
   return {
-    typeByDrug:index.typeByDrug,
+    typeByDrug:index.typeByDrug,sharing:b.sharing,oldSharing:a.sharing,
     flows:index.flows[from+"-"+to],
     monthly:pairedMonths.map(m=>{
       const i=report.months.indexOf(m);

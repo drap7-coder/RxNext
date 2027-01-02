@@ -140,7 +140,7 @@ export function TrendChart({ driver, report, period }: { driver: string; report:
         ))}
       </div>
       <div className="s-links">
-        {full && !report.control && <a href={"/reports?driver=" + driver + "#bench"}>Compare years &amp; benchmarks →</a>}
+        {full && !report.source && <a href={"/reports?driver=" + driver + "#bench"}>Compare years &amp; benchmarks →</a>}
         <a href={"/reports?month=" + months[index + length].month + "&focus=" + driver + "#ledger"}>
           Explore {monthLabel(months[index+length].month)} claims ↗
         </a>

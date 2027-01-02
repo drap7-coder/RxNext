@@ -5,11 +5,12 @@ export interface ClaimsReader {
 }
 
 // Public demo only. A future private reader must authorize on the server.
-export function claimsPath(control: boolean) {
-  return control ? "/glp1-test/" : "/experience/";
+export type Source = boolean | "audit";
+export function claimsPath(control: Source) {
+  return control==="audit" ? "/audit-test/" : control ? "/glp1-test/" : "/experience/";
 }
 
-function reader(control: boolean): ClaimsReader {
+function reader(control: Source): ClaimsReader {
   return {
     async history(member, signal) {
       const key = bucket(member, control);
@@ -23,4 +24,5 @@ function reader(control: boolean): ClaimsReader {
   };
 }
 export const demoReader = reader(false);
+export const auditReader = reader("audit");
 export const controlReader = reader(true);

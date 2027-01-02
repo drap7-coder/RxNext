@@ -1,3 +1,4 @@
+import {field} from "../src/lib/claims/synthetic.mjs";
 import assert from "node:assert/strict";
 
 // Membership masks stay here at build time. Only aggregate counts and monthly
@@ -13,7 +14,8 @@ export function reportingPeriods(months, members) {
     const i = monthly.length;
     const bit = 1 << i;
     const groups = {}, breakdown = {}, active = new Map();
-    monthly.push({ groups, breakdown });
+    const sharing={deductible:0,copay:0,coinsurance:0};
+    monthly.push({ groups, breakdown, sharing });
     return {
       category(key, label, r, sign) {
         const table = breakdown[key] ??= {};
@@ -30,6 +32,9 @@ export function reportingPeriods(months, members) {
         g.events++;
         g.fills += sign;
         if (!sign) return;
+        sharing.deductible+=+r[field.deductible];
+        sharing.copay+=+r[field.copay];
+        sharing.coinsurance+=+r[field.coinsurance];
         people.get(r[1]).costs[i] += Number(r[19]);
         // The fixture has a stable drug type per product. Stop if that changes
         // rather than allocating a product to two spend categories.
@@ -45,6 +50,7 @@ export function reportingPeriods(months, members) {
         filled[id] = (filled[id] || 0) + sign;
       },
       close() {
+        assert.equal(sharing.deductible+sharing.copay+sharing.coinsurance,month.memberPaid);
         for (const [member, filled] of active) {
           const p = people.get(member);
           for (const [id, fills] of Object.entries(filled)) {

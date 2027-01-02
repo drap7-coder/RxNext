@@ -20,6 +20,7 @@ import { offers } from "@/lib/claims/interventions.mjs";
 import { compare, initial } from "@/lib/periods";
 import { DriverGraphic, Flow } from "@/components/DriverGraphic";
 import { trend } from "@/lib/plan-review";
+import {AuditSummary} from "@/components/PricingAudit";
 import { SpendTrend, OpportunityShelf } from "@/components/PlanReview";
 import { PortfolioBrief, PortfolioPlan, PortfolioSwitch } from "@/components/Portfolio";
 import { usePortfolio } from "@/components/usePortfolio";
@@ -548,6 +549,7 @@ export default function Studio() {
                 <PeriodPicker period={period} update={next=>{setAnswer("");changePeriod(next)}}>
                   <Scorecard period={period}/>
                 </PeriodPicker>
+                {period.history.audit && <AuditSummary period={period}/>}
                 <SpendTrend period={period} dashboard focus={d.id}/>
               </>}
               {!period && <div className="s-hero">

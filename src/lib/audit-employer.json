@@ -1,0 +1,1150 @@
+{
+  "decemberSample": "R910047,A00001,2024-12-01,Paid,,Ozempic 1mg,GLP-1,glp1,Retail,Preferred,3,28,100000,135,4200,95935,20000,20000,175,76110,11,,Brand,AUDRX,AUD-2024-0,Preferred brand,125000,100000,0,Approved,2000,4200,0,18,20,100000,20000,0,Matched",
+  "months": [
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 31700,
+      "plan": 491285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 282135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 211525,
+      "glp1": 70610,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-01",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-02",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-03",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-04",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-05",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-06",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-07",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-08",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-09",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-10",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-11",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 520000,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 503785,
+      "earned": 209000,
+      "received": 209000,
+      "admin": 350,
+      "net": 295135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 76110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2023-12",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 31700,
+      "plan": 491285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 282135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 211525,
+      "glp1": 70610,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-01",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-02",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 527500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 511285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 302135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 83110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-03",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-04",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-05",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 205500,
+      "received": 205500,
+      "admin": 350,
+      "net": 301135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 82110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-06",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-07",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-08",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 532500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 516285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 307135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 229025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-09",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-10",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 522500,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 506285,
+      "earned": 209500,
+      "received": 209500,
+      "admin": 350,
+      "net": 297135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 78110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-11",
+      "lives": 2
+    },
+    {
+      "events": 2,
+      "fills": 2,
+      "days": 56,
+      "ingredient": 520000,
+      "fee": 485,
+      "memberPaid": 16700,
+      "plan": 503785,
+      "earned": 209000,
+      "received": 209000,
+      "admin": 350,
+      "net": 295135,
+      "traditional": 1,
+      "generic": 0,
+      "specialty": 219025,
+      "glp1": 76110,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "month": "2024-12",
+      "lives": 2
+    }
+  ],
+  "years": [
+    {
+      "events": 24,
+      "fills": 24,
+      "days": 672,
+      "ingredient": 6267500,
+      "fee": 5820,
+      "memberPaid": 215400,
+      "plan": 6057920,
+      "earned": 2513500,
+      "received": 2513500,
+      "admin": 4200,
+      "net": 3548620,
+      "traditional": 12,
+      "generic": 0,
+      "specialty": 2620800,
+      "glp1": 927820,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "lives": 24,
+      "users": 2,
+      "top1": 2620800,
+      "drugs": {
+        "Ozempic 1mg": {
+          "fills": 12,
+          "net": 927820
+        },
+        "Enbrel 50mg": {
+          "fills": 12,
+          "net": 2620800
+        }
+      },
+      "groups": {
+        "glp1": {
+          "events": 12,
+          "fills": 12,
+          "net": 927820
+        },
+        "specialty": {
+          "events": 12,
+          "fills": 12,
+          "net": 2620800
+        }
+      },
+      "channels": {
+        "Retail": {
+          "fills": 12,
+          "net": 927820
+        },
+        "Specialty": {
+          "fills": 12,
+          "net": 2620800
+        }
+      },
+      "pdcDays": 0,
+      "pdcWindow": 0,
+      "maintenanceUsers": 0,
+      "glpUsers": 1,
+      "eligible": 2
+    },
+    {
+      "events": 24,
+      "fills": 24,
+      "days": 672,
+      "ingredient": 6282500,
+      "fee": 5820,
+      "memberPaid": 215400,
+      "plan": 6072920,
+      "earned": 2509500,
+      "received": 2509500,
+      "admin": 4200,
+      "net": 3567620,
+      "traditional": 12,
+      "generic": 0,
+      "specialty": 2630800,
+      "glp1": 936820,
+      "biosimilar": 0,
+      "other": 0,
+      "reversals": 0,
+      "rejects": 0,
+      "mail": 0,
+      "nonpreferred": 0,
+      "lives": 24,
+      "users": 2,
+      "top1": 2630800,
+      "drugs": {
+        "Ozempic 1mg": {
+          "fills": 12,
+          "net": 936820
+        },
+        "Enbrel 50mg": {
+          "fills": 12,
+          "net": 2630800
+        }
+      },
+      "groups": {
+        "glp1": {
+          "events": 12,
+          "fills": 12,
+          "net": 936820
+        },
+        "specialty": {
+          "events": 12,
+          "fills": 12,
+          "net": 2630800
+        }
+      },
+      "channels": {
+        "Retail": {
+          "fills": 12,
+          "net": 936820
+        },
+        "Specialty": {
+          "fills": 12,
+          "net": 2630800
+        }
+      },
+      "pdcDays": 0,
+      "pdcWindow": 0,
+      "maintenanceUsers": 0,
+      "glpUsers": 1,
+      "eligible": 2
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "R910029",
+      "month": "2024-03",
+      "drug": "Ozempic 1mg",
+      "status": "Ingredient variance",
+      "ingredient": 107500,
+      "expectedIngredient": 102500,
+      "credit": 20500,
+      "expectedRebate": 20500,
+      "variance": 5000
+    },
+    {
+      "id": "R910035",
+      "month": "2024-06",
+      "drug": "Ozempic 1mg",
+      "status": "Rebate variance",
+      "ingredient": 102500,
+      "expectedIngredient": 102500,
+      "credit": 16500,
+      "expectedRebate": 20500,
+      "variance": 4000
+    },
+    {
+      "id": "R910042",
+      "month": "2024-09",
+      "drug": "Enbrel 50mg",
+      "status": "Ingredient variance",
+      "ingredient": 430000,
+      "expectedIngredient": 420000,
+      "credit": 189000,
+      "expectedRebate": 189000,
+      "variance": 10000
+    }
+  ],
+  "pressure": [
+    {
+      "breakdown": {
+        "type": {
+          "Brand": {
+            "fills": 12,
+            "net": 927820,
+            "days": 336,
+            "awp": 1500000,
+            "ingredient": 1227500,
+            "month": "2023-12"
+          },
+          "Specialty": {
+            "fills": 12,
+            "net": 2620800,
+            "days": 336,
+            "awp": 6000000,
+            "ingredient": 5040000,
+            "month": "2023-12"
+          }
+        },
+        "tier": {
+          "Preferred brand": {
+            "fills": 12,
+            "net": 927820,
+            "days": 336,
+            "awp": 1500000,
+            "ingredient": 1227500,
+            "month": "2023-12"
+          },
+          "Specialty": {
+            "fills": 12,
+            "net": 2620800,
+            "days": 336,
+            "awp": 6000000,
+            "ingredient": 5040000,
+            "month": "2023-12"
+          }
+        },
+        "class": {
+          "GLP-1": {
+            "fills": 12,
+            "net": 927820,
+            "days": 336,
+            "awp": 1500000,
+            "ingredient": 1227500,
+            "month": "2023-12"
+          },
+          "Inflammation": {
+            "fills": 12,
+            "net": 2620800,
+            "days": 336,
+            "awp": 6000000,
+            "ingredient": 5040000,
+            "month": "2023-12"
+          }
+        },
+        "lane": {
+          "Retail 30": {
+            "fills": 12,
+            "net": 927820,
+            "days": 336,
+            "awp": 1500000,
+            "ingredient": 1227500,
+            "month": "2023-12"
+          },
+          "Specialty": {
+            "fills": 12,
+            "net": 2620800,
+            "days": 336,
+            "awp": 6000000,
+            "ingredient": 5040000,
+            "month": "2023-12"
+          }
+        },
+        "network": {
+          "Preferred": {
+            "fills": 24,
+            "net": 3548620,
+            "days": 672,
+            "awp": 7500000,
+            "ingredient": 6267500,
+            "month": "2023-12"
+          }
+        },
+        "drug": {
+          "Ozempic 1mg": {
+            "fills": 12,
+            "net": 927820,
+            "days": 336,
+            "awp": 1500000,
+            "ingredient": 1227500,
+            "month": "2023-12"
+          },
+          "Enbrel 50mg": {
+            "fills": 12,
+            "net": 2620800,
+            "days": 336,
+            "awp": 6000000,
+            "ingredient": 5040000,
+            "month": "2023-12"
+          }
+        },
+        "reason": {}
+      },
+      "specialtyMonths": 12,
+      "specialtyUsers": 1,
+      "rareUsers": 0,
+      "brandDays": 672,
+      "brandCost": 6273320,
+      "topFiveGross": 6273320,
+      "top5": 2620800,
+      "top10": 2620800,
+      "thresholds": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "distribution": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "pools": {
+        "Retail": {
+          "fills": 12,
+          "earned": 245500,
+          "received": 245500
+        },
+        "Specialty": {
+          "fills": 12,
+          "earned": 2268000,
+          "received": 2268000
+        }
+      },
+      "classes": {
+        "Brand": {
+          "fills": 12,
+          "ingredient": 1227500,
+          "gross": 1229120
+        },
+        "Specialty": {
+          "fills": 12,
+          "ingredient": 5040000,
+          "gross": 5044200
+        }
+      },
+      "prices": {
+        "Ozempic 1mg": {
+          "fills": 12,
+          "ingredient": 1227500,
+          "days": 336,
+          "gross": 1229120
+        },
+        "Enbrel 50mg": {
+          "fills": 12,
+          "ingredient": 5040000,
+          "days": 336,
+          "gross": 5044200
+        }
+      }
+    },
+    {
+      "breakdown": {
+        "type": {
+          "Brand": {
+            "fills": 12,
+            "net": 936820,
+            "days": 336,
+            "awp": 1500000,
+            "ingredient": 1232500,
+            "month": "2024-12"
+          },
+          "Specialty": {
+            "fills": 12,
+            "net": 2630800,
+            "days": 336,
+            "awp": 6000000,
+            "ingredient": 5050000,
+            "month": "2024-12"
+          }
+        },
+        "tier": {
+          "Preferred brand": {
+            "fills": 12,
+            "net": 936820,
+            "days": 336,
+            "awp": 1500000,
+            "ingredient": 1232500,
+            "month": "2024-12"
+          },
+          "Specialty": {
+            "fills": 12,
+            "net": 2630800,
+            "days": 336,
+            "awp": 6000000,
+            "ingredient": 5050000,
+            "month": "2024-12"
+          }
+        },
+        "class": {
+          "GLP-1": {
+            "fills": 12,
+            "net": 936820,
+            "days": 336,
+            "awp": 1500000,
+            "ingredient": 1232500,
+            "month": "2024-12"
+          },
+          "Inflammation": {
+            "fills": 12,
+            "net": 2630800,
+            "days": 336,
+            "awp": 6000000,
+            "ingredient": 5050000,
+            "month": "2024-12"
+          }
+        },
+        "lane": {
+          "Retail 30": {
+            "fills": 12,
+            "net": 936820,
+            "days": 336,
+            "awp": 1500000,
+            "ingredient": 1232500,
+            "month": "2024-12"
+          },
+          "Specialty": {
+            "fills": 12,
+            "net": 2630800,
+            "days": 336,
+            "awp": 6000000,
+            "ingredient": 5050000,
+            "month": "2024-12"
+          }
+        },
+        "network": {
+          "Preferred": {
+            "fills": 24,
+            "net": 3567620,
+            "days": 672,
+            "awp": 7500000,
+            "ingredient": 6282500,
+            "month": "2024-12"
+          }
+        },
+        "drug": {
+          "Ozempic 1mg": {
+            "fills": 12,
+            "net": 936820,
+            "days": 336,
+            "awp": 1500000,
+            "ingredient": 1232500,
+            "month": "2024-12"
+          },
+          "Enbrel 50mg": {
+            "fills": 12,
+            "net": 2630800,
+            "days": 336,
+            "awp": 6000000,
+            "ingredient": 5050000,
+            "month": "2024-12"
+          }
+        },
+        "reason": {}
+      },
+      "specialtyMonths": 12,
+      "specialtyUsers": 1,
+      "rareUsers": 0,
+      "brandDays": 672,
+      "brandCost": 6288320,
+      "topFiveGross": 6288320,
+      "top5": 2630800,
+      "top10": 2630800,
+      "thresholds": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "distribution": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "pools": {
+        "Retail": {
+          "fills": 12,
+          "earned": 241500,
+          "received": 241500
+        },
+        "Specialty": {
+          "fills": 12,
+          "earned": 2268000,
+          "received": 2268000
+        }
+      },
+      "classes": {
+        "Brand": {
+          "fills": 12,
+          "ingredient": 1232500,
+          "gross": 1234120
+        },
+        "Specialty": {
+          "fills": 12,
+          "ingredient": 5050000,
+          "gross": 5054200
+        }
+      },
+      "prices": {
+        "Ozempic 1mg": {
+          "fills": 12,
+          "ingredient": 1232500,
+          "days": 336,
+          "gross": 1234120
+        },
+        "Enbrel 50mg": {
+          "fills": 12,
+          "ingredient": 5050000,
+          "days": 336,
+          "gross": 5054200
+        }
+      }
+    }
+  ],
+  "attribution": [
+    {
+      "glp1": {
+        "users": 1,
+        "products": {
+          "Ozempic 1mg": {
+            "days": 336,
+            "combined": 985720,
+            "member": 57900,
+            "month": "2023-12"
+          }
+        }
+      },
+      "specialty": {
+        "users": 1,
+        "products": {
+          "Enbrel 50mg": {
+            "days": 336,
+            "combined": 2778300,
+            "member": 157500,
+            "month": "2023-12"
+          }
+        }
+      }
+    },
+    {
+      "glp1": {
+        "users": 1,
+        "products": {
+          "Ozempic 1mg": {
+            "days": 336,
+            "combined": 994720,
+            "member": 57900,
+            "month": "2024-12"
+          }
+        }
+      },
+      "specialty": {
+        "users": 1,
+        "products": {
+          "Enbrel 50mg": {
+            "days": 336,
+            "combined": 2788300,
+            "member": 157500,
+            "month": "2024-12"
+          }
+        }
+      }
+    }
+  ]
+}

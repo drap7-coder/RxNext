@@ -2,6 +2,7 @@ import { baseline, controlTerms, floorKeys, settlement } from "./claims/contract
 import type { Comparison } from "./periods";
 import { display, metrics, score } from "./scorecard";
 import { spend, trend } from "./plan-review";
+import auditFixture from "./audit-employer.json";
 import pressure from "./pressure.json";
 
 export const reviewNames={
@@ -36,7 +37,7 @@ export function performanceReview(p:Comparison) {
 // Use the same eligible-fill pools and settlement calculation as the contract.
 export function annualContract(annual:Comparison) {
   if (!annual.full) throw new Error("Contract guarantees require calendar year 2024");
-  const {control,current}=annual.history;
+  const {control,current,audit,variance,rebateGap}=annual.history;
   const terms=control?controlTerms:baseline;
   const rows=spend(annual).filter(r=>r.month).map(r=>{
     const product=annual.mix.breakdown.type[r.id];
@@ -44,9 +45,11 @@ export function annualContract(annual:Comparison) {
     return {...r,discount,effective:1-product.ingredient/product.awp};
   });
   const floors=control?[]:floorKeys.map((key,index)=>{
-    const pool=pressure[1].pools[(["Retail","Retail90","Mail","Specialty"] as const)[index]];
+    const name=(["Retail","Retail90","Mail","Specialty"] as const)[index];
+    const pools:Record<string,{fills:number;earned:number;received:number}> = audit?auditFixture.pressure[1].pools:pressure[1].pools;
+    const pool=pools[name]??{fills:0,earned:0,received:0};
     return settlement(pool,terms[key]);
   });
   const short=floors.reduce((sum,r)=>sum+r.short,0);
-  return {rows,short,floors,terms,current,control};
+  return {rows,short,floors,terms,current,control,audit,variance,rebateGap};
 }

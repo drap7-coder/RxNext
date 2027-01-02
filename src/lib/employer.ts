@@ -1,6 +1,7 @@
 import screens from "./screens.json";
 import { offers } from "./claims/interventions.mjs";
 import type { Opportunity } from "./opportunities";
+import auditFixture from "./audit-employer.json";
 import fixture from "./control.json";
 import { population } from "./claims/synthetic.mjs";
 import experience from "./experience.json";
@@ -28,8 +29,13 @@ export type ReportYear = Omit<typeof current, "groups" | "channels" | "drugs"> &
 };
 type Periods = { months: typeof months; years: ReportYear[] };
 
-function reportingHistory(source: Periods, planName: string, distinct: number, control: boolean) {
-  const [prior, current] = source.years;
+function reportingHistory(dataset: Periods, planName: string, distinct: number, client:"summit"|"glp1-test"|"audit-test") {
+  const control=client==="glp1-test", audit=client==="audit-test";
+  const source=audit?"audit" as const:control;
+  const exceptions=audit?auditFixture.exceptions:[];
+  const variance=exceptions.reduce((s,x)=>s+x.variance,0);
+  const rebateGap=exceptions.reduce((s,x)=>s+x.expectedRebate-x.credit,0);
+  const [prior, current] = dataset.years;
   const employer: DemoProjectionInputs = {
     planName,
     lives: current.lives / 12,
@@ -40,7 +46,7 @@ function reportingHistory(source: Periods, planName: string, distinct: number, c
   };
   const groups = (Object.keys(names) as Group[]).filter(id => !!(prior.groups[id]?.events || current.groups[id]?.events));
   return {
-    groups, employer, prior, current, portfolio:control ? screens.control : screens.summit, months: source.months, distinct, control,
+    client, source, audit, exceptions, variance, rebateGap, groups, employer, prior, current, portfolio:audit?screens.audit:control ? screens.control : screens.summit, months: dataset.months, distinct, control,
     annualDelta: (id: Group) => (current[id] - prior[id]) / 100,
     trendImpact: (id: Group) => {
       const change = current[id] / current.lives - prior[id] / prior.lives;
@@ -48,8 +54,9 @@ function reportingHistory(source: Periods, planName: string, distinct: number, c
     },
   };
 }
-export const summit = reportingHistory(experience, "Summit Industries", population.distinct, false);
-export const control = reportingHistory(fixture, "Test Employer · GLP-1", 1, true);
+export const summit = reportingHistory(experience, "Summit Industries", population.distinct, "summit");
+export const control = reportingHistory(fixture, "Test Employer · GLP-1", 1, "glp1-test");
+export const audit = reportingHistory(auditFixture,"Test Employer · PBM audit",2,"audit-test");
 export const { employer, annualDelta, trendImpact } = summit;
 export type ReportingHistory = typeof summit;
 // Migrate only exact, previously published demo selections. Leave custom plans alone.
@@ -64,7 +71,7 @@ export function restoreEmployer(p: DemoProjectionInputs) {
 }
 export function historyFor(p: DemoProjectionInputs) {
   const key = JSON.stringify(restoreEmployer(p));
-  return [summit, control].find(h => JSON.stringify(h.employer) === key);
+  return [summit, control, audit].find(h => JSON.stringify(h.employer) === key);
 }
 export const historical = (p: DemoProjectionInputs) => !!historyFor(p);
 export function clientSnapshot(plan: DemoProjectionInputs, history = historyFor(plan), duration = 12) {

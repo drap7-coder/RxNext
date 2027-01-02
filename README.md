@@ -6,7 +6,8 @@ Action plan tab. Settings & demo tools contains data administration and the
 internal pilot. On mobile use Find or jump to reach these tools.
 
 Summit Industries is the default fictional employer. Test Employer · GLP-1
-is a separate one-member case. The other three clients use projections.
+is a separate one-member case. Test Employer · PBM audit has two employees
+and deliberate invoice errors. The other three clients use projections.
 No confidential or real member data belongs in this public demonstration.
 
 See the [employer review and strategy audit](STRATEGY-AUDIT.md) for the decision, public benchmarks, reconciliation and limitations.
@@ -29,6 +30,27 @@ CSV analysis. It writes separate files under `public/glp1-test/`.
 Use `node scripts/pressure-test.mjs --control-only` to refresh those files
 and `src/lib/control.json`. With the site running, set `BASE_URL` and run
 `node scripts/check-control.mjs` for the browser reconciliation.
+
+## Audit a PBM invoice
+
+Choose **Test Employer · PBM audit** or open `/?client=audit-test`. Under
+`/reports?client=audit-test#contract`, compare 48 synthetic fills with
+[agreement AT-24](public/audit-test-agreement.txt). Two employees each
+fill one prescription per month. Each year their combined payments total
+$2,154 ($150 in deductibles, $504 in copays and $1,500 in coinsurance).
+The audit holds those payments fixed. Net plan cost reconciles to $35,486.20
+in 2023. In 2024, two ingredient overcharges ($50 in March and $100 in
+September) and a $40 rebate shortfall in June raise billed net cost to
+$35,676.20. Select any exception to open the claim. Opportunities exclude
+the three disputed fills. Contract scenarios start from the corrected cost.
+
+All three claim exports append `copay`, `coinsurance`, `contractDiscountPct`,
+`effectiveDiscountPct`, `expectedIngredient`, `expectedRebate`, `pricingVariance`
+and `complianceStatus`. Monetary amounts are signed integer cents. Discounts
+are percentages (18 means 18%). Compare `expectedRebate` with `received`.
+Positive variance means excess billed plan cost. With the site running,
+set `BASE_URL` and run `node scripts/check-audit.mjs`. Set
+`CHROME_CHANNEL=chrome` to use an installed Chrome browser.
 
 ## Reproduce the files
 

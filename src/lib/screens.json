@@ -1040,5 +1040,197 @@
         "count": 1
       }
     ]
+  },
+  "audit": {
+    "totalFills": 24,
+    "members": 2,
+    "matched": 21,
+    "overlaps": 21,
+    "saving": 196988,
+    "items": [
+      {
+        "id": "specialty",
+        "fills": 11,
+        "current": 2401775,
+        "alternative": 2281777,
+        "saving": 119998,
+        "members": 1,
+        "months": [
+          {
+            "fills": 1,
+            "current": 211525,
+            "alternative": 200957,
+            "saving": 10568,
+            "month": "2024-01"
+          },
+          {
+            "fills": 1,
+            "current": 219025,
+            "alternative": 208082,
+            "saving": 10943,
+            "month": "2024-02"
+          },
+          {
+            "fills": 1,
+            "current": 219025,
+            "alternative": 208082,
+            "saving": 10943,
+            "month": "2024-03"
+          },
+          {
+            "fills": 1,
+            "current": 219025,
+            "alternative": 208082,
+            "saving": 10943,
+            "month": "2024-04"
+          },
+          {
+            "fills": 1,
+            "current": 219025,
+            "alternative": 208082,
+            "saving": 10943,
+            "month": "2024-05"
+          },
+          {
+            "fills": 1,
+            "current": 219025,
+            "alternative": 208082,
+            "saving": 10943,
+            "month": "2024-06"
+          },
+          {
+            "fills": 1,
+            "current": 219025,
+            "alternative": 208082,
+            "saving": 10943,
+            "month": "2024-07"
+          },
+          {
+            "fills": 1,
+            "current": 219025,
+            "alternative": 208082,
+            "saving": 10943,
+            "month": "2024-08"
+          },
+          {
+            "fills": 1,
+            "current": 219025,
+            "alternative": 208082,
+            "saving": 10943,
+            "month": "2024-10"
+          },
+          {
+            "fills": 1,
+            "current": 219025,
+            "alternative": 208082,
+            "saving": 10943,
+            "month": "2024-11"
+          },
+          {
+            "fills": 1,
+            "current": 219025,
+            "alternative": 208082,
+            "saving": 10943,
+            "month": "2024-12"
+          }
+        ],
+        "firstFills": 1
+      },
+      {
+        "id": "glp1",
+        "fills": 10,
+        "current": 771600,
+        "alternative": 694610,
+        "saving": 76990,
+        "members": 1,
+        "months": [
+          {
+            "fills": 1,
+            "current": 70610,
+            "alternative": 63566,
+            "saving": 7044,
+            "month": "2024-01"
+          },
+          {
+            "fills": 1,
+            "current": 78110,
+            "alternative": 70316,
+            "saving": 7794,
+            "month": "2024-02"
+          },
+          {
+            "fills": 1,
+            "current": 78110,
+            "alternative": 70316,
+            "saving": 7794,
+            "month": "2024-04"
+          },
+          {
+            "fills": 1,
+            "current": 78110,
+            "alternative": 70316,
+            "saving": 7794,
+            "month": "2024-05"
+          },
+          {
+            "fills": 1,
+            "current": 78110,
+            "alternative": 70316,
+            "saving": 7794,
+            "month": "2024-07"
+          },
+          {
+            "fills": 1,
+            "current": 78110,
+            "alternative": 70316,
+            "saving": 7794,
+            "month": "2024-08"
+          },
+          {
+            "fills": 1,
+            "current": 78110,
+            "alternative": 70316,
+            "saving": 7794,
+            "month": "2024-09"
+          },
+          {
+            "fills": 1,
+            "current": 78110,
+            "alternative": 70316,
+            "saving": 7794,
+            "month": "2024-10"
+          },
+          {
+            "fills": 1,
+            "current": 78110,
+            "alternative": 70316,
+            "saving": 7794,
+            "month": "2024-11"
+          },
+          {
+            "fills": 1,
+            "current": 76110,
+            "alternative": 68516,
+            "saving": 7594,
+            "month": "2024-12"
+          }
+        ],
+        "firstFills": 1
+      }
+    ],
+    "coverage": [
+      {
+        "ids": [
+          "glp1"
+        ],
+        "count": 1
+      },
+      {
+        "ids": [
+          "specialty"
+        ],
+        "count": 1
+      }
+    ]
   }
 }

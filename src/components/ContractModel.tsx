@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { baseline as summitTerms, controlTerms, replay, floorKeys, type Terms } from "@/lib/claims/contract";
 import type { ReportingHistory } from "@/lib/employer";
 import { useReport } from "./ReportContext";
-import { claimsPath } from "@/lib/claims/history";
+import { claimsPath, type Source } from "@/lib/claims/history";
 import { compactMoney, money, pct, summaryMoney } from "@/lib/format";
 import { Change } from "./Change";
 import { Highlights, type Inspect } from "./MixReport";
@@ -37,8 +37,8 @@ const metrics = [
   ["Plan cost before guarantees","net"],["Guarantee top-up","balance"],["Plan cost after guarantees","settled"],
 ] as const;
 
-const modelKey = (control:boolean) => control ? "rxnext:glp1-test:2024:v1" : "rxnext:summit:cb23:2024:v1";
-function savedTerms(control:boolean): Terms | undefined {
+const modelKey = (control:Source) => control==="audit"?"rxnext:audit-test:2024:v1":control ? "rxnext:glp1-test:2024:v1" : "rxnext:summit:cb23:2024:v1";
+function savedTerms(control:Source): Terms | undefined {
   const saved = JSON.parse(localStorage.getItem(modelKey(control)) || "null");
   if (saved && fields.every(([,list])=>list.every(([k,,max])=>Number.isFinite(saved[k]) && saved[k]>=0 && saved[k]<=max))) return saved;
 }
@@ -49,14 +49,14 @@ export function ContractComparison({report}:{report:ReportingHistory}) {
   useEffect(()=>{
     const controller = new AbortController();
     async function load() {
-      const terms = savedTerms(report.control);
+      const terms = savedTerms(report.source);
       if (!terms) return;
       const original = report.control ? controlTerms : summitTerms;
-      const res = await fetch(claimsPath(report.control)+(report.control ? "replay.bin" : "cb23.bin"), {signal:controller.signal});
+      const res = await fetch(claimsPath(report.source)+(report.source ? "replay.bin" : "cb23.bin"), {signal:controller.signal});
       if(!res.ok) throw Error();
       const data = new Uint32Array(await res.arrayBuffer());
       const base = replay(data,original);
-      if (data.length !== report.current.fills*4 || base.net !== report.current.net) throw Error();
+      if (data.length !== report.current.fills*4 || base.net !== report.current.net-report.variance) throw Error();
       const edits = fields.flatMap(([,list])=>list.filter(([k])=>terms[k]!==original[k]).map(([k,name])=>name+" "+original[k]+" → "+terms[k])).join(" · ");
       if (!controller.signal.aborted && edits) setModel({base,next:replay(data,terms),edits});
     }
@@ -66,7 +66,7 @@ export function ContractComparison({report}:{report:ReportingHistory}) {
   const plan = model ? model.next.settled-model.base.settled : 0;
   const member = model ? model.next.memberPaid-model.base.memberPaid : 0;
   return <section className="quote-comparison" aria-label="Contract alternative">
-    <small>Separate alternative · 2024 contract replay</small>
+    <small>Separate alternative · 2024 contract replay{report.audit?" · Corrected baseline":""}</small>
     {model ? <>
       <h3>Plan cost {summaryMoney(model.base.settled/100)} → {summaryMoney(model.next.settled/100)}</h3>
       <p>{model.edits}</p>
@@ -79,9 +79,9 @@ export function ContractComparison({report}:{report:ReportingHistory}) {
 }
 
 export function ContractModel({inspect}:{inspect:Inspect}) {
-  const { history: { current, employer, control }, mix } = useReport();
+  const { history: { current, employer, control, audit, variance, rebateGap, source:fixture }, mix } = useReport();
   const baseline = control ? controlTerms : summitTerms;
-  const storageKey = modelKey(control);
+  const storageKey = modelKey(fixture);
   const [source,setSource] = useState<{data:Uint32Array; original:Result}>();
   const [failed,setFailed] = useState(false);
   const [attempt,retry] = useState(0);
@@ -91,17 +91,17 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
   useEffect(()=>{
     const controller = new AbortController();
     async function load(){
-      const res = await fetch(claimsPath(control) + (control ? "replay.bin" : "cb23.bin"), {signal:controller.signal});
+      const res = await fetch(claimsPath(fixture) + (fixture ? "replay.bin" : "cb23.bin"), {signal:controller.signal});
       if(!res.ok) throw Error();
       const data = new Uint32Array(await res.arrayBuffer());
       const original = replay(data,baseline);
-      if(data.length !== current.fills*4 || original.net!==current.net ||
-        original.memberPaid!==current.memberPaid || original.received!==current.received) throw Error();
+      if(data.length !== current.fills*4 || original.net!==current.net-variance ||
+        original.memberPaid!==current.memberPaid || original.received!==current.received+rebateGap) throw Error();
       if(controller.signal.aborted) return;
       setSource({data,original});
       setResult(original);
       try {
-        const saved = savedTerms(control);
+        const saved = savedTerms(fixture);
         if (saved) {
           setTerms(saved);
           setResult(replay(data,saved));
@@ -111,7 +111,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
     }
     load().catch(()=>{if(!controller.signal.aborted)setFailed(true)});
     return ()=>controller.abort();
-  },[attempt,control,baseline,current,storageKey]);
+  },[attempt,fixture,baseline,current,storageKey,variance,rebateGap]);
 
   function run(next: Terms) {
     if(!source)return;
@@ -126,13 +126,13 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
   const [fee,preview] = useState(control ? 0 : 75);
   const base = source?.original;
   const feeChange = (fee-Math.round(baseline.admin*100))*current.fills;
-  const projected = current.net+feeChange;
+  const projected = current.net-variance+feeChange;
   const planChange = result && base ? result.settled-base.settled : 0;
   const memberChange = result && base ? result.memberPaid-base.memberPaid : 0;
   const combinedChange = planChange+memberChange;
   return <div className="cb">
     <div className="viz fee-preview">
-      <div><small>2024 · Administration fee preview</small>
+      <div><small>2024 · Administration fee preview{audit?" · Corrected baseline":""}</small>
         <h2>{feeChange ? <>Plan cost <Change value={feeChange/100} /></> : "No change in plan cost"}</h2>
         <p>{current.fills.toLocaleString("en-US")} net fills · No change in member costs. All other terms held at contract values.</p>
         <button disabled={!source} onClick={()=>{
@@ -165,8 +165,8 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
           <a download href="/glp1-test-agreement.txt">Download agreement ↓</a>
         </div>
       </> : <>
-      <small>Fictional agreement · CB-23 · Jan 2023 – Dec 2024</small>
-      <h2>Summit Industries × Clear Brook Rx</h2>
+      <small>Fictional agreement · {audit?"AT-24":"CB-23"} · Jan 2023 – Dec 2024</small>
+      <h2>{audit?employer.planName:"Summit Industries × Clear Brook Rx"}</h2>
       <p>Commercial pharmacy benefit · pass-through pricing · {employer.lives.toLocaleString("en-US")} active members each month</p>
       <div className="cb-clauses">
         <div><strong>Pharmacy pricing</strong>Lower of the synthetic price ceiling or AWP less 82% generic, 18% brand or 16% specialty. Mail adds 3 discount points. Outside preferred subtracts 1.5 points.</div>
@@ -175,12 +175,12 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
       </div>
       <div className="cb-actions">
         <a href="#model" onClick={e=>{e.preventDefault();document.getElementById("model")?.scrollIntoView()}}>Model changes ↓</a>
-        <a download href="/summit-cb23.txt">Download agreement ↓</a>
+        <a download href={audit?"/audit-test-agreement.txt":"/summit-cb23.txt"}>Download agreement ↓</a>
       </div>
       <details><summary>Coverage rules and guarantees</summary>
         <p>Check enrollment and coverage, then days supplied and prior authorization. Retail 30 allows 30 days. Extended retail, mail and specialty allow up to 90. GLP-1 and specialty require approval. Corrected requests can be resubmitted. Rejected and fully reversed events do not consume benefits.</p>
         <p>AWP means average wholesale price. All benchmarks are simulated. The generic ceiling represents a maximum allowable cost and the other ceilings represent submitted prices. Apply the deductible before cost sharing. Member payments cannot exceed the allowed amount or remaining annual limit. Limits reset January 1.</p>
-        <p>Product credits apply in full at adjudication. The annual guarantee adds only the shortfall below each channel minimum. Excess credit in one channel cannot offset another.</p>
+        <p>{audit?"AT-24 requires 20% of contracted retail brand ingredient cost and 45% of contracted specialty ingredient cost.":"Product credits apply in full at adjudication."} The annual guarantee adds only the shortfall below each channel minimum. Excess credit in one channel cannot offset another.</p>
       </details>
       </>}
     </section>
@@ -194,6 +194,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
       <p>Effective discounts compare ingredient dollars with synthetic AWP after channel, network and price ceilings. The base rate applies before these adjustments.</p>
     </section>
     <section id="model"><small>Scenario lab · 2024</small><h2>Model contract changes</h2>
+      {audit && <p>All comparisons start from the corrected contract cost of {usd(current.net-variance)}. The billed {usd(current.net)} includes {usd(variance)} in pricing exceptions. Member payments stay unchanged when correcting those exceptions.</p>}
       <p>Reprice all {current.fills.toLocaleString("en-US")} net fills in service order. Keep eligibility, utilization and approvals fixed. Saved terms appear as a separate comparison in Opportunities.</p>
       {!source && (failed?<button onClick={()=>{setFailed(false);retry(attempt+1)}}>Unable to verify baseline. Retry</button>:<p role="status">Reconciling with 2024 claims…</p>)}
       {base && result && <>
@@ -241,7 +242,7 @@ export function ContractModel({inspect}:{inspect:Inspect}) {
         </table></div>
         <h3>Scenario rebate guarantees</h3>
         <div className="rank-scroll"><table><thead><tr><th>Channel</th><th>Eligible fills</th><th>Floor / fill</th><th>Earned / fill</th><th>Top-up</th></tr></thead>
-          <tbody>{result.groups.map((g,i)=><tr key={i}><td>{lanes[i]}</td><td>{g.fills.toLocaleString("en-US")}</td><td>{money(terms[floorKeys[i]],2)}</td><td>{usd(g.earned/g.fills)}</td><td>{usd(g.short)}</td></tr>)}</tbody>
+          <tbody>{result.groups.map((g,i)=><tr key={i}><td>{lanes[i]}</td><td>{g.fills.toLocaleString("en-US")}</td><td>{money(terms[floorKeys[i]],2)}</td><td>{g.fills?usd(g.earned/g.fills):"—"}</td><td>{usd(g.short)}</td></tr>)}</tbody>
         </table></div>
         <p>All brand and specialty net fills qualify. Guarantees remain binding even when modeled pass-through decreases.</p>
         <div className="exp-controls">

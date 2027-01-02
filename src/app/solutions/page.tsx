@@ -329,6 +329,7 @@ function Pipeline({
             </span>
             <h1>{opportunity ? opportunity.name : "Opportunities"}</h1>
             <p>
+              {historyMode?.audit && "Three 2024 pricing exceptions are excluded from offer estimates. "}
               {opportunity
                 ? screen ? "Compare 2024 fills with a fictional net offer. Validate pricing, eligibility and adoption before committing."
                   : opportunity.annual ? "Average monthly exposure "+summaryMoney(opportunity.value) : "Monitor this projected driver."
@@ -366,7 +367,7 @@ function Pipeline({
 
         {opportunity && <PortfolioSwitch p={portfolio} id={opportunity.id}/>}
         {screen && historyMode && workspace==="candidates" &&
-          <ClaimProof key={screen.id} screen={screen} control={historyMode.control}/>}
+          <ClaimProof key={screen.id} screen={screen} control={historyMode.source}/>}
         {opportunity && workspace==="candidates" && <Shortlist
           options={ranked.map(({solution:s,capabilityScore,fit,reasons})=>({id:s.id,name:s.name,fit,score:capabilityScore,hint:reasons[0]}))}
           selected={active?.id}

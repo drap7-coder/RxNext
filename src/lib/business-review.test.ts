@@ -1,7 +1,7 @@
 import {expect,it} from "vitest";
 import {annualContract, performanceReview, reviewMode, sections} from "./business-review";
 import {compare, initial, selection} from "./periods";
-import {control,summit} from "./employer";
+import {audit,control,summit} from "./employer";
 import {trend} from "./plan-review";
 
 it("defaults to the complete business review and keeps the first four sections performance-only",()=>{
@@ -13,7 +13,7 @@ it("defaults to the complete business review and keeps the first four sections p
 });
 
 it("reconciles cards, classes and spending to each selected period separately from annual guarantees",()=>{
-  for(const employer of [summit,control]){
+  for(const employer of [summit,control,audit]){
     for(const setting of [initial,selection("custom/3/5"),selection("rolling/0/5"),selection("ytd/0/2")]){
       const p=compare(employer,setting);
       const {classes,analysis,cards,rows}=performanceReview(p);

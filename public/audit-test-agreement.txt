@@ -1,0 +1,27 @@
+RxNext | Test Employer · PBM audit | Fictional agreement AT-24
+January 2023 through December 2024. All amounts are synthetic.
+
+Two continuously enrolled fictional employees each have one approved
+28-day fill per month. Net plan cost equals ingredient cost plus dispensing
+and administration fees less member payment and the actual rebate credit.
+
+The lower of the submitted ceiling and the discounted synthetic average
+wholesale price (AWP) applies. All fills are in the preferred network.
+The preferred retail brand has $1,250 AWP, an 18% discount and a $1.35
+dispensing fee. Its ceiling is $1,250 except in December when it is $1,000.
+The specialty drug has $5,000 AWP and ceiling, a 16% discount and a $3.50
+dispensing fee. Administration is $1.75 per net fill.
+
+The first $75 per employee each year goes to the Rx deductible. The retail
+brand copay is $42. Specialty coinsurance is 20% after deductible up to
+$125 per fill. The individual annual out-of-pocket limit is $2,000.
+
+Rebate credits are 20% of the contracted ingredient cost for the retail
+brand and 45% for specialty, with 100% pass-through. Minimum annual credits
+per eligible fill are $195 retail 30, $575 retail 90, $585 mail and $1,700
+specialty. Test each pool separately. Only retail 30 and specialty have fills.
+
+The supplied invoices contain intentional errors. Compare the reported cost
+with the terms above, holding actual member payments fixed. Positive variance
+is excess plan cost. Exclude disputed fills from savings estimates. The
+contract model starts at the corrected baseline and reprices 2024 only.

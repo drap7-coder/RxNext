@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { summit, control } from "./employer";
+import { audit, summit, control } from "./employer";
 import { compare, initial, type Selection } from "./periods";
 import { drivers, metrics, relative, score, trendWithoutGLP, value } from "./scorecard";
 
@@ -21,13 +21,13 @@ it("keeps plan trend, benefit use, member cost and relative changes on their own
   expect(p.flows.entrantsWithFills).toBe(727);
 });
 
-it("reconciles every dashboard impact and rolling point on both synthetic employers",()=>{
+it("reconciles every dashboard impact and rolling point on all three synthetic employers",()=>{
   const cases:Selection[]=[initial];
   for(let end=0;end<12;end++) {
     cases.push({mode:"rolling",start:0,end},{mode:"ytd",start:0,end});
     for(let start=0;start<=end;start++) cases.push({mode:"custom",start,end});
   }
-  for(const report of [summit,control]) for(const settings of cases) {
+  for(const report of [summit,control,audit]) for(const settings of cases) {
     const p=compare(report,settings);
     expect(p.flows.sharedUsers).toBeLessThanOrEqual(Math.min(p.history.current.users,p.history.prior.users));
     expect(p.flows.sharedEligible).toBeLessThanOrEqual(Math.min(p.history.current.eligible,p.history.prior.eligible));

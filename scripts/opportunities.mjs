@@ -6,7 +6,7 @@ import { parseFile } from "../src/lib/claims/synthetic.mjs";
 import { offers, screenClaims } from "../src/lib/claims/interventions.mjs";
 
 function report(control, year) {
-  const dir = control ? "public/glp1-test/" : "public/experience/";
+  const dir = control==="audit" ? "public/audit-test/" : control ? "public/glp1-test/" : "public/experience/";
   const roster = new Map(readFileSync(dir+"members.csv","utf8").trim().split("\n").slice(1).map(line=>{
     const [id,,,,,first,last] = line.split(",");
     return [id, {first,last}];
@@ -20,7 +20,7 @@ function report(control, year) {
     const csv = control ? readFileSync(file,"utf8") : gunzipSync(readFileSync(file+".gz")).toString();
     const {fills,rows} = screenClaims(parseFile(csv,month,control));
     totalFills += fills;
-    if (control) {
+    if (control===true) {
       assert.equal(rows.length,1);
       assert.equal(rows[0].id,"glp1");
       assert.deepEqual([rows[0].current,rows[0].alternative,rows[0].saving],[100000,90000,10000]);
@@ -65,13 +65,16 @@ function report(control, year) {
   });
   const saving = items.reduce((s,x)=>s+x.saving,0);
   assert.equal(items.reduce((s,x)=>s+x.fills,0),seen.size);
-  if (control) assert.equal(saving,120000);
-  console.log(control?"Control":"Summit",year,{totalFills,members:eligible.size,matched:seen.size,overlaps,saving});
+  if (control===true) assert.equal(saving,120000);
+  console.log(control==="audit"?"Audit":control?"Control":"Summit",year,{totalFills,members:eligible.size,matched:seen.size,overlaps,saving});
   console.table(items.map(({id,members,fills,current,alternative,saving})=>({id,members,fills,current,alternative,saving})));
   return {totalFills,members:eligible.size,matched:seen.size,overlaps,saving,items,coverage};
 }
 report(true,2023);
 const control = report(true,2024);
+const audit=report("audit",2024);
+assert.equal(audit.matched,21);
+assert.equal(audit.totalFills,24);
 if (!process.argv.includes("--control-only")) {
   const summit = report(false,2024);
   const actual = JSON.parse(readFileSync("src/lib/experience.json","utf8")).years[1];
@@ -82,7 +85,7 @@ if (!process.argv.includes("--control-only")) {
   assert.equal(summit.items.reduce((sum,item)=>sum+item.current,0),actual.net);
   assert.equal(summit.items.reduce((sum,item)=>sum+item.alternative,0),actual.net-summit.saving);
   const file = "src/lib/screens.json";
-  const data = JSON.stringify({control,summit},null,2)+"\n";
+  const data = JSON.stringify({control,summit,audit},null,2)+"\n";
   if (process.argv.includes("--check")) assert(readFileSync(file,"utf8")===data,"Opportunity summary drift");
   else writeFileSync(file,data);
 }
